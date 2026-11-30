@@ -1,0 +1,41 @@
+import React, { useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Card from '../components/Card';
+import Text from '../components/AppText';
+import PlatformActionButton from '../components/PlatformActionButton';
+import { useAppTheme } from '../theme/ThemeProvider';
+
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+export default function MonthYearPicker({value, onChange, disabled}) {
+  const {colors} = useAppTheme();
+  const [open,setOpen] = useState(false);
+  const [year,setYear] = useState(new Date().getFullYear());
+  const match = /^(\d{4})-(\d{2})/.exec(value || '');
+  return <>
+    <PlatformActionButton title={match ? `${months[Number(match[2])-1]} ${match[1]}` : 'Select Month / Year'} variant="outlined" disabled={disabled}
+      onPress={() => {setYear(match ? Number(match[1]) : new Date().getFullYear());setOpen(true);}} />
+    <Modal transparent visible={open} onRequestClose={() => setOpen(false)} animationType="fade">
+      <View style={{flex:1,backgroundColor:'#0008',alignItems:'center',justifyContent:'center',padding:16}}>
+        <Card style={{width:'100%',maxWidth:360}}>
+          <Text accessibilityRole="header" weight="600">Month / Year</Text>
+          <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginVertical:8}}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Previous Year" onPress={() => setYear(current => Math.max(1,current-1))} style={{padding:12}}>
+              <MaterialCommunityIcons name="chevron-left" size={24} color={colors.primary} />
+            </Pressable>
+            <Text size={18} weight="600">{year}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Next Year" onPress={() => setYear(current => Math.min(9999,current+1))} style={{padding:12}}>
+              <MaterialCommunityIcons name="chevron-right" size={24} color={colors.primary} />
+            </Pressable>
+          </View>
+          <View style={{flexDirection:'row',flexWrap:'wrap'}}>
+            {months.map((month,index) => <Pressable key={month} accessibilityRole="button" accessibilityLabel={`${month} ${year}`}
+              onPress={() => {onChange(`${String(year).padStart(4,'0')}-${String(index+1).padStart(2,'0')}`);setOpen(false);}}
+              style={{width:'25%',paddingVertical:14,alignItems:'center'}}><Text color={colors.primary}>{month}</Text></Pressable>)}
+          </View>
+          <PlatformActionButton title="Cancel" variant="text" onPress={() => setOpen(false)} />
+        </Card>
+      </View>
+    </Modal>
+  </>;
+}

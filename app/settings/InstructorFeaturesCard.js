@@ -1,0 +1,105 @@
+import React, { useCallback, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { Pressable, View } from 'react-native';
+import Card from '../components/Card';
+import MonthYearPicker from './MonthYearPicker';
+import Text from '../components/AppText';
+import Checkbox from '../components/Checkbox';
+import AppTextInput from '../components/AppTextInput';
+import PlatformActionButton from '../components/PlatformActionButton';
+import { useAppTheme } from '../theme/ThemeProvider';
+import { flightScope } from '../storage/flights';
+import { session } from '../auth/session';
+import api from '../api/axiosConfig';
+import { instructorCertificateError } from './instructorSettings.mjs';
+
+export default function InstructorFeaturesCard() {
+  const { colors } = useAppTheme();
+  const [values, setValues] = useState(null);
+  const [saved, setSaved] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [retry, setRetry] = useState(0);
+  const account = useRef(null);
+  const working = useRef(false);
+  const generation = useRef(0);
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    generation.current += 1;
+    setBusy(working.current);
+    setValues(null); setSaved(null); setMessage('');
+    (async () => {
+      const scope = await flightScope();
+      const token = await session.getToken();
+      if (!active || await flightScope() !== scope) return;
+      account.current = scope;
+      try {
+        const { data } = await api.get('/api/mobile/instructor-settings/', { pinnedToken: token });
+        if (!active || await flightScope() !== scope) return;
+        setValues(data);setSaved(data);
+      } catch { if (active) setMessage('Could Not Load Instructor Settings. Check Your Connection and Retry.'); }
+    })().catch(() => { if (active) setMessage('Could Not Load Instructor Settings.'); });
+    return () => {active = false;account.current = null;};
+  }, [retry]));
+  const error = values ? instructorCertificateError(values) : '';
+  const changed = values && JSON.stringify(values) !== JSON.stringify(saved);
+  const save = async () => {
+    if (!changed || error || working.current || !account.current) return;
+    const scope = account.current;
+    const version = generation.current;
+    working.current = true;setBusy(true);setMessage('');
+    try {
+      const token = await session.getToken();
+      if (await flightScope() !== scope) return;
+      const { data } = await api.patch('/api/mobile/instructor-settings/', values, { pinnedToken: token });
+      if (generation.current !== version || account.current !== scope || await flightScope() !== scope) return;
+      setValues(data);setSaved(data);
+    } catch (failure) {
+      if (generation.current === version && account.current === scope) setMessage(failure.response?.status === 400
+        ? Object.values(failure.response.data).flat().join(' ')
+        : 'Not Saved. Check Your Connection and Retry.');
+    } finally {
+      working.current = false;
+      if (account.current === scope) setBusy(false);
+    }
+  };
+  const edit = patch => {setValues(current => ({...current,...patch}));setMessage('');};
+  return <Card style={{ marginBottom: 12 }}>
+    <Text accessibilityRole="header" size={18} weight="600">Instructor Features</Text>
+    {!values ? <>
+      <Text color={message ? colors.danger : colors.muted} style={{ marginTop: 8 }}>{message || 'Loading…'}</Text>
+      {!!message && <PlatformActionButton title="Retry" variant="text" onPress={() => setRetry(current => current + 1)} />}
+    </> : <>
+      <Checkbox label="Enable Instructor Features" isChecked={values.cfi_features_enabled} disabled={busy}
+        onPress={() => edit({cfi_features_enabled:!values.cfi_features_enabled})} />
+      <Text weight="600" style={{ marginTop: 2 }}>Instructor Type</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+        {[['flight_instructor','Flight Instructor'],['ground_instructor','Ground Instructor']].map(([key,label]) =>
+          <Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:values.instructor_kind === key,disabled:busy}}
+            disabled={busy} onPress={() => edit({instructor_kind:key})}
+            style={{ borderWidth: 1, borderRadius: 8, minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 6, borderColor:values.instructor_kind === key ? colors.primary : colors.border }}>
+            <Text color={values.instructor_kind === key ? colors.primary : colors.text}>{label}</Text>
+          </Pressable>)}
+      </View>
+      <Text weight="600" style={{ marginTop: 8 }}>Certificate Number</Text>
+      <AppTextInput style={{ marginTop: 4 }} accessibilityLabel="Certificate Number" placeholder="Certificate Number" value={values.instructor_certificate_number}
+        editable={!busy} autoCapitalize="characters" autoCorrect={false} maxLength={40} isValid={!error}
+        onChangeText={value => edit({instructor_certificate_number:value})} />
+      {values.instructor_kind === 'flight_instructor' && <>
+        <Text weight="600" style={{ marginTop: 8 }}>Instructor Date</Text>
+        <View style={{ flexDirection:'row',flexWrap:'wrap',gap:6,marginVertical:4 }}>
+          {[['RE','Recent Experience'],['Exp.','Certificate Expiration']].map(([key,label]) => <Pressable key={key} accessibilityRole="radio"
+            accessibilityState={{checked:values.instructor_date_type === key,disabled:busy}} disabled={busy}
+            onPress={() => edit({instructor_date_type:key})}
+            style={{borderWidth:1,borderRadius:8,padding:10,borderColor:values.instructor_date_type === key ? colors.primary : colors.border}}>
+            <Text color={values.instructor_date_type === key ? colors.primary : colors.text}>{label}</Text>
+          </Pressable>)}
+        </View>
+        <MonthYearPicker value={values.instructor_end_date} disabled={busy} onChange={value => edit({instructor_end_date:value})} />
+      </>}
+      {!!error && <Text size={13} color={colors.danger} accessibilityLiveRegion="polite">{error}</Text>}
+      {!!message && <Text color={colors.danger} accessibilityLiveRegion="polite">{message}</Text>}
+      <PlatformActionButton style={{ marginTop: 12 }} title={busy ? 'Saving…' : changed ? 'Save' : 'Saved'} disabled={busy || !changed || Boolean(error)} onPress={save} />
+    </>}
+  </Card>;
+}

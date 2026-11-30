@@ -1,13 +1,14 @@
 import { verificationAvailable, verifySentryException } from '../monitoring';
-import { ScrollView } from '../components/OverflowLists';
 import React from 'react';
-import { Alert, Platform, Pressable, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Text from '../components/AppText';
 import Card from '../components/Card';
 import PlatformActionButton from '../components/PlatformActionButton';
 import { useAppTheme } from '../theme/ThemeProvider';
 import SyncSettings from './SyncSettings';
+import DefaultsCard from './DefaultsCard';
+import InstructorFeaturesCard from './InstructorFeaturesCard';
 import { openContactEmail } from './contactEmail';
 
 export default function SettingsScreen({ navigation }) {
@@ -15,7 +16,10 @@ export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const choices = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
   return <ScrollView style={{ backgroundColor: colors.background }}
+    persistentScrollbar={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
     contentContainerStyle={{ padding: 12, paddingBottom: 12 + (Platform.OS === 'android' ? insets.bottom : 0), flexGrow: 1 }}>
+    <DefaultsCard />
+    <Card style={{ marginBottom: 12 }}>
     <Text accessibilityRole="header" size={18} weight="600" style={{ marginBottom: 12 }}>Appearance</Text>
     <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
       {choices.map(([key, label]) => {
@@ -30,6 +34,8 @@ export default function SettingsScreen({ navigation }) {
         </Pressable>;
       })}
     </View>
+    </Card>
+    <InstructorFeaturesCard />
     <SyncSettings navigation={navigation} />
     {verificationAvailable && <Card compact style={{ marginBottom: 4 }}>
       <PlatformActionButton title="Send Test Exception" variant="text" onPress={() =>
