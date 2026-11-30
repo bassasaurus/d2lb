@@ -12,9 +12,9 @@ export function replayConfiguration(sdk, enabled) {
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: enabled ? 1 : 0,
     integrations: enabled ? [sdk.mobileReplayIntegration({
-      maskAllText: false,
-      maskAllImages: false,
-      maskAllVectors: false,
+      maskAllText: true,
+      maskAllImages: true,
+      maskAllVectors: true,
       captureSurfaceViews: false,
       networkCaptureBodies: false,
       networkDetailAllowUrls: [],
