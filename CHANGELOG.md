@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.20.0](https://github.com/bassasaurus/d2lb/compare/v0.19.0...v0.20.0) (2026-11-30)
+
+
+### Features
+
+* align flight defaults and review possible duplicate syncs ([#143](https://github.com/bassasaurus/d2lb/issues/143)) ([6730c3a](https://github.com/bassasaurus/d2lb/commit/6730c3a050b7a36120e40d317683f242dee01293))
+
 ## [0.19.0](https://github.com/bassasaurus/d2lb/compare/v0.18.1...v0.19.0) (2026-11-28)
 
 
