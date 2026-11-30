@@ -71,7 +71,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.28.0",
-    "eslint": "^9.39.5"
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "7.1.1"
   },
   "private": true,
   "name": "d2lb",

@@ -1,14 +1,16 @@
-import { useCallback, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import { useIsFocused } from '@react-navigation/native';
 import api from '../api/axiosConfig';
 import { flightScope, flightStore, tokenPartition } from '../storage/flights';
 
 export default function useProfile() {
+  const isFocused = useIsFocused();
   const [profile, setProfile] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
-  useFocusEffect(useCallback(() => {
+  useEffect(() => {
+    if (!isFocused) return;
     let active = true;
     const controller = new AbortController();
     (async () => {
@@ -31,6 +33,6 @@ export default function useProfile() {
       } finally { if (active) setRefreshing(false); }
     })();
     return () => { active = false; controller.abort(); };
-  }, [refreshKey]));
+  }, [isFocused, refreshKey]);
   return { profile, refreshing, message, refresh: () => setRefreshKey(value => value + 1) };
 }

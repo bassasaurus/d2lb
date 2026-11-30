@@ -1,5 +1,5 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useEffect, useRef, useState } from 'react';
+import { useIsFocused } from '@react-navigation/native';
 import { Pressable, View } from 'react-native';
 import Card from '../components/Card';
 import MonthYearPicker from './MonthYearPicker';
@@ -14,6 +14,7 @@ import api from '../api/axiosConfig';
 import { instructorCertificateError } from './instructorSettings.mjs';
 
 export default function InstructorFeaturesCard() {
+  const isFocused = useIsFocused();
   const { colors } = useAppTheme();
   const [values, setValues] = useState(null);
   const [saved, setSaved] = useState(null);
@@ -23,7 +24,8 @@ export default function InstructorFeaturesCard() {
   const account = useRef(null);
   const working = useRef(false);
   const generation = useRef(0);
-  useFocusEffect(useCallback(() => {
+  useEffect(() => {
+    if (!isFocused) return;
     let active = true;
     generation.current += 1;
     setBusy(working.current);
@@ -40,7 +42,7 @@ export default function InstructorFeaturesCard() {
       } catch { if (active) setMessage('Could Not Load Instructor Settings. Check Your Connection and Retry.'); }
     })().catch(() => { if (active) setMessage('Could Not Load Instructor Settings.'); });
     return () => {active = false;account.current = null;};
-  }, [retry]));
+  }, [isFocused, retry]);
   const error = values ? instructorCertificateError(values) : '';
   const changed = values && JSON.stringify(values) !== JSON.stringify(saved);
   const save = async () => {

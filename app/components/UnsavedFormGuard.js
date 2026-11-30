@@ -16,13 +16,14 @@ export default function UnsavedFormGuard({ savedNavigation, draftHandle }) {
   state.current = { dirty, isSubmitting, savedNavigation, draftHandle };
 
   useEffect(() => {
-    formGuards.current.set(route.key, () => ({
+    const guards = formGuards.current;
+    guards.set(route.key, () => ({
       flushDraft: () => state.current.draftHandle?.current?.flush(),
       open: !state.current.savedNavigation.current,
       dirty: state.current.dirty && !state.current.savedNavigation.current,
       saving: state.current.isSubmitting && !state.current.savedNavigation.current,
     }));
-    return () => { formGuards.current.delete(route.key); };
+    return () => { guards.delete(route.key); };
   }, [formGuards, route.key]);
 
   useEffect(() => {

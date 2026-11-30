@@ -1,3 +1,5 @@
+const reactHooks = require('eslint-plugin-react-hooks');
+
 module.exports = [{
   ignores: ["node_modules/**", "android/**", "ios/**", ".expo/**", "dist/**"],
 }, {
@@ -9,6 +11,7 @@ module.exports = [{
     globals: Object.fromEntries(["__DEV__", "console", "fetch", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "module", "require", "process", "alert", "FormData", "URL", "AbortController", "requestAnimationFrame"].map(name => [name, "readonly"])),
   },
   plugins: {
+    "react-hooks": reactHooks,
     local: { rules: {
       "jsx-component-defined": {
         meta: { type: "problem", schema: [], messages: { undefined: "JSX component '{{name}}' is not defined. Import or declare it before rendering." } },
@@ -28,5 +31,10 @@ module.exports = [{
       },
     } },
   },
-  rules: { "no-undef": "error", "local/jsx-component-defined": "error" },
+  rules: {
+    "no-undef": "error",
+    "local/jsx-component-defined": "error",
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "error",
+  },
 }];

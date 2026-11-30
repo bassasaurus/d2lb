@@ -1,12 +1,13 @@
 import { reminderEvents } from './reminderEvents.mjs';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import api from '../api/axiosConfig';
 import { flightScope, tokenPartition } from '../storage/flights';
 import { reminderCache } from './reminderStorage';
 
 export default function useReminderData(kind = 'alerts', refreshVersion) {
+  const isFocused = useIsFocused();
   const [snapshot, setSnapshot] = useState(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -29,7 +30,8 @@ export default function useReminderData(kind = 'alerts', refreshVersion) {
     });
     return () => { active = false; unsubscribe(); };
   }, [kind]);
-  useFocusEffect(useCallback(() => {
+  useEffect(() => {
+    if (!isFocused) return;
     const request = ++generation.current;
     setSnapshot(null);
     const controller = new AbortController();
@@ -74,7 +76,7 @@ export default function useReminderData(kind = 'alerts', refreshVersion) {
       if (day !== lastDay) { lastDay = day; load(); }
     }, 60000);
     return () => { generation.current += 1; controller.abort(); subscription.remove(); clearInterval(timer); };
-  }, [kind, refreshVersion, refreshKey]));
+  }, [isFocused, kind, refreshVersion, refreshKey]);
   async function replace(patch, beforeChange) {
     if (!snapshot || await tokenPartition() !== snapshot.partition) return;
     responseVersion.current += 1;
