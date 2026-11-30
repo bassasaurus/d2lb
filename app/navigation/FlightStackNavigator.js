@@ -1,3 +1,4 @@
+import EndorsementScreen from '../endorsements/EndorsementScreen';
 import NavigationMenuButton from '../components/NavigationMenuButton';
 import { useAppTheme } from '../theme/ThemeProvider';
 import React from "react";
@@ -58,6 +59,7 @@ function FlightStackNavigator() {
         }}
       />
 
+      <Stack.Screen name="EndorsementCreate" component={EndorsementScreen} options={{title:'Add Endorsement',cardStyle:{backgroundColor:colors.background}}}/>
       <Stack.Screen
         name='FlightUpdate'
         component={FlightUpdateScreen}

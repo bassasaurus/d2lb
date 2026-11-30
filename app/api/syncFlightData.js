@@ -1,3 +1,7 @@
+import { endorsementStore } from '../endorsements/storage';
+import { drainEndorsements } from '../endorsements/store.mjs';
+import { reminderCache } from '../settings/reminderStorage';
+import { reminderEvents } from '../settings/reminderEvents.mjs';
 import { regulatoryPreferences } from '../settings/regulatoryPreferenceStorage';
 import { medicalPreferences } from '../settings/medicalPreferenceStorage';
 import { monitoring, observeSyncEvent } from '../monitoring';
@@ -27,6 +31,7 @@ async function synchronize(partition, retry) {
   await store.moveScope(previousScope, scope);
   await store.moveScope(aircraftScope(previousScope), aircraftScope(scope));
   await store.moveScope(tailnumberScope(previousScope), tailnumberScope(scope));
+  await endorsementStore.moveScope(previousScope,scope);
   await AsyncStorage.setItem(`flight-scope:${partition}`, scope);
   // Reminder preferences are independent of flight uploads; keep them queued if unavailable.
   medicalPreferences.sync(scope).catch(() => {});
@@ -65,6 +70,13 @@ async function synchronize(partition, retry) {
       return (await api.post('/api/mobile/flight-sync/', data, { pinnedToken: token })).data;
     },
   });
+  await drainEndorsements({store:endorsementStore,scope,flights:await store.list(scope),
+    isCurrent: async () => await tokenPartition() === partition,
+    send: async (id,data) => {
+      const token = await session.getToken();
+      if (await tokenPartition() !== partition) throw new Error('Account changed during sync.');
+      return (await api.post(`/api/mobile/flights/${id}/endorsements/`,data,{pinnedToken:token})).data;
+    }, onSynced:async () => { await reminderCache.invalidate(scope); reminderEvents.publish({type:'endorsement',scope}); }});
   if (await logbookPendingCount(store, scopes) === 0 && await tokenPartition() === partition) {
     await store.cacheReference(scope, LAST_SUCCESSFUL_SYNC, [{ completed_at: new Date().toISOString() }]);
   }

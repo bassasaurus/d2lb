@@ -1,3 +1,4 @@
+import EndorsementsCard from '../endorsements/EndorsementsCard';
 import { flightCrewLabel } from '../forms/flightRoles.mjs';
 import { sessionIdentifier } from '../forms/simulatorEntry.mjs';
 import RecordIssue from '../components/RecordIssue';
@@ -118,6 +119,7 @@ function FlightDetailScreen({ route, navigation }) {
           <RecordSyncIndicator item={route.params.item} scope={scope} />
         </View>
         </Card>
+        <EndorsementsCard flight={route.params.item} navigation={navigation} />
       </ScrollView>
 
       {hasMap && <View style={styles.mapView}>

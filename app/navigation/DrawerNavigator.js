@@ -1,3 +1,4 @@
+import TrainingStackNavigator from './TrainingStackNavigator';
 import ProfileEditScreen from '../profile/ProfileEditScreen';
 import { recordScreen } from '../monitoring';
 import NavigationMenuButton from '../components/NavigationMenuButton';
@@ -182,6 +183,7 @@ function DrawerNavigator({ navigation }) {
               <Drawer.Screen name="Aircraft" component={AircraftStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="Totals & Stats" component={StatsScreen} />
               <Drawer.Screen name="Recency" component={RecencyScreen} />
+              <Drawer.Screen name="Training" component={TrainingStackNavigator} options={{headerShown:false}} />
               <Drawer.Screen name="Profile" component={ProfileStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="ManageReminders" component={ManageRemindersScreen} initialParams={{ group: 'regulatory' }} options={{ title: 'Reminders' }} />
               <Drawer.Screen name="ManageMilestones" component={ManageRemindersScreen} initialParams={{ group: 'milestones' }} options={{ title: 'Milestones' }} />
