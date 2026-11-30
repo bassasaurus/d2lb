@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.21.0](https://github.com/bassasaurus/d2lb/compare/v0.20.0...v0.21.0) (2026-11-30)
+
+
+### Features
+
+* align settings and instructor preferences ([#145](https://github.com/bassasaurus/d2lb/issues/145)) ([7f2411a](https://github.com/bassasaurus/d2lb/commit/7f2411a719bfb32bc5d5345cb3a22af1833bfb79))
+
 ## [0.20.0](https://github.com/bassasaurus/d2lb/compare/v0.19.0...v0.20.0) (2026-11-30)
 
 
