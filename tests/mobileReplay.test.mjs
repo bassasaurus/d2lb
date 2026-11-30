@@ -4,16 +4,16 @@ import { replayConfiguration, shouldCaptureReplay } from '../app/monitoring/repl
 import { safeEvent } from '../app/monitoring/policy.mjs';
 const errorEvent = () => ({ level: 'error', exception: { values: [{ type: 'Error', value: 'Mobile sync failed' }] } });
 
-test('release replay is error-only with text, image, and vector masking disabled', () => {
+test('release replay is error-only with text, image, and vector masking enabled', () => {
   let options;
   const integration = {};
   const config = replayConfiguration({ mobileReplayIntegration: value => { options = value; return integration; } }, true);
   assert.equal(config.replaysSessionSampleRate, 0);
   assert.equal(config.replaysOnErrorSampleRate, 1);
   assert.deepEqual(config.integrations, [integration]);
-  assert.equal(options.maskAllText, false);
-  assert.equal(options.maskAllImages, false);
-  assert.equal(options.maskAllVectors, false);
+  assert.equal(options.maskAllText, true);
+  assert.equal(options.maskAllImages, true);
+  assert.equal(options.maskAllVectors, true);
   assert.equal(options.networkCaptureBodies, false);
   assert.deepEqual(options.networkDetailAllowUrls, []);
   assert.equal(options.captureSurfaceViews, false);
