@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.21.1](https://github.com/bassasaurus/d2lb/compare/v0.21.0...v0.21.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* configure TestFlight submission profile ([#147](https://github.com/bassasaurus/d2lb/issues/147)) ([03c0cca](https://github.com/bassasaurus/d2lb/commit/03c0ccaa2e54b7a7273a83755e821d153eaaaa70))
+
 ## [0.21.0](https://github.com/bassasaurus/d2lb/compare/v0.20.0...v0.21.0) (2026-11-30)
 
 
