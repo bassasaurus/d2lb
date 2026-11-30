@@ -3,7 +3,7 @@ export const DEVICE_TYPES = [
 ];
 
 export function simulatorEntryErrors(values) {
-  if (!['', '141', '142'].includes(values.training_program || '')) return { training_program: 'Choose Part 141 or Part 142.' };
+  if (!['', '121', '141', '142'].includes(values.training_program || '')) return { training_program: 'Choose Part 121, 141 or 142.' };
   if (!values.simulator) return {};
   if (!DEVICE_TYPES.some(([type]) => type === values.device_type)) return { device_type: 'Select device type.' };
   if (values.device_type === 'ATD' && !['BATD', 'AATD'].includes(values.atd_type)) return { atd_type: 'Select BATD or AATD.' };

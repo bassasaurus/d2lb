@@ -130,7 +130,7 @@ test('saving a simulator session clears stale XC from older records or drafts', 
 
 test('training programs are optional, validated, preserved offline, and cleared for aircraft flights', () => {
   const session = { simulator: true, device_type: 'FFS', device_id: 'SIM-1', duration: '2.0' };
-  for (const training_program of ['', '141', '142']) {
+  for (const training_program of ['', '121', '141', '142']) {
     assert.deepEqual(simulatorEntryErrors({ ...session, training_program }), {});
     assert.equal(prepareFlightEntry({ ...session, training_program }).training_program, training_program);
   }

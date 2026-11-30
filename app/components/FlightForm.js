@@ -122,7 +122,7 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
     aircraft_type: yup.string().required(required),
     registration: yup.string().nullable().when('simulator', { is: true, then: schema => schema, otherwise: schema => schema.required(required) }),
     device_type: yup.string().nullable(),
-    training_program: yup.string().nullable().oneOf(['', '141', '142']),
+    training_program: yup.string().nullable().oneOf(['', '121', '141', '142']),
     launch_method: yup.string().nullable(),
     device_id: yup.string().nullable().max(100, '100 Character Maximum'),
     duration: yup
@@ -336,7 +336,7 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
                   </View>
                   <AppText style={{ marginTop: 8 }}>Training Program (optional)</AppText>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 4 }}>
-                    {[['', 'Not specified'], ['141', 'Part 141'], ['142', 'Part 142']].map(([program, label]) => <Pressable key={program}
+                    {[['', 'Not specified'], ['121', 'Part 121'], ['141', 'Part 141'], ['142', 'Part 142']].map(([program, label]) => <Pressable key={program}
                       accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: (values.training_program || '') === program }}
                       onPress={() => setFieldValue('training_program', program)}
                       style={{ padding: 10, borderRadius: 8, borderWidth: 1, borderColor: (values.training_program || '') === program ? STYLES.blue : STYLES.grey }}>

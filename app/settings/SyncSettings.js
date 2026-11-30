@@ -1,6 +1,6 @@
 import { formatDateTime } from '../formatting/dates.mjs';
 import React, { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import { canAttemptApiSync, subscribeAutoSync } from '../api/autoSync.mjs';
@@ -85,9 +85,8 @@ export default function SyncSettings({ navigation }) {
     else navigation.navigate('SyncReview', { screen: 'SyncReviewList' });
   }
 
-  return <View style={{ marginTop: 12 }}>
-    <Text accessibilityRole="header" size={18} weight="600" style={{ marginBottom: 12 }}>Sync &amp; Offline</Text>
-    <Card compact>
+  return <Card compact style={{ marginBottom: 12 }}>
+      <Text accessibilityRole="header" size={18} weight="600" style={{ marginBottom: 8 }}>Sync &amp; Offline</Text>
       {issues.length ? <Pressable accessibilityRole="button" onPress={openReview}
         accessibilityLabel={reviewLabel}>
         {syncStatus}
@@ -98,6 +97,5 @@ export default function SyncSettings({ navigation }) {
       {!statusError && status?.pending > 0 && <PlatformActionButton title={retrying ? 'Syncing…' : 'Retry Sync'}
         variant="text" onPress={retrySync} disabled={retrying} />}
       {retryMessage ? <Text color={colors.danger} accessibilityLiveRegion="polite">{retryMessage}</Text> : null}
-    </Card>
-  </View>;
+  </Card>;
 }

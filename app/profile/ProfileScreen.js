@@ -1,4 +1,3 @@
-import DefaultsCard from '../settings/DefaultsCard';
 import * as Sentry from '@sentry/react-native';
 import { formatDateTime } from '../formatting/dates.mjs';
 import React from 'react';
@@ -49,7 +48,6 @@ export default function ProfileScreen({ navigation }) {
           {freeAccess && <Detail label="Access ends" value="Never" />}
           {!freeAccess && subscription.end_date && <Detail label={['Free trial', 'Expiring soon'].includes(subscription.status) ? 'Trial ends' : subscription.status === 'Active' ? 'Next billing date' : 'Access ends'} value={profileDate(subscription.end_date)} />}
         </Card>
-        <DefaultsCard />
         <Card style={{ marginBottom: 12 }}>
           <Text size={18} weight="600">Signature</Text>
           {profile.signature?.startsWith('data:image/png;base64,') ? <Sentry.Mask style={{ backgroundColor: isDark ? '#000' : '#fff', borderRadius: 6, marginTop: 12 }}>
