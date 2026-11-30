@@ -37,7 +37,13 @@ export default function SyncConflictScreen({ route, navigation }) {
           return;
         }
         if (active) setItem(local);
-        if (!local.id) { if (active) setMessage('Saved on this device. Fix the record details to sync.'); return; }
+        if (kind === 'flight' && local.response?.code === 'possible_duplicate') {
+          if (active) { setFresh(true); setMessage('A flight with this date and route already exists. Review before keeping both.'); }
+          return;
+        }
+        if (!local.id) { if (active) setMessage(local.response?.code === 'sync_receipt_expired'
+          ? 'This older sync needs review. Check your online logbook before saving another copy.'
+          : 'Saved on this device. Fix the record details to sync.'); return; }
         try {
           const compared = await access.refresh(localId, local.generation, local.id);
           await access.assertCurrent();
@@ -83,6 +89,7 @@ export default function SyncConflictScreen({ route, navigation }) {
     screen: kind === 'flight' ? 'Logbook' : 'Aircraft',
     params: { screen: item?._default_preference ? 'AircraftList' : kind === 'aircraft' ? 'AircraftForm' : kind === 'tailnumber' ? 'TailnumberUpdate' : 'FlightUpdate', params: { item }, initial: false },
   });
+  const duplicate = kind === 'flight' && item?.response?.code === 'possible_duplicate';
   const validation = isValidationIssue(item?.response);
   const canFixDetails = item?.can_resolve && item.sync_state !== 'pending_delete' && (validation || !item.id);
   const inUse = kind === 'aircraft' && item?.sync_state === 'pending_delete' && /in use/i.test(JSON.stringify(item.response || {}));
@@ -103,13 +110,28 @@ export default function SyncConflictScreen({ route, navigation }) {
       <Text accessibilityLiveRegion="polite">{message}</Text>
       {validationMessages(item?.response).map((error, index) => <Text key={index} color={colors.danger} style={{ marginTop: 8 }}>{error}</Text>)}
     </Card>
-    {item && fresh && <VersionComparison kind={kind} local={item} server={item.server_record}
+    {duplicate && fresh && <>
+      <Card style={{ marginBottom: 8 }}>
+        <Text weight="600">New Flight</Text>
+        <Text>{recordTitle('flight', item)}</Text>
+        <Text>{item.aircraft_type} · {item.registration || 'No Registration'} · {item.duration} Hours</Text>
+      </Card>
+      {(item.response.possible_duplicates || []).map(flight => <Card key={flight.id} style={{ marginBottom: 8 }}>
+        <Text weight="600">Existing Flight</Text>
+        <Text>{recordTitle('flight', flight)}</Text>
+        <Text>{flight.aircraft_type} · {flight.registration || 'No Registration'} · {flight.duration} Hours</Text>
+      </Card>)}
+      {item.response.duplicate_count > (item.response.possible_duplicates || []).length &&
+        <Text>{item.response.duplicate_count} matching flights in your online logbook.</Text>}
+      <PlatformActionButton title="Keep Both" disabled={busy} onPress={() => confirm('keep_both', 'Keep both flights?', 'Save this draft as a separate flight without changing any existing flight.')} />
+    </>}
+    {item && fresh && !duplicate && <VersionComparison kind={kind} local={item} server={item.server_record}
       selected={selected} onSelect={setSelected} localEnabled={localEnabled && !busy} serverEnabled={!busy} />}
-    {item && fresh && <View style={{ opacity: busy || !selected ? 0.45 : 1 }}>
+    {item && fresh && !duplicate && <View style={{ opacity: busy || !selected ? 0.45 : 1 }}>
       <PlatformActionButton title={busy ? 'Saving…' : selected === 'local' && item.sync_state === 'pending_delete' ? 'Keep deletion request' : `Choose this ${kind === 'flight' ? 'flight' : 'record'}`}
         disabled={busy || !selected} onPress={apply} />
     </View>}
-    {canFixDetails && <View style={{ marginTop: 8 }}>
+    {canFixDetails && !duplicate && <View style={{ marginTop: 8 }}>
       <PlatformActionButton title="Fix Details" variant="text" disabled={busy} onPress={edit} />
     </View>}
     {!item?.id && item?.can_resolve && <PlatformActionButton title="Discard draft" variant="text" destructive disabled={busy}

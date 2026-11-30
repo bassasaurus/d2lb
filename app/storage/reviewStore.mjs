@@ -40,13 +40,18 @@ export function createReviewStore(db, requireScope, writeTransaction) {
     },
     async resolveReview(scope, localId, generation, choice, expectedServerRevision) {
       requireScope(scope);
-      if (!['use_server', 'keep_local', 'recreate', 'discard_local'].includes(choice)) throw new Error('Unknown resolution.');
+      if (!['use_server', 'keep_local', 'recreate', 'discard_local', 'keep_both'].includes(choice)) throw new Error('Unknown resolution.');
       await writeTransaction(async tx => {
         const row = await tx.getFirstAsync(`${reviewQuery} WHERE f.scope=? AND f.local_id=?`, scope, localId);
         if (!row || row.generation !== generation || !row.sync_error) throw new Error('This record changed. Reload the comparison.');
         if (row.operation_id && row.blocked !== 1) throw new Error('Upload is uncertain. Reconnect before resolving it.');
+        const duplicate = row.response ? JSON.parse(row.response) : null;
+        if (choice === 'keep_both' && (JSON.parse(row.payload).id || row.state !== 'pending_create'
+            || duplicate?.code !== 'possible_duplicate' || !duplicate.duplicate_review_token)) {
+          throw new Error('Reload the duplicate review before keeping both flights.');
+        }
         const server = row.server_payload ? JSON.parse(row.server_payload) : null;
-        if (choice !== 'discard_local') {
+        if (!['discard_local', 'keep_both'].includes(choice)) {
           if (!row.server_known || (server?.revision || null) !== expectedServerRevision) throw new Error('Reload the server comparison before choosing a version.');
         }
         if (server && JSON.parse(row.payload).id !== server.id) throw new Error('Server record does not match the local record.');
@@ -62,7 +67,10 @@ export function createReviewStore(db, requireScope, writeTransaction) {
         } else {
           let payload;
           let state;
-          if (choice === 'use_server') {
+          if (choice === 'keep_both') {
+            payload = { ...local, _duplicate_review_token: duplicate.duplicate_review_token };
+            state = 'pending_create';
+          } else if (choice === 'use_server') {
             payload = server;
             state = 'synced';
           } else if (choice === 'keep_local') {

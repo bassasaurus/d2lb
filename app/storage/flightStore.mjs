@@ -118,6 +118,10 @@ export async function createFlightStore(db) {
         const payload = JSON.parse(row.payload);
         const action = row.state === 'pending_create' ? 'create' : row.state === 'pending_update' ? 'update' : 'delete';
         const request = { operation_id: operationId, action };
+        if (action === 'create') {
+          request.review_duplicates = true;
+          if (payload._duplicate_review_token) request.duplicate_review_token = payload._duplicate_review_token;
+        }
         if (action !== 'create') {
           if (!payload.id || !payload.revision) {
             await tx.runAsync('UPDATE mobile_flights SET sync_error=? WHERE scope=? AND local_id=?', 'This older local edit needs review before upload.', scope, row.local_id);
@@ -128,6 +132,7 @@ export async function createFlightStore(db) {
         }
         if (action !== 'delete') {
           request.data = { ...payload };
+          delete request.data._duplicate_review_token;
           for (const key of ['landings_day', 'landings_night', 'night', 'instrument', 'simulated_instrument']) {
             if (request.data[key] === '') request.data[key] = null;
           }
