@@ -21,8 +21,11 @@ function FlightCreateScreen() {
       const [aircraft, tailnumbers] = await Promise.all([
         store.list(aircraftScope(scope)), listTailnumbers(scope),
       ]);
+      const profile = (await store.reference(scope, 'profile'))[0];
+      const preference = (await store.reference(scope, 'flight-defaults'))[0];
+      const rule = preference?.operating_rule ?? profile?.default_operating_rule ?? '';
       const type = defaultAircraftType({ aircraft, tailnumbers });
-      if (active) setDefaults(await flightScope() === scope ? { type, aircraft: aircraft.find(row => !row._default_preference && row.aircraft_type === type) } : { type: '' });
+      if (active) setDefaults(await flightScope() === scope ? { type, rule, aircraft: aircraft.find(row => !row._default_preference && row.aircraft_type === type) } : { type: '' });
     })().catch(() => { if (active) setDefaults({ type: '' }); });
     return () => { active = false; };
   }, []);
@@ -42,11 +45,13 @@ function FlightCreateScreen() {
     device_type: "",
     launch_method: "",
     training_program: "",
+    operating_rule: defaults?.rule || '',
     device_id: "",
     atd_type: "",
     instrument_credit_eligible: false,
     cross_country: false,
     night_landings_full_stop: null,
+    night_full_stop_count: null,
     landings_day: "",
     landings_night: "",
     instrument: "",
@@ -70,7 +75,7 @@ function FlightCreateScreen() {
   return (
     <FlightForm commitDateOnSelection method={create} initialValues={initialValues} noDefaultAircraft={!defaults.type}
       onDraftSaved={() => navigation.popTo("FlightList")}
-      onChooseDefault={() => navigation.navigate("Aircraft", { screen: "AircraftList", initial: false })} onSaved={() => navigation.popTo("FlightList")}></FlightForm>
+      onChooseDefault={() => navigation.navigate('Profile')} onSaved={() => navigation.popTo("FlightList")}></FlightForm>
   );
 }
 

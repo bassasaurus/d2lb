@@ -6,9 +6,9 @@ import DraftForm from '../drafts/DraftForm';
 import { useFormikContext } from 'formik';
 import { useMemo } from 'react';
 import React, { useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Text from './AppText';
-import { OPERATING_RULES as rules, tailnumberSchema as schema, selectOperatingRule } from '../forms/tailnumberValidation.mjs';
+import { tailnumberSchema as schema } from '../forms/tailnumberValidation.mjs';
 import AircraftPicker from './AircraftPicker';
 import AppTextInput from './AppTextInput';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -30,7 +30,7 @@ export default function TailnumberForm({ initialValues, method, onSaved, aircraf
       <DraftForm kind="tailnumber" recordKey={initialValues.local_id || initialValues.id || `new:${initialValues.aircraft || ''}`} draftHandle={draftHandle} savedNavigation={savedNavigation} initialValues={initialValues} validationSchema={schema} validateOnMount
         renderLayout={({ content, form: { values, isSubmitting, isValidating, isValid, handleSubmit }, draftBlocked }) => (
           <ScrollableFormCard footer={<PrimaryActionButton testID="tailnumber-save" title={isSubmitting ? "Saving…" : "Save"} onPress={handleSubmit}
-            disabled={draftBlocked || isSubmitting || isValidating || !isValid || !values.aircraft || !values.registration || rules.filter(([key]) => values[key] === true).length !== 1} />}>
+            disabled={draftBlocked || isSubmitting || isValidating || !isValid || !values.aircraft || !values.registration} />}>
             {content}
           </ScrollableFormCard>
         )}
@@ -50,7 +50,7 @@ export default function TailnumberForm({ initialValues, method, onSaved, aircraf
           helpers.setSubmitting(false);
         }
       }}>
-        {({ values, errors, status, setFieldValue, setValues }) => <>
+        {({ values, errors, status, setFieldValue }) => <>
           {status && <Text accessibilityLiveRegion="polite" style={styles.error}>{status}</Text>}
           {!allowAircraftChange && <OriginAircraft aircraft={aircraft_type} />}
           <Text style={styles.heading}>{allowAircraftChange ? 'Aircraft' : aircraft_type}</Text>
@@ -61,15 +61,6 @@ export default function TailnumberForm({ initialValues, method, onSaved, aircraf
             onChangeText={value => setFieldValue('registration', value.toUpperCase().replace(/\s/g, ''))}
             isValid={Boolean(values.registration) && !errors.registration} autoCorrect={false} autoCapitalize="characters" />
           {(errors.registration || !values.registration) && <Text style={styles.error}>{errors.registration || 'Required'}</Text>}
-          <Text style={styles.label}>Operating rules</Text>
-          <View style={styles.rules}>
-            {rules.map(([key, label]) => <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: values[key] === true }}
-              onPress={() => setValues(current => selectOperatingRule(current, key))}
-              style={[styles.rule, (errors.operating_rules || !rules.some(([field]) => values[field])) && { borderColor: STYLES.danger }, values[key] && styles.selected]}>
-              <Text style={{ color: values[key] ? STYLES.blue : STYLES.black }}>{label}</Text>
-            </Pressable>)}
-          </View>
-          {(errors.operating_rules || !rules.some(([key]) => values[key])) && <Text style={styles.error}>{errors.operating_rules || 'Required'}</Text>}
           <Text style={{ color: STYLES.muted, marginTop: 12 }}>{initialValues.id ? 'A connection is required to update this tailnumber.' : 'Saved on this device first; uploads when connected.'}</Text>
         </>}
       </DraftForm>

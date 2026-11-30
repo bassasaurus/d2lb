@@ -66,7 +66,7 @@ export default function AircraftFormScreen({ route, navigation }) {
               choices={classChoices(values.aircraft_category)} selected={values.aircraft_class} onSelect={key => setValues(normalizeCharacteristics({ ...values, aircraft_class: key }))} />}
             {record?.id && classificationChanged(values, record) && <Text style={styles.help} accessibilityLiveRegion="polite">Changing Category or Class regroups this aircraft’s existing flights and totals.</Text>}
             <View style={styles.group}><Text style={styles.label}>Aircraft Type</Text>
-            <AppTextInput testID="aircraft-type" style={{ marginTop: 0 }} value={values.aircraft_type} placeholder="e.g. C172" maxLength={10} editable={!record?.id}
+            <AppTextInput testID="aircraft-type" style={{ marginTop: 0 }} value={values.aircraft_type} placeholder="e.g. C172" maxLength={15} editable={!record?.id}
               autoCapitalize="characters" autoCorrect={false} isValid={Boolean(values.aircraft_type) && !errors.aircraft_type}
               onChangeText={value => setFieldValue('aircraft_type', value.toUpperCase().replace(/\s/g, ''))} />
             {errors.aircraft_type && <Text style={styles.error}>{errors.aircraft_type}</Text>}

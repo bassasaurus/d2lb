@@ -25,14 +25,17 @@ export async function saveAircraft(record) {
   return { ...record, sync_generation, aircraft_type: code, local_id: localId, sync_state: record.id ? 'pending_update' : 'pending_create' };
 }
 
-export async function saveDefaultAircraft(aircraftType) {
-  const scope = aircraftScope(await flightScope());
+export async function saveDefaultAircraft(aircraftType, account) {
+  const current = await flightScope();
+  if (account && current !== account) throw new Error('Account changed.');
+  const scope = aircraftScope(current);
   const store = await flightStore();
   const records = await store.list(scope);
   if (aircraftType && !records.some(row => !row._default_preference && row.aircraft_type === aircraftType)) {
     throw new Error('Choose an aircraft saved in your account.');
   }
   const existing = records.find(row => row._default_preference);
+  if (await flightScope() !== current) throw new Error('Account changed.');
   await store.save(scope, 'server:-1', { id: -1, revision: 'dfa61a1cc9252b9445b3f8bf6e6f4bf89acbfafba3266a146d8cf1f67fe62d3b',
     ...existing, _default_preference: true, aircraft_type: aircraftType });
 }

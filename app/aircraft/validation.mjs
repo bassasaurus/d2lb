@@ -5,7 +5,7 @@ import { engineRequired } from './characteristics.mjs';
 
 export function createAircraftSchema(original) {
   return yup.object({
-  aircraft_type: yup.string().matches(/^[A-Za-z0-9-]{1,10}$/, { message: 'Use 1–10 letters, numbers or hyphens.', excludeEmptyString: true }).required('Required'),
+  aircraft_type: yup.string().matches(/^[A-Za-z0-9-]{1,15}$/, { message: 'Use 1–15 letters, numbers or hyphens.', excludeEmptyString: true }).required('Required'),
   aircraft_category: yup.string(),
   aircraft_class: yup.string(),
 }).test('category-class', 'Choose an aircraft class.', function(values) {

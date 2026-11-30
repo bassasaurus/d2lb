@@ -30,7 +30,9 @@ export async function drainFlightQueue({ store, scope, send, uuid, isCurrent, no
       const status = error.response?.status;
       const blocked = [400, 409, 422].includes(status);
       observe(status === 409 ? 'conflict' : [400, 422].includes(status) ? 'validation' : [401, 403].includes(status) ? 'auth_required' : 'failed', error);
-      const message = status === 409 ? 'Changed on website. Review to sync.'
+      const message = status === 409 && error.response?.data?.code === 'possible_duplicate' ? 'Possible duplicate. Review to sync.'
+        : status === 409 && error.response?.data?.code === 'sync_receipt_expired' ? 'Older sync needs review.'
+        : status === 409 ? 'Changed on website. Review to sync.'
         : status === 400 || status === 422 ? `Check ${label} details.`
         : status === 401 || status === 403 ? 'Sign in again to sync.'
         : 'Not synced. Will retry.';

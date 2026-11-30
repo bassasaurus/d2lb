@@ -35,12 +35,19 @@ async function synchronize(partition, retry) {
   if (retry) await store.retryPendingOperations(scopes);
   await syncAircraft(scope, partition, capabilities.aircraft_sync === true, capabilities.default_aircraft_sync === true);
   await syncTailnumbers(scope, partition, capabilities.tailnumber_sync === true);
+  try {
+    const { data } = await api.get('/api/mobile/flight-defaults/');
+    if (await tokenPartition() === partition) await store.cacheReference(scope, 'flight-defaults', [data]);
+  } catch { /* Cached defaults remain available offline and on older servers. */ }
   await drainFlightQueue({
     store, scope, onSyncEvent: observeSyncEvent,
     onAcknowledged: ({ scope: account, operation, flight }) => recordSyncFeedback.record(account, operation, flight),
     uuid: () => Crypto.randomUUID(),
     isCurrent: async () => await tokenPartition() === partition,
     send: async data => {
+      if (!data.data?.simulator && data.data && Object.hasOwn(data.data, 'operating_rule') && capabilities.flight_operating_rules !== true) {
+        throw new Error('Operating rules need the server update. This flight remains saved on your device.');
+      }
       if (data.data?.validate_airports && capabilities.route_airport_validation !== true) {
         throw new Error('Airport validation requires the server update. Saved locally until then.');
       }

@@ -4,7 +4,7 @@ import { localChanges } from './localChanges.mjs';
 // Database-only repository: also exercised against real SQLite in Node tests.
 export async function createFlightStore(db) {
   const version = await db.getFirstAsync('PRAGMA user_version');
-  if (version.user_version > 5) throw new Error('This local database requires a newer app.');
+  if (version.user_version > 6) throw new Error('This local database requires a newer app.');
   await db.execAsync(`
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS mobile_flights (
@@ -63,6 +63,19 @@ export async function createFlightStore(db) {
       await tx.execAsync('PRAGMA user_version = 5;');
     });
   }
+  if (version.user_version < 6) {
+    await db.withExclusiveTransactionAsync(async tx => {
+      for (const row of await tx.getAllAsync('SELECT scope,local_id,payload FROM mobile_flights')) {
+        const old = JSON.parse(row.payload);
+        if (!Object.hasOwn(old, 'date')) continue;
+        // An old all-or-none flag cannot establish an exact qualifying count.
+        const next = {...old, night_full_stop_count: old.night_full_stop_count ?? null};
+        await tx.runAsync('UPDATE mobile_flights SET payload=? WHERE scope=? AND local_id=?', JSON.stringify(next), row.scope, row.local_id);
+      }
+      // Preserve already queued operation requests for idempotent retries.
+      await tx.execAsync('PRAGMA user_version = 6;');
+    });
+  }
   // Expo opens a separate connection for exclusive transactions. Queue writes
   // across the store so a refresh cannot collide with another local write.
   let pendingWrite = Promise.resolve();
@@ -118,6 +131,10 @@ export async function createFlightStore(db) {
         const payload = JSON.parse(row.payload);
         const action = row.state === 'pending_create' ? 'create' : row.state === 'pending_update' ? 'update' : 'delete';
         const request = { operation_id: operationId, action };
+        if (action === 'create') {
+          request.review_duplicates = true;
+          if (payload._duplicate_review_token) request.duplicate_review_token = payload._duplicate_review_token;
+        }
         if (action !== 'create') {
           if (!payload.id || !payload.revision) {
             await tx.runAsync('UPDATE mobile_flights SET sync_error=? WHERE scope=? AND local_id=?', 'This older local edit needs review before upload.', scope, row.local_id);
@@ -128,7 +145,8 @@ export async function createFlightStore(db) {
         }
         if (action !== 'delete') {
           request.data = { ...payload };
-          for (const key of ['landings_day', 'landings_night', 'night', 'instrument', 'simulated_instrument']) {
+          delete request.data._duplicate_review_token;
+          for (const key of ['night_full_stop_count', 'landings_day', 'landings_night', 'night', 'instrument', 'simulated_instrument']) {
             if (request.data[key] === '') request.data[key] = null;
           }
         }

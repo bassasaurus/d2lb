@@ -127,7 +127,7 @@ test('resolution history and snapshots survive closing and reopening SQLite', as
     db = new DatabaseSync(filename);
     store = await createFlightStore(adapter(db));
     assert.equal((await store.reviewHistory('a:aircraft')).length, 1);
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 5);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 6);
     db.close();
   } finally { rmSync(directory, { recursive: true }); }
 });
@@ -143,7 +143,61 @@ test('upgrading the deployed version-2 database preserves its record and immutab
   const store = await createFlightStore(adapter(db));
   assert.equal((await store.list('a'))[0].route, 'IAH-LAS');
   assert.equal((await store.nextOperation('a', 'must-not-replace')).request, request);
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 5);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 6);
   assert.deepEqual(await store.reviewHistory('a'), []);
+  db.close();
+});
+
+test('duplicate review retains the draft offline and only an explicit Keep Both queues a confirmed create', async () => {
+  const db = new DatabaseSync(':memory:');
+  const store = await createFlightStore(adapter(db));
+  await store.save('a', 'draft', { date: '11/04/2026', route: 'IAH-LAS', duration: '1.5' });
+  const initial = await store.nextOperation('a', 'first-attempt');
+  assert.equal(JSON.parse(initial.request).review_duplicates, true);
+  const review = { code: 'possible_duplicate', duplicate_review_token: 'server-signed-token',
+    possible_duplicates: [server], duplicate_count: 1, _http_status: 409 };
+  await store.failOperation('a', initial, 'Possible duplicate. Review to sync.', true, 0, review);
+  assert.equal(await store.nextOperation('a', 'not-sent', 999999), undefined);
+  const item = await store.reviewRecord('a', 'draft');
+  assert.deepEqual(item.response.possible_duplicates, [server]);
+  await store.resolveReview('a', 'draft', item.generation, 'keep_both', null);
+  const confirmed = await store.nextOperation('a', 'confirmed-attempt');
+  const request = JSON.parse(confirmed.request);
+  assert.equal(request.action, 'create');
+  assert.equal(request.duplicate_review_token, 'server-signed-token');
+  assert.equal(request.data._duplicate_review_token, undefined);
+  assert.equal(request.data.id, undefined);
+  assert.equal(confirmed.operation_id, 'confirmed-attempt');
+  assert.equal((await store.reviewHistory('a'))[0].resolution, 'keep_both');
+  db.close();
+});
+
+test('duplicate approval rejects stale drafts and cannot be applied to an ordinary conflict', async () => {
+  const db = new DatabaseSync(':memory:');
+  const store = await conflict(db);
+  const item = await store.reviewRecord('a', 'server:7');
+  await assert.rejects(store.resolveReview('a', item.local_id, item.generation, 'keep_both', null));
+  await store.save('a', 'draft', { route: 'IAH-LAS' });
+  const op = await store.nextOperation('a', 'duplicate-attempt');
+  await store.failOperation('a', op, 'Possible duplicate.', true, 0, { code: 'possible_duplicate', duplicate_review_token: 'token' });
+  const draft = await store.reviewRecord('a', 'draft');
+  await store.save('a', 'draft', { route: 'IAH-MCO' });
+  await assert.rejects(store.resolveReview('a', 'draft', draft.generation, 'keep_both', null));
+  db.close();
+});
+
+test('discarding a duplicate draft does not delete the existing online record', async () => {
+  const db = new DatabaseSync(':memory:');
+  const store = await createFlightStore(adapter(db));
+  await store.cacheSnapshot('a', [server]);
+  await store.save('a', 'draft', { route: server.route });
+  const operation = await store.nextOperation('a', 'create');
+  await store.failOperation('a', operation, 'Possible duplicate.', true, 0, {
+    code: 'possible_duplicate', possible_duplicates: [server], duplicate_review_token: 'token' });
+  const item = await store.reviewRecord('a', 'draft');
+  await store.resolveReview('a', 'draft', item.generation, 'discard_local', null);
+  assert.equal((await store.list('a')).length, 1);
+  assert.equal((await store.list('a'))[0].id, server.id);
+  assert.equal(await store.pendingCount('a'), 0);
   db.close();
 });
