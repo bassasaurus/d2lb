@@ -5,14 +5,15 @@ import AppText from './AppText';
 import { useAppTheme } from '../theme/ThemeProvider';
 
 // A shared two-line header keeps flight lists and details aligned on phones.
-export default function FlightHeader({ date, type, reg, dur, route, crew }) {
+export default function FlightHeader({ index, date, type, reg, dur, route, crew }) {
   const { colors } = useAppTheme();
   const displayDate = formatDate(date, '');
   const split = displayDate.lastIndexOf(', ');
   const day = split >= 0 ? displayDate.slice(0, split) : displayDate;
   const year = split >= 0 ? displayDate.slice(split + 2) : '';
   return <View style={styles.row}>
-    <View style={styles.date} accessible accessibilityLabel={displayDate}>
+    <View style={styles.date} accessible accessibilityLabel={index ? `Flight ${index}, ${displayDate}` : displayDate}>
+      {!!index && <AppText size={11} color={colors.muted} numberOfLines={1}>{index}</AppText>}
       <AppText size={16} color={colors.primary} weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{day}</AppText>
       {!!year && <AppText size={16} color={colors.primary} weight="bold">{year}</AppText>}
     </View>

@@ -8,7 +8,7 @@ const flightFields = [
   ['landings_day', 'Day landings'], ['landings_night', 'Night landings'], ['night', 'Night time'],
   ['instrument', 'Instrument time'], ['simulated_instrument', 'Simulated instrument time'],
   ['approaches', 'Approaches'], ['hold', 'Holding'], ['training_program', 'Training program'], ['intercepting_tracking', 'Intercepting and Tracking'], ['remarks', 'Remarks'],
-  ['night_landings_full_stop','Night landings Full Stop'],
+  ['night_full_stop_count','Night Full Stops'], ['operating_rule', 'Operating Rule'],
 ];
 const aircraftFields = [
   ['aircraft_type', 'Aircraft type'], ['aircraft_category', 'Category'], ['aircraft_class', 'Class'],
@@ -21,6 +21,7 @@ const tailnumberFields = [['registration', 'Registration'], ['aircraft', 'Aircra
 function format(value, key) {
   if (key === 'default_crew_role') return value || 'None';
   if (key === 'default_cross_country' || key === 'intercepting_tracking') value = Boolean(value);
+  if (key === 'operating_rule') return value ? `Part ${value}` : 'Not recorded';
   if (key === 'training_program') return value ? `Part ${value}` : 'Not specified';
   if (key === 'launch_method') return value ? launchLabel(value) : '—';
   if (['electric', 'self_launch_capable'].includes(key)) value = Boolean(value);

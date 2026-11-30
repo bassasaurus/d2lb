@@ -102,7 +102,7 @@ function FlightDetailScreen({ route, navigation }) {
         <RecordIssue item={route.params.item} kind="flight" navigation={navigation} />
         {/* first row */}
 
-        <FlightHeader date={route.params.item.date} type={route.params.item.aircraft_type}
+        <FlightHeader index={route.params.item.id} date={route.params.item.date} type={route.params.item.aircraft_type}
           reg={sessionIdentifier(route.params.item)} dur={route.params.item.duration} route={route.params.item.route}
           crew={flightCrewLabel(route.params.item)} />
         {/* second row */}

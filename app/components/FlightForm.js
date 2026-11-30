@@ -29,6 +29,7 @@ import * as yup from "yup";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import AircraftPicker from "./AircraftPicker";
 import AppTextInput from "./AppTextInput";
+import { OPERATING_RULES, operatingRuleErrors } from '../forms/operatingRules.mjs';
 import TailnumberPicker from "./TailnumberPicker";
 import ApproachPicker from "./ApproachPicker";
 import AppText from "./AppText";
@@ -151,6 +152,9 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
       .moreThan(0, ({ value }) => value < 0 ? "Hours cannot be negative." : "Leave blank for 0"),
     remarks: yup.string().max(256, "256 Character Maximum"),
     number: yup.number().typeError(number).moreThan(0, "Leave blank for 0"),
+  }).test('operating-rule', 'Choose one operating rule.', function(values) {
+    const error = operatingRuleErrors(values, Boolean(initialValues.id || initialValues.local_id)).operating_rule;
+    return !error || this.createError({ path: 'operating_rule', message: error });
   }).test('night-full-stop', 'Check Night landings.', function(values) {
     const error = Object.entries(nightLandingErrors(values))[0];
     return !error || this.createError({path:error[0],message:error[1]});
@@ -288,6 +292,15 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
                     setFieldValue={setFieldValue} filterBy={values.aircraft_type} aircraftId={values.aircraft_type}
                     onBlur={handleBlur('registration')} aircraft_type={values.aircraft_type}
                     beforeCreate={() => draftHandle.current?.flush()} onScanBusyChange={setScanningTailnumber} />
+                  {!values.simulator && <View style={{ marginVertical: 8 }}>
+                    <AppText>Operating Rule</AppText>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {OPERATING_RULES.map(([code, label]) => <Checkbox key={code} label={label} isChecked={values.operating_rule === code}
+                        onPress={() => setFieldValue('operating_rule', values.operating_rule === code ? '' : code)} />)}
+                    </View>
+                    {!!errors.operating_rule && <Text style={styles.errors}>{errors.operating_rule}</Text>}
+                  </View>}
+
                   {!!errors.registration && <Text style={styles.errors}>{errors.registration}</Text>}
                   {values.registration && tailnumbers.some(tail => tail.registration === values.registration && tail.aircraft !== values.aircraft_type)
                     ? <Text style={styles.errors}>Registration mismatch</Text> : null}
@@ -519,8 +532,8 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
                       autoCorrect={false}
                       keyboardType={"numeric"}
                       clearButtonMode={"while-editing"}
-                    ></AppTextInput></View><View style={{flexShrink:0}}><Checkbox label="Full Stop" isChecked={values.night_landings_full_stop === true} onPress={() => setFieldValue("night_landings_full_stop",!values.night_landings_full_stop)} /></View></View>
-                    {errors.night_landings_full_stop && <Text style={styles.errors}>{errors.night_landings_full_stop}</Text>}
+                    ></AppTextInput></View><View style={{flexGrow:1,flexBasis:100,minWidth:70}}><AppTextInput accessibilityLabel="Night Full Stops" placeholder="Full Stops #" keyboardType="number-pad" value={String(values.night_full_stop_count ?? '')} onChangeText={val => setFieldValue("night_full_stop_count", val)} isValid={!errors.night_full_stop_count} /></View></View>
+                    {errors.night_full_stop_count && <Text style={styles.errors}>{errors.night_full_stop_count}</Text>}
                     <View>
                       {errors.landings_night ? (
                         <Text style={styles.errors}>

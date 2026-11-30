@@ -4,11 +4,11 @@ import RecordIssue, { reviewRecord } from '../components/RecordIssue';
 import { FlatList } from '../components/OverflowLists';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import React, { useCallback, useState } from 'react';
-import { Alert, RefreshControl, Switch, TouchableOpacity, View } from 'react-native';
+import { Alert, RefreshControl, TouchableOpacity, View } from 'react-native';
 import Card from '../components/Card';
 import Text from '../components/AppText';
 import { useFocusEffect } from '@react-navigation/native';
-import { listAircraft, aircraftScope, saveDefaultAircraft } from '../storage/aircraft';
+import { listAircraft, aircraftScope } from '../storage/aircraft';
 import { selectedDefaultType, aircraftWithDefault } from '../storage/flightDefaults.mjs';
 import { flightScope, flightStore } from '../storage/flights';
 import syncFlightData from '../api/syncFlightData';
@@ -26,27 +26,9 @@ export default function AircraftListScreen({ navigation }) {
   const refresh = React.useRef();
   const [defaultType, setDefaultType] = useState('');
   const [defaultScope, setDefaultScope] = useState(null);
-  const [savingDefault, setSavingDefault] = useState(false);
   const defaultBusy = React.useRef(false);
   const defaultVersion = React.useRef(0);
-  const changeDefault = async (item, enabled) => {
-    if (!defaultScope || defaultBusy.current) return;
-    defaultBusy.current = true;
-    defaultVersion.current++;
-    setSavingDefault(true);
-    try {
-      if (await flightScope() !== defaultScope) return;
-      const type = enabled ? item.aircraft_type : '';
-      await saveDefaultAircraft(type);
-      if (await flightScope() === defaultScope) { setDefaultType(type); setRows(await listAircraft()); }
-      refresh.current?.();
-    } catch {
-      Alert.alert('Default not saved', 'Please try again.');
-    } finally {
-      defaultBusy.current = false;
-      setSavingDefault(false);
-    }
-  };
+
   useFocusEffect(useCallback(() => {
     let active = true;
     let running = false;
@@ -104,7 +86,7 @@ export default function AircraftListScreen({ navigation }) {
     </Card>)}
     <FlatList data={aircraftWithDefault(rows, defaultType)} keyExtractor={item => item.local_id} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); refresh.current?.(); }} />}
       ListEmptyComponent={<Text>No aircraft saved yet. Add an aircraft or pull down while connected.</Text>}
-      extraData={[defaultType, defaultScope, savingDefault]}
+      extraData={[defaultType, defaultScope]}
       renderItem={({ item }) => <Card compact style={{ flexDirection: 'row', alignItems: 'center', gap: 12,
         marginBottom: 6 }}>
         <TouchableOpacity accessibilityRole="button" style={{ flex: 1, paddingVertical: 4, minHeight: 48 }}
@@ -116,12 +98,7 @@ export default function AircraftListScreen({ navigation }) {
             <RecordSyncIndicator item={item} scope={defaultScope ? aircraftScope(defaultScope) : undefined} />
           </View>
         </TouchableOpacity>
-        <View style={{ alignItems: 'center' }}>
-          <Text size={12} style={{ color: STYLES.muted }}>Default</Text>
-          <Switch trackColor={{ false: STYLES.grey, true: STYLES.blue }} ios_backgroundColor={STYLES.grey} accessibilityLabel={`Use ${item.aircraft_type} by default for new flights`}
-            value={Boolean(item.is_default)} disabled={!defaultScope || savingDefault}
-            onValueChange={enabled => changeDefault(item, enabled)} />
-        </View>
+
       </Card>} />
     <BottomCreateButton title="New Aircraft" horizontalPadding={0} onPress={() => navigation.navigate('AircraftForm')} />
   </SafeAreaView>;

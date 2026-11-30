@@ -22,7 +22,13 @@ test('aircraft requires type, category, class, and exactly one engine and weight
 test('aircraft category and class must agree, with optional flags remaining optional', () => {
   assert.equal(aircraftSchema.isValidSync({ ...valid, aircraft_class: 'HELO' }), false);
   assert.equal(aircraftSchema.isValidSync({ ...valid, aircraft_category: 'R', aircraft_class: 'HELO' }), true);
-  assert.equal(aircraftSchema.isValidSync({ ...valid, aircraft_type: 'TOO-LONG-123' }), false);
+  assert.equal(aircraftSchema.isValidSync({ ...valid, aircraft_type: 'ABCDEFGHIJKLMNOP' }), false);
+});
+
+test('aircraft type accepts fifteen characters and rejects sixteen or unsupported characters', () => {
+  assert.equal(aircraftSchema.isValidSync({ ...valid, aircraft_type: 'ABCDEFGHIJKLMNO' }), true);
+  assert.equal(aircraftSchema.isValidSync({ ...valid, aircraft_type: 'ABCDEFGHIJKLMNOP' }), false);
+  assert.equal(aircraftSchema.isValidSync({ ...valid, aircraft_type: 'CESSNA 172' }), false);
 });
 
 test('every category and class combination follows the explicit FAA rating matrix', () => {

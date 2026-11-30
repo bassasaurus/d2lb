@@ -13,7 +13,7 @@ function FlightUpdateScreen({ route }) {
   const navigation = useNavigation();
 
   Object.keys(apiData).forEach(function (key) {
-    if (apiData[key] === null) {
+    if (apiData[key] === null && key !== 'legacy_operating_rules') {
       apiData[key] = "";
     }
     while (apiData.approaches.length < 4) {

@@ -91,9 +91,9 @@ test('editing a new local flight reuses its queue entry; deleting it cancels the
 
 test('newer database schemas are rejected without changing their version', async () => {
   const db = new DatabaseSync(':memory:');
-  db.exec('PRAGMA user_version=6');
+  db.exec('PRAGMA user_version=7');
   await assert.rejects(createFlightStore(adapter(db)), /newer app/);
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 6);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 7);
   db.close();
 });
 
@@ -265,4 +265,28 @@ test('switching to an existing account cache preserves old downloads and blocks 
   } finally {
     db.close();
   }
+});
+
+test('exact full-stop count survives offline storage and sync without deriving it from total landings', async () => {
+  const db = new DatabaseSync(':memory:');
+  const store = await createFlightStore(adapter(db));
+  await store.save('a', 'mixed', {...flight, landings_night:3, night_full_stop_count:1});
+  const reopened = await createFlightStore(adapter(db));
+  assert.equal((await reopened.list('a'))[0].night_full_stop_count,1);
+  const request = JSON.parse((await reopened.nextOperation('a','mixed-operation')).request);
+  assert.equal(request.data.landings_night,3);
+  assert.equal(request.data.night_full_stop_count,1);
+  db.close();
+});
+
+test('legacy full-stop flag remains unknown rather than becoming an inferred count', async () => {
+  const db = new DatabaseSync(':memory:');
+  const store = await createFlightStore(adapter(db));
+  await store.save('a','legacy',{...flight,landings_night:3,night_landings_full_stop:true});
+  const before = await store.nextOperation('a','immutable-legacy');
+  db.exec('PRAGMA user_version=5');
+  const migrated = await createFlightStore(adapter(db));
+  assert.equal((await migrated.list('a'))[0].night_full_stop_count,null);
+  assert.equal((await migrated.nextOperation('a','do-not-replace')).request,before.request);
+  db.close();
 });

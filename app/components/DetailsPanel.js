@@ -18,6 +18,7 @@ function DetailsPanel({ route }) {
         <AppText>{route.params.item.device_type || 'Sim (device type not recorded)'}{route.params.item.device_id ? ` · ${route.params.item.device_id}` : ''}</AppText>
         <AppText>Simulator time — excluded from aircraft flight totals.</AppText>
       </View>}
+      {!route.params.item.simulator && <AppText style={{ marginBottom: 8 }}>Operating Rule: {route.params.item.operating_rule ? `Part ${route.params.item.operating_rule}` : Array.isArray(route.params.item.legacy_operating_rules) && route.params.item.legacy_operating_rules.length ? route.params.item.legacy_operating_rules.map(rule => `Part ${rule}`).join(' / ') : 'Not Recorded'}</AppText>}
       {/* third row */}
       <View style={styles.rowContainer}>
         <View style={styles.firstColumn}>
@@ -32,7 +33,7 @@ function DetailsPanel({ route }) {
             ) : null}
             {route.params.item.landings_night ? (
               <AppText size={16} color={STYLES.black}>
-                Night {route.params.item.landings_night}{route.params.item.night_landings_full_stop ? ' Full Stop' : ''}{" "}
+                Night {route.params.item.landings_night}{route.params.item.night_full_stop_count != null ? ` (${route.params.item.night_full_stop_count} Full Stops)` : ''}{" "}
               </AppText>
             ) : null}
           </View>

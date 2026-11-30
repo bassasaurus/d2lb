@@ -19,7 +19,7 @@ export function simulatorEntryErrors(values) {
 
 export function prepareFlightEntry(values) {
   return { ...values,
-    ...(values.simulator ? { cross_country: false } : {}),
+    ...(values.simulator ? { cross_country: false, operating_rule: '', legacy_operating_rules: null } : {}),
     ...(values.simulator && (values.device_type || values.device_id) ? { registration: null } : {}),
     atd_type: values.simulator && values.device_type === 'ATD' ? (values.atd_type || '') : '',
     instrument_credit_eligible: Boolean(values.simulator && values.instrument_credit_eligible),
