@@ -51,3 +51,18 @@ handling here:
 
 - https://docs.expo.dev/build-reference/local-builds/
 - https://docs.expo.dev/build-reference/ios-builds/
+
+## Verification on December 1, 2026
+
+- Durable Homebrew tools: Fastlane 2.242.0 and CocoaPods 1.17.0.
+- Mac Terminal preflight, signing-keychain creation, distribution-certificate
+  import, provisioning-profile matching, archive creation and IPA export passed.
+- Produced version 0.21.1, build 24, for com.direct2lobook.mobile, Apple team
+  35H8H28778. The archive was not uploaded to TestFlight.
+- `codesign --verify --deep --strict` passed for the exported app and nested code.
+- EAS removed its temporary keychain/profile; only the original login keychain
+  remained in the user's keychain search list.
+- All 426 mobile tests and ESLint passed; the runner's Bash syntax check passed.
+
+The verification artifact and SHA-256 record are in
+~/Documents/Codex/artifacts/ios-signing-diagnostics/.
