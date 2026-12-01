@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import React, { useRef } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 import Text from '../components/AppText';
-import { createAircraftSchema } from './validation.mjs';
+import { aircraftSelectionErrors, createAircraftSchema } from './validation.mjs';
 import AppTextInput from '../components/AppTextInput';
 import { saveAircraft } from '../storage/aircraft';
 import { aircraftValues, CATEGORY_CHOICES, ENGINE_CHOICES, FLAGS, WEIGHT_CHOICES } from './fields.mjs';
@@ -15,12 +15,12 @@ import { classificationChanged, classificationErrors, classRequired, classChoice
 import { engineRequired, normalizeCharacteristics, flagApplicable, selectCharacteristic } from './characteristics.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-function Choices({ title, choices, selected, onSelect, error, first = false }) {
+function Choices({ title, choices, selected, onSelect, error, required = true, first = false }) {
   const { styles: STYLES } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   return <View style={[styles.group, first && { marginTop: 0 }]}><Text style={styles.label}>{title}</Text><View style={styles.options}>
     {choices.map(([key, label]) => <Pressable key={key} testID={`aircraft-${title.toLowerCase().replaceAll(" ", "-")}-${key}`} accessibilityRole="radio" accessibilityState={{ checked: selected === key }}
-      onPress={() => onSelect(key)} style={[styles.option, (error || !selected) && { borderColor: STYLES.danger }, selected === key && styles.selected]}>
+      onPress={() => onSelect(key)} style={[styles.option, (error || required && !selected) && { borderColor: STYLES.danger }, selected === key && styles.selected]}>
       <Text style={{ color: selected === key ? STYLES.blue : STYLES.black }}>{label}</Text>
     </Pressable>)}
   </View>{error && <Text style={styles.error}>{error}</Text>}</View>;
@@ -38,8 +38,7 @@ export default function AircraftFormScreen({ route, navigation }) {
           <ScrollableFormCard footer={<PrimaryActionButton testID="aircraft-save" title="Save" onPress={handleSubmit}
             disabled={draftBlocked || isSubmitting || isValidating || !isValid || !values.aircraft_type
               || Object.keys(classificationErrors(values, record)).length > 0
-              || engineRequired(values) && ENGINE_CHOICES.filter(([key]) => values[key]).length !== 1
-              || WEIGHT_CHOICES.filter(([key]) => values[key]).length !== 1} />}>
+              || Object.keys(aircraftSelectionErrors(values, record)).length > 0} />}>
             {content}
           </ScrollableFormCard>
         )}
@@ -71,11 +70,11 @@ export default function AircraftFormScreen({ route, navigation }) {
               onChangeText={value => setFieldValue('aircraft_type', value.toUpperCase().replace(/\s/g, ''))} />
             {errors.aircraft_type && <Text style={styles.error}>{errors.aircraft_type}</Text>}
             {record?.id && <Text style={styles.help}>Use the website to rename an existing type designator.</Text>}</View>
-            {engineRequired(values) && <Choices title="Engine" error={errors.engine || (!ENGINE_CHOICES.some(([key]) => values[key]) ? 'Required' : null)} choices={ENGINE_CHOICES} selected={ENGINE_CHOICES.find(([key]) => values[key])?.[0]} onSelect={key => chooseFlag(ENGINE_CHOICES, key)} />}
+            {engineRequired(values) && <Choices title="Engine" required={!record?.id} error={errors.engine || aircraftSelectionErrors(values, record).engine} choices={ENGINE_CHOICES} selected={ENGINE_CHOICES.find(([key]) => values[key])?.[0]} onSelect={key => chooseFlag(ENGINE_CHOICES, key)} />}
             {values.aircraft_category === 'GL' && <View style={styles.flag}><Text>Self-launch capable</Text><Switch testID="aircraft-self-launch" value={Boolean(values.self_launch_capable)}
               onValueChange={value => setFieldValue('self_launch_capable', value)} accessibilityLabel="Self-launch capable" /></View>}
             {FLAGS.filter(([key]) => flagApplicable(values, key)).map(([key, label]) => <View key={key} style={styles.flag}><Text>{label}</Text><Switch value={values[key]} disabled={key === 'requires_type' && values.aircraft_category === 'PL'} onValueChange={value => setFieldValue(key, value)} accessibilityLabel={label} /></View>)}
-            <Choices title="Wake Category" error={errors.weight_category || (!WEIGHT_CHOICES.some(([key]) => values[key]) ? 'Required' : null)} choices={WEIGHT_CHOICES} selected={WEIGHT_CHOICES.find(([key]) => values[key])?.[0]} onSelect={key => chooseFlag(WEIGHT_CHOICES, key)} />
+            <Choices title="Wake Category" required={!record?.id} error={errors.weight_category || aircraftSelectionErrors(values, record).weight_category} choices={WEIGHT_CHOICES} selected={WEIGHT_CHOICES.find(([key]) => values[key])?.[0]} onSelect={key => chooseFlag(WEIGHT_CHOICES, key)} />
             <Text style={styles.help}>ATC wake classes: Small ≤41,000 lb; Large &gt;41,000 and &lt;300,000 lb; Heavy ≥300,000 lb; Super designation.</Text>
             {errors[''] && <Text style={styles.error}>{errors['']}</Text>}
             {status && <Text style={styles.error} accessibilityLiveRegion="polite">{status}</Text>}

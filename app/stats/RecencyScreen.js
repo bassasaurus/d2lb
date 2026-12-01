@@ -1,8 +1,8 @@
 import { formatDate, formatDateTime } from '../formatting/dates.mjs';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScrollView } from '../components/OverflowLists';
 import Card from '../components/Card';
@@ -104,6 +104,7 @@ function LandingSection({ title, rows, handle }) {
   </RecencySection>;
 }
 export default function RecencyScreen() {
+  const isFocused = useIsFocused();
   const { colors } = useAppTheme();
   const [snapshot, setSnapshot] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -124,7 +125,8 @@ export default function RecencyScreen() {
       if (orderStorage.current === storage) setError('Section order could not be saved. Please try moving it again.');
     });
   };
-  useFocusEffect(useCallback(() => {
+  useEffect(() => {
+    if (!isFocused) return;
     let active = true;
     const controller = new AbortController();
     const load = async () => {
@@ -161,7 +163,7 @@ export default function RecencyScreen() {
     };
     load();
     return () => { active = false; controller.abort(); orderStorage.current = null; setDragging(false); };
-  }, [refreshKey]));
+  }, [isFocused, refreshKey]);
   return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
     <ScrollView scrollEnabled={!dragging} contentContainerStyle={{ padding: 16 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => setRefreshKey(key => key + 1)} />}>

@@ -47,14 +47,14 @@ function FlightDetailScreen({ route, navigation }) {
     reload().catch(() => {});
     const timer = setInterval(() => reload().catch(() => {}), 3000);
     return () => { active = false; clearInterval(timer); };
-  }, [localId]));
+  }, [localId, navigation]));
 
   const [mapReady, setMapReady] = useState(false);
   const [mapSize, setMapSize] = useState({ width: 0, height: 0 });
   const markers = (route.params.item.app_markers || []).filter(marker => validCoordinate(marker.coordinates));
   const polylines = (route.params.item.app_polylines?.coordinates || []).filter(validCoordinate);
-  const fitCoordinates = routeFitCoordinates(polylines, markers);
-  const fitKey = JSON.stringify(fitCoordinates);
+  const fitKey = JSON.stringify(routeFitCoordinates(polylines, markers));
+  const fitCoordinates = useMemo(() => JSON.parse(fitKey), [fitKey]);
   const hasMap = !route.params.item.simulator && fitCoordinates.length > 0;
   useEffect(() => {
     if (!mapReady || !mapSize.width || !mapSize.height || !hasMap) return;
@@ -70,7 +70,7 @@ function FlightDetailScreen({ route, navigation }) {
       }
     });
     return () => { active = false; };
-  }, [mapReady, mapSize.width, mapSize.height, fitKey]);
+  }, [mapReady, mapSize.width, mapSize.height, fitCoordinates, hasMap]);
 
   const deleteItem = async () => {
     if (deleting.current) return;

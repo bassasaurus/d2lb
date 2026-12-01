@@ -1,3 +1,5 @@
+import { aircraftScope } from './aircraftScope.mjs';
+import { tailnumberScope } from './tailnumberRecords.mjs';
 import { monitoring } from '../monitoring';
 import { monitoredStorage } from '../monitoring/core.mjs';
 import { session } from '../auth/session';
@@ -51,4 +53,18 @@ export async function refreshFlightCache(scope) {
   const store = await flightStore();
   await store.cacheSnapshot(scope, flights);
   await store.cacheReference(scope, 'flight-window-sync', [{ downloaded_at: new Date().toISOString() }]);
+}
+
+// The authenticated login response binds a rotated credential to the same
+// account cache before publishing it, preserving queued flights across logins.
+export async function bindAccountScope(token, accountId) {
+  if (!Number.isInteger(accountId) || accountId <= 0) return;
+  const partition = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${api.defaults.baseURL}|${token}`);
+  const scope = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${api.defaults.baseURL}|account:${accountId}`);
+  const previous = await AsyncStorage.getItem(`flight-scope:${partition}`) || partition;
+  const store = await flightStore();
+  await store.moveScope(previous, scope);
+  await store.moveScope(aircraftScope(previous), aircraftScope(scope));
+  await store.moveScope(tailnumberScope(previous), tailnumberScope(scope));
+  await AsyncStorage.setItem(`flight-scope:${partition}`, scope);
 }

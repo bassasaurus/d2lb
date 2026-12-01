@@ -1,6 +1,6 @@
 import { formatDateTime } from '../formatting/dates.mjs';
 import PlatformActionButton from '../components/PlatformActionButton';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, View } from 'react-native';
 import { Formik, useFormikContext } from 'formik';
 import { flightScope } from '../storage/flights';
@@ -34,10 +34,10 @@ function DraftBoundary({ kind, recordKey, draftHandle, savedNavigation, onResume
   const touched = useRef(false);
   const generation = useRef(0);
   current.current = form;
-  const update = change => { if (mounted.current) setState(value => ({ ...value, ...change })); };
-  const sameSession = () => session.snapshot().version === owner.current.version && Boolean(session.snapshot().token);
-  const cancelTimer = () => { clearTimeout(timer.current); timer.current = null; };
-  async function flush() {
+  const update = useCallback(change => { if (mounted.current) setState(value => ({ ...value, ...change })); }, []);
+  const sameSession = useCallback(() => session.snapshot().version === owner.current.version && Boolean(session.snapshot().token), []);
+  const cancelTimer = useCallback(() => { clearTimeout(timer.current); timer.current = null; }, []);
+  const flush = useCallback(async () => {
     cancelTimer();
     if (!key.current || !enabled.current || completed.current || !sameSession()) return;
     const { dirty, values } = current.current;
@@ -52,8 +52,8 @@ function DraftBoundary({ kind, recordKey, draftHandle, savedNavigation, onResume
       update({ message: null, error: 'Draft could not be saved. Keep this form open and retry.' });
       throw new Error('Could not save your draft.');
     }
-  }
-  async function load() {
+  }, [cancelTimer, sameSession, update]);
+  const load = useCallback(async () => {
     update({ loading: true, error: null });
     try {
       const scope = await flightScope();
@@ -66,7 +66,7 @@ function DraftBoundary({ kind, recordKey, draftHandle, savedNavigation, onResume
     } catch (error) {
       update({ loading: false, blocked: true, error: 'Could not read your saved draft. Retry or discard it before editing.' });
     }
-  }
+  }, [kind, recordKey, sameSession, update]);
   async function discard() {
     cancelTimer();
     ++generation.current;
@@ -103,16 +103,18 @@ function DraftBoundary({ kind, recordKey, draftHandle, savedNavigation, onResume
       subscription.remove();
       flush().catch(() => {});
     };
-  }, []);
+  }, [flush, load]);
   const serialized = fingerprint(form.values);
+  const dirty = form.dirty;
+  const hasPending = Boolean(state.pending);
   useEffect(() => {
     if (enabled.current && !completed.current) {
-      if (form.dirty) update({ message: 'Saving draft…' });
+      if (dirty) update({ message: 'Saving draft…' });
       cancelTimer();
       timer.current = setTimeout(() => { flush().catch(() => {}); }, 400);
     }
     return cancelTimer;
-  }, [serialized, state.loading, Boolean(state.pending)]);
+  }, [serialized, state.loading, hasPending, dirty, cancelTimer, flush, update]);
 
   const pending = state.pending;
   const stale = pending && !String(recordKey).startsWith('new') && pending.baseline !== fingerprint(initial.current);

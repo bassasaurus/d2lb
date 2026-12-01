@@ -1,5 +1,5 @@
 import { listTailnumbers } from '../storage/tailnumbers';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import AppText from './AppText';
@@ -23,15 +23,16 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
   const [error, setError] = useState(false);
   const [navigationError, setNavigationError] = useState(null);
   const blurTimer = useRef(null);
-  const previousAircraft = useRef(aircraftId);
+  const close = useCallback(() => {
+    clearTimeout(blurTimer.current);
+    setVisible(false);
+    Keyboard.dismiss();
+  }, []);
+
   useEffect(() => {
-    if (previousAircraft.current !== aircraftId) {
-      previousAircraft.current = aircraftId;
-      setQuery(null);
-      setVisible(false);
-      setFieldValue('registration', '');
-    }
-  }, [aircraftId, setFieldValue]);
+    setQuery(null);
+    setVisible(false);
+  }, [aircraftId]);
   useEffect(() => { if (initialValue) setQuery(null); }, [initialValue]);
   useEffect(() => {
     const subscription = Keyboard.addListener('keyboardDidHide', () => setVisible(false));
@@ -57,13 +58,13 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
     }
     navigation.setParams({ createdTailnumber: undefined });
   }, [created, aircraftId, navigation, setFieldValue]));
-  async function addTailnumber(registration = '') {
+  const addTailnumber = useCallback(async (registration = '') => {
     close();
     setNavigationError(null);
     await beforeCreate?.();
     navigation.navigate('TailnumberCreate', { aircraft_type, registration,
       returnToFlight: { key: route.key, stackKey: navigation.getState().key } });
-  }
+  }, [aircraft_type, beforeCreate, close, navigation, route.key]);
   async function selectScanned(registration) {
     const rows = await listTailnumbers();
     const match = scannedTailnumber(rows, registration, aircraftId);
@@ -80,12 +81,7 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
   }
   const text = query ?? initialValue ?? '';
   const suggestions = useMemo(() => tailnumberSuggestions(data, aircraftId, text), [data, aircraftId, text]);
-  function close() {
-    clearTimeout(blurTimer.current);
-    setVisible(false);
-    Keyboard.dismiss();
-  }
-  const results = <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 5, backgroundColor: colors.surface }}>
+  const results = useMemo(() => <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 5, backgroundColor: colors.surface }}>
       {loading || error ? <AppText style={{ padding: 10, color: error ? colors.danger : colors.muted }}>
         {error ? 'Could not load saved tailnumbers. Reopen this screen to retry.' : 'Loading tailnumbers…'}
       </AppText> : <>
@@ -104,7 +100,7 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
           <AppText style={{ color: colors.success }}>+ Add tailnumber</AppText>
         </Pressable>
       </>}
-    </View>;
+    </View>, [loading, error, suggestions, colors, setFieldValue, close, addTailnumber, text]);
   useEffect(() => {
     let active = true;
     if (visible) anchor.current?.measureInWindow((x, y, width, height) => {
@@ -112,7 +108,7 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
     });
     else overlay.hide();
     return () => { active = false; };
-  }, [visible, suggestions, loading, error, colors, overlay]);
+  }, [visible, results, overlay, close]);
   return <View ref={anchor} collapsable={false} style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', paddingTop: 10 }}>
     <View style={{ flex: 1 }}><AppTextInput style={{ marginTop: 0 }} testID="tailnumber-input" isValid={isValid} value={text} placeholder="Tailnumber" autoCapitalize="characters" autoCorrect={false}
       accessibilityLabel="Tailnumber" autoComplete="off" maxLength={10}

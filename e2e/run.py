@@ -132,6 +132,7 @@ def run_scenario(args, scenario):
     logs = []
     created_db = False
     claimed_device = False
+    password_sheet_fallback = False
     checkpoints = None
     api = None
 
@@ -228,7 +229,7 @@ def run_scenario(args, scenario):
                  '--test-output-dir', output, '--debug-output', output,
                  '--format', 'junit', '--output', output / 'screens.xml',
                  '-e', f'EXPO_URL={expo_url}',
-                 '-e', f'IOS_PASSWORD_SHEET_FALLBACK={1 if scenario == "ios-aircraft-categories" else 0}',
+                 '-e', f'IOS_PASSWORD_SHEET_FALLBACK={int(password_sheet_fallback)}',
                  '-e', f'CHECKPOINT_URL=http://127.0.0.1:{checkpoints.server_port}/{run_id}',
                  ROOT / f'e2e/{scenario}.yaml'], timeout=1200)
 
@@ -314,6 +315,12 @@ def run_scenario(args, scenario):
                        for runtime, items in simulators.items() if '.iOS-' in runtime for item in items):
                 raise RuntimeError(f'Refusing to clear app data: boot the dedicated {IOS_SIMULATOR} simulator and pass its UDID.')
             claimed_device = True
+            # Only use captured system-sheet coordinates on the inspected device.
+            password_sheet_fallback = any(
+                item['udid'].upper() == device
+                and item.get('deviceTypeIdentifier') == 'com.apple.CoreSimulator.SimDeviceType.iPhone-17'
+                for runtime, items in simulators.items() if runtime.endswith('.iOS-27-2')
+                for item in items)
             command(['xcrun', 'simctl', 'install', device, args.expo_app.resolve()], timeout=120)
         else:
             name = command(adb + ['emu', 'avd', 'name'], capture_output=True, text=True, timeout=10).stdout.splitlines()

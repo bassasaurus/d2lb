@@ -20,7 +20,7 @@ export default function RegistrationScanButton({ aircraft, tailnumbers, beforeCa
   const pendingCamera = useRef(null);
   const [review, setReview] = useState(null);
   const [adjusting, setAdjusting] = useState(false);
-  useEffect(() => { const photo = review?.photo; return () => removeRegistrationPhoto(photo); }, [review?.photo?.uri]);
+  useEffect(() => { const photo = review?.photo; return () => removeRegistrationPhoto(photo); }, [review?.photo]);
   const [registration, setRegistration] = useState('');
   const [message, setMessage] = useState(null);
   const [settings, setSettings] = useState(false);

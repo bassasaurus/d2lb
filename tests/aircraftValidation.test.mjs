@@ -154,3 +154,15 @@ test('powered-lift automatically requires a type rating and Simple is no longer 
   assert.equal(normalizeCharacteristics({...valid, aircraft_category: 'R', simple: true}).simple, false);
   assert.equal(FLAGS.some(([key]) => key === 'simple'), false);
 });
+
+
+test('unchanged historical wake and engine gaps match web/API edit validation', () => {
+  const original = {...valid,id:42,small:false,piston:false};
+  const schema = createAircraftSchema(original);
+  assert.equal(schema.isValidSync({...original,tailwheel:true}),true);
+  assert.equal(aircraftSchema.isValidSync({...original,id:undefined}),false);
+  assert.equal(schema.isValidSync({...original,aircraft_category:'R',aircraft_class:'HELO'}),false);
+  assert.equal(schema.isValidSync({...original,aircraft_category:'R',aircraft_class:'HELO',turbine:true}),true);
+  assert.equal(schema.isValidSync({...original,small:true,heavy:true}),false);
+  assert.equal(schema.isValidSync({...original,small:true,piston:true}),true);
+});

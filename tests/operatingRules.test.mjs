@@ -24,3 +24,9 @@ test('sync conflict review shows changes to a flight rule', () => {
   assert.equal(field.localValue,'Part 91');
   assert.equal(field.serverValue,'Part 121');
 });
+
+
+test('historical snapshots cannot excuse an unsupported operating rule', () => {
+  for (const operating_rule of ['92','91/135'])
+    assert.ok(operatingRuleErrors({operating_rule,legacy_operating_rules:['91','135']},true).operating_rule);
+});

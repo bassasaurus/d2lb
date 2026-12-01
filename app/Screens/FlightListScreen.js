@@ -9,7 +9,7 @@ import api from '../api/axiosConfig';
 import { completedFlightSyncs, recordSyncFeedback } from '../api/flightSyncFeedback.mjs';
 import { FlatList } from '../components/OverflowLists';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
-import { shouldRefreshLogbook, logbookPendingCount } from '../api/logbookRefresh.mjs';
+import { shouldRefreshLogbook, logbookRetryableCount } from '../api/logbookRefresh.mjs';
 import { useMemo } from 'react';
 import React, { useState, useEffect} from "react";
 import { AccessibilityInfo, Animated, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
@@ -139,7 +139,7 @@ const FlightListScreen = ({ navigation, route }) => {
         };
         const local = await readRows(scope);
         if (active) { setData(local); setRecordScope(scope); }
-        const beforePending = await logbookPendingCount(store, [scope, aircraftScope(scope), tailnumberScope(scope)]);
+        const beforePending = await logbookRetryableCount(store, [scope, aircraftScope(scope), tailnumberScope(scope)]);
         const snapshot = await store.reference(scope, 'flight-window-sync');
         const needsRefresh = shouldRefreshLogbook({ force, pending: beforePending, hasSnapshot: Boolean(snapshot[0]?.downloaded_at) });
         let downloaded = false;
@@ -204,7 +204,7 @@ const FlightListScreen = ({ navigation, route }) => {
       try {
         const store = await flightStore();
         const scope = await flightScope();
-        if (await logbookPendingCount(store, [scope, aircraftScope(scope), tailnumberScope(scope)])) load();
+        if (await logbookRetryableCount(store, [scope, aircraftScope(scope), tailnumberScope(scope)])) load();
       } catch (error) { /* A foreground refresh will display storage errors. */ }
     }, 30000);
     const foreground = AppState.addEventListener('change', state => {

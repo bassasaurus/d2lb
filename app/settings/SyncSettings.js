@@ -1,7 +1,7 @@
 import { formatDateTime } from '../formatting/dates.mjs';
-import React, { useCallback, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import { canAttemptApiSync, subscribeAutoSync } from '../api/autoSync.mjs';
 import api from '../api/axiosConfig';
@@ -18,6 +18,7 @@ import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 
 export default function SyncSettings({ navigation }) {
+  const isFocused = useIsFocused();
   const { colors } = useAppTheme();
   const [status, setStatus] = useState(null);
   const [statusError, setStatusError] = useState(false);
@@ -25,7 +26,8 @@ export default function SyncSettings({ navigation }) {
   const [retryMessage, setRetryMessage] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
 
-  useFocusEffect(useCallback(() => {
+  useEffect(() => {
+    if (!isFocused) return;
     let active = true;
     let latestRead = 0;
     async function load() {
@@ -52,7 +54,7 @@ export default function SyncSettings({ navigation }) {
       if (event === 'completed' || event === 'failed') load();
     });
     return () => { active = false; unsubscribe(); };
-  }, [refreshKey]));
+  }, [isFocused, refreshKey]);
 
   async function retrySync() {
     setRetrying(true);

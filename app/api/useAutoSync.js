@@ -6,7 +6,7 @@ import { session } from '../auth/session';
 import { flightScope, flightStore } from '../storage/flights';
 import { aircraftScope } from '../storage/aircraft';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
-import { logbookPendingCount } from './logbookRefresh.mjs';
+import { logbookRetryableCount } from './logbookRefresh.mjs';
 import syncFlightData from './syncFlightData';
 import { canAttemptApiSync, createAutoSync, notifyAutoSync } from './autoSync.mjs';
 import api from './axiosConfig';
@@ -21,7 +21,7 @@ export default function useAutoSync(auth) {
       isActive: () => foreground && session.snapshot().version === auth.version,
       hasPending: async () => {
         const scope = await flightScope();
-        return await logbookPendingCount(await flightStore(), [scope, aircraftScope(scope), tailnumberScope(scope)]) > 0;
+        return await logbookRetryableCount(await flightStore(), [scope, aircraftScope(scope), tailnumberScope(scope)]) > 0;
       },
       sync: syncFlightData,
       onStart: () => notifyAutoSync('started'),

@@ -88,7 +88,7 @@ export default function AircraftDetailScreen({ route, navigation }) {
     };
     const unsubscribe = NetInfo.addEventListener(state => check(state.isConnected && state.isInternetReachable !== false));
     return () => { unsubscribe(); request?.abort(); };
-  }, [scope, item.id, route.params.item]));
+  }, [scope, item.id]));
   const remove = async () => {
     try {
       if (!scope || await flightScope() !== scope) return;

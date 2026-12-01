@@ -1,7 +1,22 @@
 import * as yup from 'yup';
 import { ENGINE_CHOICES, WEIGHT_CHOICES } from './fields.mjs';
-import { classificationErrors } from './classification.mjs';
+import { classificationChanged, classificationErrors } from './classification.mjs';
 import { engineRequired } from './characteristics.mjs';
+
+// Match web/API behavior: preserve untouched historical selections, but require
+// one valid choice on creation or when that choice/classification changes.
+export function aircraftSelectionErrors(values, original) {
+  const errors = {};
+  for (const [name, choices] of [['engine', ENGINE_CHOICES], ['weight_category', WEIGHT_CHOICES]]) {
+    if (name === 'engine' && !engineRequired(values)) continue;
+    const changed = !original?.id || choices.some(([key]) => Boolean(values[key]) !== Boolean(original[key]))
+      || name === 'engine' && classificationChanged(values, original);
+    if (!changed) continue;
+    const count = choices.filter(([key]) => values[key] === true).length;
+    if (count !== 1) errors[name] = count ? (name === 'engine' ? 'Choose one engine.' : 'Choose one weight category.') : 'Required';
+  }
+  return errors;
+}
 
 export function createAircraftSchema(original) {
   return yup.object({
@@ -12,14 +27,9 @@ export function createAircraftSchema(original) {
     const error = Object.entries(classificationErrors(values, original))[0];
     return !error || this.createError({ path: error[0], message: error[1] });
   })
-  .test('engine-choice', 'Required', function(values) {
-    if (!engineRequired(values)) return true;
-    const count = ENGINE_CHOICES.filter(([key]) => values[key] === true).length;
-    return count === 1 || this.createError({ path: 'engine', message: count ? 'Choose one engine.' : 'Required' });
-  })
-  .test('weight-choice', 'Required', function(values) {
-    const count = WEIGHT_CHOICES.filter(([key]) => values[key] === true).length;
-    return count === 1 || this.createError({ path: 'weight_category', message: count ? 'Choose one weight category.' : 'Required' });
+  .test('aircraft-selections', 'Required', function(values) {
+    const errors = Object.entries(aircraftSelectionErrors(values, original));
+    return errors.length ? new yup.ValidationError(errors.map(([path, message]) => this.createError({path, message}))) : true;
   });
 }
 export const aircraftSchema = createAircraftSchema();

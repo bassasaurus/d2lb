@@ -138,3 +138,10 @@ test('training programs are optional, validated, preserved offline, and cleared 
   assert.equal(prepareFlightEntry({ ...session, simulator: false, training_program: '141' }).training_program, '');
   assert.equal(prepareFlightEntry(session).training_program, '');
 });
+
+test('Instrument–Airplane credit rejects other represented categories before requesting Dual', () => {
+  const values={simulator:true,device_type:'FFS',device_id:'R1',instrument_credit_eligible:true};
+  assert.deepEqual(simulatorEntryErrors(values,{aircraftCategory:'R'}),{instrument_credit_eligible:'Airplane device required.'});
+  assert.deepEqual(simulatorEntryErrors(values,{aircraftCategory:'A'}),{dual:'Dual Received required.'});
+  assert.deepEqual(simulatorEntryErrors({...values,instrument_credit_eligible:false},{aircraftCategory:'R'}),{});
+});

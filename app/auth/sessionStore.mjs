@@ -1,5 +1,5 @@
 // Serialized credential changes keep migration, logout and late responses ordered.
-export function createSessionStore({ secure, legacy }) {
+export function createSessionStore({ secure, legacy, onSignOut = async () => {} }) {
   const key = 'session-token';
   let current = { ready: false, token: null, version: 0, reason: null };
   let queue = Promise.resolve();
@@ -30,8 +30,9 @@ export function createSessionStore({ secure, legacy }) {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     restore: () => serial(load),
     async getToken() { return (await serial(load)).token; },
-    signIn(token) {
+    signIn(token, expected) {
       return serial(async () => {
+        if (expected && (expected.token !== current.token || expected.version !== current.version)) return false;
         if (typeof token !== 'string' || !token.trim()) throw new Error('Invalid sign-in response.');
         await secure.set(key, token);
         await legacy.removeItem('token');
@@ -43,6 +44,7 @@ export function createSessionStore({ secure, legacy }) {
         await load();
         // An old request must never sign out a newer session, even for the same token.
         if (expected && (expected.token !== current.token || expected.version !== current.version)) return false;
+        if (!reason) await onSignOut(current);
         await legacy.removeItem('token');
         await secure.remove(key);
         publish(null, reason);

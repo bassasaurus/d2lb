@@ -249,6 +249,15 @@ export async function createFlightStore(db) {
       requireScope(scope);
       return (await db.getFirstAsync("SELECT COUNT(*) AS count FROM mobile_flights WHERE scope=? AND state!='synced'", scope)).count;
     },
+    async retryableCount(scope, now = Date.now()) {
+      requireScope(scope);
+      return (await db.getFirstAsync(`SELECT COUNT(*) AS count FROM mobile_flights f
+        WHERE f.scope=? AND f.state!='synced' AND (
+          EXISTS (SELECT 1 FROM mobile_operations o WHERE o.scope=f.scope AND o.local_id=f.local_id
+                  AND o.blocked=0 AND o.retry_at<=?)
+          OR (f.sync_error IS NULL AND NOT EXISTS (
+            SELECT 1 FROM mobile_operations o WHERE o.scope=f.scope AND o.local_id=f.local_id)))`, scope, now)).count;
+    },
     async retryPendingOperations(scopes) {
       for (const scope of scopes) requireScope(scope);
       const placeholders = scopes.map(() => '?').join(', ');

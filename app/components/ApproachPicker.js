@@ -17,6 +17,8 @@ function ApproachPicker({
   approachValue,
   numberKey,
   numberValue,
+  typeError,
+  countError,
 }) {
   const { styles: STYLES } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
@@ -52,7 +54,7 @@ function ApproachPicker({
           >
             <View pointerEvents={"none"}>
               <AppTextInput
-                isValid={true}
+                isValid={!typeError}
                 value={approachLabel(approachValue)}
                 placeholder={"Approach Type"}
               ></AppTextInput>
@@ -61,13 +63,14 @@ function ApproachPicker({
         </View>
 
         <View style={{ width: 52 }}><AppTextInput
-          isValid={true}
+          isValid={!countError}
           placeholder='#'
           keyboardType='numeric'
           clearButtonMode={"always"}
           value={String(numberValue ?? '')}
           onChangeText={(val) => setFieldValue(numberKey, val)}
-        ></AppTextInput></View>
+        ></AppTextInput>
+        </View>
 
         <View style={{ flexDirection: "row" }}>
           <View
@@ -78,6 +81,7 @@ function ApproachPicker({
           ></View>
         </View>
       </View>
+      {!!(typeError || countError) && <Text color={STYLES.danger}>{typeError || countError}</Text>}
       <View style={styles.centeredView}>
         <Modal animationType='slide' transparent={true} visible={visible} onRequestClose={() => setVisible(false)}>
           <View style={styles.modalView}>

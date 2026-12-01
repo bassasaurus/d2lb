@@ -1,3 +1,4 @@
+import { aircraftScope } from './aircraftScope.mjs';
 import { toggleAircraftFlightDefault } from '../forms/aircraftFlightDefaults.mjs';
 import * as Crypto from 'expo-crypto';
 import { aircraftWithDefault } from './flightDefaults.mjs';
@@ -6,7 +7,7 @@ import { normalizeCharacteristics } from '../aircraft/characteristics.mjs';
 
 // Reuse the durable record/outbox repository in a distinct account namespace.
 // Aircraft and flights never share records, UUIDs or cache replacement operations.
-export const aircraftScope = scope => `${scope}:aircraft`;
+export { aircraftScope } from './aircraftScope.mjs';
 export async function listAircraft(scope) {
   const rows = await (await flightStore()).list(aircraftScope(scope ?? await flightScope()));
   return aircraftWithDefault(rows).sort((a, b) => a.aircraft_type.localeCompare(b.aircraft_type, 'en', { sensitivity: 'base' }));

@@ -1,3 +1,5 @@
+import useDeviceSessions from './app/auth/useDeviceSessions';
+import { revocations } from './app/auth/session';
 import { initializeMonitoring, monitoring } from './app/monitoring';
 import { KeyboardProvider } from './app/components/keyboardController';
 import PlatformActionButton from './app/components/PlatformActionButton';
@@ -31,6 +33,7 @@ function App() {
   const finishStartup = useCallback(() => setStartupVisible(false), []);
   const isSignedIn = Boolean(auth.token);
   useAutoSync(auth);
+  useDeviceSessions(auth);
   const restoreSession = () => {
     setSessionError(false);
     session.restore().catch(() => setSessionError(true));
@@ -43,7 +46,10 @@ function App() {
   const appSettings = {
     formGuards,
     isSignedInValue: isSignedIn,
-    signOut: () => session.signOut(),
+    signOut: async () => {
+      await session.signOut();
+      revocations.flush().catch(() => {});
+    },
     sessionReason: auth.reason,
 
     activityVisibleValue: activityVisible,

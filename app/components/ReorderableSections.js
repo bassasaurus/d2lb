@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -87,10 +87,10 @@ export default function ReorderableSections({ sections, order, onChange, onDragC
     setPreview(current => current?.id === id && current.order.join() === next.order.join()
       ? current : { id, ...next });
   };
-  const visible = sections.filter(section => section.visible !== false);
+  const visible = useMemo(() => sections.filter(section => section.visible !== false), [sections]);
   useEffect(() => {
     for (const key of Object.keys(layouts.current)) if (!visible.some(section => section.id === key)) delete layouts.current[key];
-  }, [sections]);
+  }, [visible]);
   return <View>{order.map(id => {
     const section = visible.find(item => item.id === id);
     return section ? <Section key={id} id={id} title={section.title} order={order} layouts={layouts}
