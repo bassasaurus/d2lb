@@ -88,4 +88,3 @@ export const createFlightFormStyles = STYLES => StyleSheet.create({
     paddingTop: 10,
   },
 });
-

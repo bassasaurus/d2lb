@@ -42,5 +42,5 @@ export default function useDeviceSessions(auth) {
       if (state === 'active') NetInfo.fetch().then(refresh).catch(() => {});
     });
     return () => { disposed = true; unsubscribe(); foreground.remove(); };
-  }, [auth.ready, auth.token, auth.version]);
+  }, [auth]);
 }
