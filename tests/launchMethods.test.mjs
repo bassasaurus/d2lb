@@ -48,3 +48,13 @@ test('offline launch method survives reopening, acknowledgment and refresh', asy
     assert.equal(await store.pendingCount('owner'), 0);
   } finally {db.close();}
 });
+
+test('changing aircraft clears the tailnumber in the same update; selecting the same aircraft keeps it', () => {
+  const flight={aircraft_type:'C172',registration:'N1234',duration:'1.2',route:'IAH-MEM',remarks:'Keep notes'};
+  const changed=changeFlightAircraft(flight,'B737',{aircraft_category:'A'});
+  assert.equal(changed.registration,'');
+  assert.equal(changed.aircraft_type,'B737');
+  for (const field of ['duration','route','remarks']) assert.equal(changed[field],flight[field]);
+  assert.equal(changeFlightAircraft(flight,'C172',{aircraft_category:'A'}).registration,'N1234');
+  assert.equal(changeFlightAircraft(flight,'',undefined).registration,'');
+});

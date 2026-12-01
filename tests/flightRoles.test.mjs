@@ -46,10 +46,10 @@ test('PIC can accompany Dual or CFI; XC stays unavailable until Sim is deselecte
   assert.equal(values.cross_country, true);
 });
 
-test('one primary flight role is required; optional flags alone do not qualify', async () => {
+test('one primary flight role is required; Sim and XC alone do not qualify', async () => {
   const { hasRequiredFlightRole, PRIMARY_FLIGHT_ROLES } = await import('../app/forms/flightRoles.mjs');
   assert.equal(hasRequiredFlightRole({}), false);
-  assert.equal(hasRequiredFlightRole({ instructor: true, simulator: true, cross_country: true }), false);
+  assert.equal(hasRequiredFlightRole({ simulator: true, cross_country: true }), false);
   for (const field of PRIMARY_FLIGHT_ROLES) assert.equal(hasRequiredFlightRole({ [field]: true }), true);
   assert.equal(hasRequiredFlightRole({ pilot_in_command: true, dual: true }), true);
   assert.equal(hasRequiredFlightRole(toggleFlightRole({ solo: true }, 'solo')), false);
@@ -57,10 +57,10 @@ test('one primary flight role is required; optional flags alone do not qualify',
 
 
 test('list and detail crew labels reflect recorded roles without assuming PIC', () => {
-  assert.equal(flightCrewLabel({simulator: true, dual: true}), 'Dual');
+  assert.equal(flightCrewLabel({simulator: true, dual: true}), 'Dual Received');
   assert.equal(flightCrewLabel({solo: true}), 'Solo');
   assert.equal(flightCrewLabel({second_in_command: true}), 'SIC');
-  assert.equal(flightCrewLabel({pilot_in_command: true, dual: true}), 'PIC Dual');
+  assert.equal(flightCrewLabel({pilot_in_command: true, dual: true}), 'PIC Dual Received');
   assert.equal(flightCrewLabel({}), '');
   assert.equal(flightCrewLabel({is_draft: true, dual: true}), 'Draft');
 });
@@ -71,4 +71,8 @@ test('Solo selects PIC and keeps PIC when Solo is unchecked', () => {
   assert.equal(selected.pilot_in_command,true);
   assert.equal(selected.solo,true);
   assert.equal(toggleFlightRole(selected, 'solo').pilot_in_command,true);
+});
+
+test('CFI alone is accepted and displayed without assuming PIC', () => {
+  assert.equal(flightCrewLabel({instructor:true}), 'CFI');
 });

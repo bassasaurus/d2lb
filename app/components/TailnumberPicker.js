@@ -23,7 +23,6 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
   const [error, setError] = useState(false);
   const [navigationError, setNavigationError] = useState(null);
   const blurTimer = useRef(null);
-  const previousAircraft = useRef(aircraftId);
   const close = useCallback(() => {
     clearTimeout(blurTimer.current);
     setVisible(false);
@@ -31,13 +30,9 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
   }, []);
 
   useEffect(() => {
-    if (previousAircraft.current !== aircraftId) {
-      previousAircraft.current = aircraftId;
-      setQuery(null);
-      setVisible(false);
-      setFieldValue('registration', '');
-    }
-  }, [aircraftId, setFieldValue]);
+    setQuery(null);
+    setVisible(false);
+  }, [aircraftId]);
   useEffect(() => { if (initialValue) setQuery(null); }, [initialValue]);
   useEffect(() => {
     const subscription = Keyboard.addListener('keyboardDidHide', () => setVisible(false));

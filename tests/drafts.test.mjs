@@ -114,3 +114,17 @@ test('Save Draft requires a selected date and is limited to incomplete new fligh
   assert.equal(flightFormAction({ valid: true, date: '11/16/2026', allowDraft: true }), 'save');
   assert.equal(flightFormAction({ valid: false, date: '11/16/2026', allowDraft: false }), 'disabled');
 });
+
+
+test('incomplete flight and simulator drafts retain blank Duration on the device', async () => {
+  const { flightFormAction } = await import('../app/drafts/flightFormAction.mjs');
+  for (const simulator of [false, true]) {
+    const storage = memory();
+    const key = draftKey('duration-test', 'flight', 'new');
+    const baseline = {date:'', duration:'', simulator};
+    const values = {...baseline, date:'11/30/2026'};
+    await createDraftStore(storage).save(key, baseline, values);
+    assert.deepEqual((await createDraftStore(storage).load(key)).values, values);
+    assert.equal(flightFormAction({valid:false, date:values.date, allowDraft:true}), 'draft');
+  }
+});

@@ -17,7 +17,10 @@ name: Save a flight on iPhone
 - tapOn:
     id: flight-route
 - inputText: KAUS-KDFW
-- hideKeyboard
+- swipe:
+    start: 50%, 45%
+    end: 50%, 30%
+    duration: 500
 - assertVisible:
     id: aircraft-picker
 - tapOn:
@@ -26,6 +29,11 @@ name: Save a flight on iPhone
 - assertVisible:
     id: tailnumber-input
     text: '^N1234$'
+- scrollUntilVisible:
+    element: '^91$'
+    direction: UP
+- tapOn: '^91$'
+- takeScreenshot: flight-form-aircraft-and-rules
 - tapOn:
     id: flight-duration
 - inputText: '1.2'

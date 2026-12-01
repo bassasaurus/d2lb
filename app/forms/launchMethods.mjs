@@ -17,7 +17,8 @@ export function prepareLaunchEntry(values, aircraft) {
   return {...values, launch_method: values.launch_method || ''};
 }
 export function changeFlightAircraft(values, type, aircraft) {
-  const next = prepareLaunchEntry({...values, aircraft_type: type}, aircraft);
+  const next = prepareLaunchEntry({...values, aircraft_type: type,
+    registration: values.aircraft_type === type ? values.registration : ''}, aircraft);
   if (aircraft && next.launch_method === 'SELF' && !aircraft.self_launch_capable) next.launch_method = '';
   return next;
 }

@@ -251,9 +251,9 @@ a headless fixture/checkpoint pass does not establish that the screen flow passe
 
 
 On the dedicated iPhone 17 / iOS 27.2 test device, the Passwords save sheet can
-render its buttons without exposing them to XCTest. The categories scenario
-therefore enables `IOS_PASSWORD_SHEET_FALLBACK=1`: after trying accessible
+render its buttons without exposing them to XCTest. The runner
+therefore enables `IOS_PASSWORD_SHEET_FALLBACK=1` for that device/runtime: after trying accessible
 negative buttons, if both the login form and Logbook are inaccessible, it taps
 the captured Not Now location (31%, 63%) and requires the Logbook to appear.
-This fallback is scoped to this scenario, whose device geometry was inspected;
-other screen scenarios do not enable it. Login/autofill settings remain normal.
+This fallback applies to each iOS scenario on that inspected device/runtime;
+other devices and runtimes do not enable it. Login/autofill settings remain normal.
