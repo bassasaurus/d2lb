@@ -1,3 +1,7 @@
+import { acceptDeviceSession } from '../auth/acceptDeviceSession.mjs';
+import { revocations, authOrigin } from '../auth/session';
+import { deviceMetadata } from '../auth/deviceMetadata';
+import { bindAccountScope } from '../storage/flights';
 import FormKeyboardAvoidingView from '../components/FormKeyboardAvoidingView';
 import Card from '../components/Card';
 import PrimaryActionButton from '../components/PrimaryActionButton';
@@ -41,8 +45,12 @@ function LoginScreen() {
     signingIn.current = true;
     Context.setActivityVisible(true);
     try {
-      const response = await api.post('/api/token-auth/', values, { skipAuth: true });
-      await session.signIn(response.data.token);
+      const expected = session.snapshot();
+      const response = await api.post('/api/token-auth/', { ...values, device: deviceMetadata() }, { skipAuth: true });
+      await acceptDeviceSession(response.data, expected, {
+        bind: bindAccountScope, save: session.signIn,
+        revoke: token => revocations.enqueue(authOrigin, token),
+      });
       setFieldValue('password', '', false);
     } catch (error) {
       Alert.alert('Unable to sign in', error.response?.status === 400 || error.response?.status === 401

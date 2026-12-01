@@ -128,3 +128,11 @@ test('late success and 401 from a previous login cannot affect the current accou
     assert.equal(await store.getToken(), 'token-b');
   }
 });
+
+test('a late device-session upgrade cannot replace a newer account', async () => {
+  const { store } = fixture(null, 'old');
+  const expected = await store.restore();
+  await store.signIn('new-account');
+  assert.equal(await store.signIn('old-account-device-token', expected), false);
+  assert.equal(await store.getToken(), 'new-account');
+});

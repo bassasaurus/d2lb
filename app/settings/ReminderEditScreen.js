@@ -217,7 +217,7 @@ export default function ReminderEditScreen({ navigation, route }) {
         <Text color={colors.muted}>Use the start month shown on your recent-experience record, including the retained month after early renewal. Review scheduled at month-end, 24 months later.</Text>
       </> : ipc ? <>
         <Text weight="600" style={styles.heading}>Aircraft Category</Text>
-        {[['A', 'Airplane'], ['R', 'Helicopter']].map(([key, label]) => <Pressable key={key}
+        {[['A', 'Airplane'], ['R', 'Helicopter'], ['PL', 'Powered-Lift'], ['AS', 'Airship']].map(([key, label]) => <Pressable key={key}
           accessibilityRole="radio" accessibilityState={{ checked: ipcCategory === key, disabled: saving }} disabled={saving}
           style={[styles.choice, { borderColor: ipcCategory === key ? colors.primary : !ipcCategory ? colors.danger : colors.border,
             backgroundColor: ipcCategory === key ? colors.selected : colors.surface }]}

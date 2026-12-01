@@ -290,3 +290,23 @@ test('legacy full-stop flag remains unknown rather than becoming an inferred cou
   assert.equal((await migrated.nextOperation('a','do-not-replace')).request,before.request);
   db.close();
 });
+
+test('automatic work excludes conflicts but preserves review counts and retry backoff', async () => {
+  const db = new DatabaseSync(':memory:');
+  const store = await createFlightStore(adapter(db));
+  await store.save('a', 'review', flight);
+  const conflict = await store.nextOperation('a', 'conflict-op', 0);
+  await store.failOperation('a', conflict, 'Review this record', true, 0);
+  assert.equal(await store.pendingCount('a'), 1);
+  assert.equal(await store.retryableCount('a', 100000), 0);
+  await store.save('a', 'network', flight);
+  assert.equal(await store.retryableCount('a', 0), 1);
+  const retry = await store.nextOperation('a', 'network-op', 0);
+  await store.failOperation('a', retry, 'Offline', false, 0);
+  assert.equal(await store.retryableCount('a', 4999), 0);
+  assert.equal(await store.retryableCount('a', 5000), 1);
+  // Correcting a reviewed row restores automatic work.
+  await store.save('a', 'review', { ...flight, remarks: 'Corrected' });
+  assert.equal(await store.retryableCount('a', 0), 1);
+  db.close();
+});
