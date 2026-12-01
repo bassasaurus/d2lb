@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.21.2](https://github.com/bassasaurus/d2lb/compare/v0.21.1...v0.21.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* mask private content in mobile replays ([#149](https://github.com/bassasaurus/d2lb/issues/149)) ([33efcbf](https://github.com/bassasaurus/d2lb/commit/33efcbf2e01ab1082f2237cfd00cb106b859a3be))
+
 ## [0.21.1](https://github.com/bassasaurus/d2lb/compare/v0.21.0...v0.21.1) (2026-11-30)
 
 
