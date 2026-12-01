@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Prefer the supported Homebrew tools over the old system-Ruby CocoaPods wrapper.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+if [[ -f .local-node-path ]]; then
+  export PATH="$(cat .local-node-path):$PATH"
+fi
+export FASTLANE_OPT_OUT_USAGE=1
+export FASTLANE_SKIP_UPDATE_CHECK=1
+
+if [[ "${1:-}" == --setup ]]; then
+  # Run this from Mac Terminal. Homebrew's nested sandbox cannot run inside
+  # the restricted Codex execution session on this Mac.
+  command -v brew >/dev/null || { echo 'Install Homebrew first: https://brew.sh' >&2; exit 1; }
+  HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install fastlane cocoapods
+  shift
+fi
+
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) === 24 ? 0 : 1)' >/dev/null 2>&1 || {
+  echo 'Node 24 is required. Use nvm or configure .local-node-path as for scripts/mobile.' >&2
+  exit 1
+}
+node scripts/ios-signing-preflight.mjs
+if [[ "${1:-}" == --check-only ]]; then exit 0; fi
+
+# This creates a local archive only. Uploading to TestFlight remains a separate,
+# explicit eas submit action; the currently published build is not resubmitted.
+exec ./scripts/mobile build:local --platform ios --profile testflight "$@"
