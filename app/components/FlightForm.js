@@ -263,9 +263,9 @@ function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDr
                 </View>}
                 <SimulatorFields values={values} errors={errors} handleChange={handleChange} handleBlur={handleBlur}
                   setFieldValue={setFieldValue} initialValues={initialValues} styles={styles} theme={STYLES} />
+                {!values.simulator && <RouteInput onCheck={result => { airportCheck.current = result; }} />}
                 <DurationFields values={values} errors={errors} handleBlur={handleBlur} setFieldValue={setFieldValue}
                   styles={styles} theme={STYLES} legs={legs} fontScale={fontScale} />
-                {!values.simulator && <RouteInput onCheck={result => { airportCheck.current = result; }} />}
 
                 <ExperienceFields values={values} errors={errors} setValues={setValues} setFieldValue={setFieldValue}
                   styles={styles} theme={STYLES} fontScale={fontScale} roleColumns={roleColumns} onRoleLayout={setRoleWidth} />

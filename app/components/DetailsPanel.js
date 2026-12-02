@@ -1,135 +1,32 @@
-import { useMemo } from 'react';
-import React from "react";
-import { View, StyleSheet } from "react-native";
-import AppText from "./AppText";
+import React from 'react';
+import {View,useWindowDimensions} from 'react-native';
+import AppText from './AppText';
 import Mileage from './Mileage';
-import { launchLabel } from '../forms/launchMethods.mjs';
-import { useAppTheme } from '../theme/ThemeProvider';
+import {launchLabel} from '../forms/launchMethods.mjs';
+import {approachLabel} from '../forms/approachChoices.mjs';
+import {useAppTheme} from '../theme/ThemeProvider';
 
-function DetailsPanel({ route }) {
-  const { styles: STYLES } = useAppTheme();
-  const styles = useMemo(() => createStyles(STYLES), [STYLES]);
-  const approaches = route.params.item.approaches;
-  return (
-    <View>
-      {!!route.params.item.launch_method && <AppText style={{marginBottom: 8}}>Launch Method: {launchLabel(route.params.item.launch_method)}</AppText>}
-      {route.params.item.simulator && <View style={{ marginBottom: 8 }}>
-        <AppText weight="600">Aircraft Represented: {route.params.item.aircraft_type}</AppText>
-        <AppText>{route.params.item.device_type || 'Sim (device type not recorded)'}{route.params.item.device_id ? ` · ${route.params.item.device_id}` : ''}</AppText>
-        <AppText>Simulator time — excluded from aircraft flight totals.</AppText>
-      </View>}
-      {!route.params.item.simulator && <AppText style={{ marginBottom: 8 }}>Operating Rule: {route.params.item.operating_rule ? `Part ${route.params.item.operating_rule}` : Array.isArray(route.params.item.legacy_operating_rules) && route.params.item.legacy_operating_rules.length ? route.params.item.legacy_operating_rules.map(rule => `Part ${rule}`).join(' / ') : 'Not Recorded'}</AppText>}
-      {/* third row */}
-      <View style={styles.rowContainer}>
-        <View style={styles.firstColumn}>
-          <View style={styles.rowContainer}>
-            <AppText size={16} color={STYLES.black}>
-              Landings:{" "}
-            </AppText>
-            {route.params.item.landings_day ? (
-              <AppText size={16} color={STYLES.black}>
-                Day {route.params.item.landings_day}{" "}
-              </AppText>
-            ) : null}
-            {route.params.item.landings_night ? (
-              <AppText size={16} color={STYLES.black}>
-                Night {route.params.item.landings_night}{route.params.item.night_full_stop_count != null ? ` (${route.params.item.night_full_stop_count} Full Stops)` : ''}{" "}
-              </AppText>
-            ) : null}
-          </View>
-        </View>
-        <View style={styles.secondColumn}></View>
-        <View style={styles.thirdColumn}>
-          <AppText size={16} color={STYLES.black}>
-            {route.params.item.instructor ? "  CFI" : ""}
-          </AppText>
-        </View>
-      </View>
-      {/* fourth row */}
-      <View style={styles.rowContainer}>
-        <View style={styles.firstColumn}>
-          <View style={styles.rowContainer}>
-            <AppText size={16} color={STYLES.black}>
-              Conditions:{" "}
-            </AppText>
-            {route.params.item.night ? (
-              <AppText size={16} color={STYLES.black}>
-                Night {route.params.item.night}
-                {"  "}
-              </AppText>
-            ) : null}
-            {route.params.item.instrument ? (
-              <AppText size={16} color={STYLES.black}>
-                Inst {route.params.item.instrument}
-                {"  "}
-              </AppText>
-            ) : null}
-            {route.params.item.simulated_instrument ? (
-              <AppText size={16} color={STYLES.black}>
-                Hood {route.params.item.simulated_instrument}
-                {"  "}
-              </AppText>
-            ) : null}
-          </View>
-        </View>
-        <View style={styles.thirdColumn}>
-          <AppText size={16} color={STYLES.black}>
-            {route.params.item.cross_country ? "XC" : ""}
-            {route.params.item.simulator ? "Sim" : ""}
-          </AppText>
-        </View>
-      </View>
-      <View style={styles.rowContainer}>
-        <View style={styles.firstColumn}>
-          <View style={styles.rowContainer}>
-            <AppText size={16} color={STYLES.black}>
-              Approaches:{" "}
-            </AppText>
-            {approaches.map((appr, index) => (
-              <AppText size={16} color={STYLES.black} key={index}>
-                {appr.approach_type + "-"}
-                {appr.number + " "}
-              </AppText>
-            ))}
-          </View>
-        </View>
-        <View style={styles.thirdColumn}>
-          {route.params.item.hold ? <AppText size={16}>Holding</AppText> : null}
-          {!!route.params.item.simulator && !!route.params.item.training_program && <AppText size={16}>Part {route.params.item.training_program}</AppText>}
-          {route.params.item.intercepting_tracking ? <AppText size={16}>Intercepting and Tracking</AppText> : null}
-        </View>
-      </View>
-      {/* fifth row */}
-      <View style={styles.rowContainer}>
-        <View style={styles.firstColumn}>
-          <AppText size={16}>Remarks: {route.params.item.remarks}</AppText>
-        </View>
-      </View>
-      {!route.params.item.simulator && <Mileage flight={route.params.item} />}
+export default function DetailsPanel({route}) {
+  const {colors}=useAppTheme(),{width,fontScale}=useWindowDimensions();
+  const flight=route.params.item;
+  const columns=width/fontScale>=360?2:1;
+  const blank=value=>value==null || value==='' || Number(value)===0?'—':String(value);
+  const fields=[['Day Landings',blank(flight.landings_day)],['Night Landings',blank(flight.landings_night)],
+    ['Night Full Stops',flight.night_full_stop_count==null?'—':String(flight.night_full_stop_count)],
+    ['Night',blank(flight.night)],['Actual Instrument',blank(flight.instrument)],['Simulated Instrument',blank(flight.simulated_instrument)]];
+  return <View>
+    {!!flight.launch_method && <AppText style={{marginBottom:8}}>Launch Method: {launchLabel(flight.launch_method)}</AppText>}
+    {flight.simulator?<View style={{marginBottom:12}}><AppText weight="600">Aircraft Represented: {flight.aircraft_type}</AppText>
+      <AppText>{flight.device_type || 'Sim (Device Type Not Recorded)'}{flight.device_id?` · ${flight.device_id}`:''}</AppText>
+      {!!flight.training_program && <AppText>Part {flight.training_program}</AppText>}
+      <AppText color={colors.muted}>Simulator Time Is Separate From Aircraft Flight Totals.</AppText>
+    </View>:<AppText style={{marginBottom:12}}>Operating Rule: {flight.operating_rule?`Part ${flight.operating_rule}`:flight.legacy_operating_rules?.map(rule=>`Part ${rule}`).join(' / ') || '—'}</AppText>}
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{fields.map(([label,value])=><View key={label} style={{width:columns===1?'100%':'47%',minWidth:0,gap:3}}><AppText size={14} color={colors.muted}>{label}</AppText><AppText size={16}>{value}</AppText></View>)}</View>
+    <View style={{marginTop:12}}><AppText size={14} weight="600">Approaches</AppText>
+      {flight.approaches?.length?flight.approaches.map((item,index)=><AppText key={index}>{approachLabel(item.approach_type)} × {item.number}</AppText>):<AppText>—</AppText>}
+      {!!flight.hold && <AppText>Holding</AppText>}{!!flight.intercepting_tracking && <AppText>Intercepting and Tracking</AppText>}
     </View>
-  );
+    <View style={{marginVertical:12}}><AppText size={14} weight="600">Remarks</AppText><AppText>{flight.remarks || '—'}</AppText></View>
+    {!flight.simulator && <Mileage flight={flight} />}
+  </View>;
 }
-
-const createStyles = STYLES => StyleSheet.create({
-  rowContainer: {
-    flexDirection: "row",
-    paddingBottom: 5,
-  },
-  firstColumn: {
-    flex: 1.1,
-    flexDirection: "column",
-  },
-  secondColumn: {
-    flex: 2,
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  thirdColumn: {
-    flex: 1,
-    flexDirection: "column",
-    alignItems: "flex-end",
-  },
-});
-
-export default DetailsPanel;

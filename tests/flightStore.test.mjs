@@ -382,3 +382,70 @@ test('lesson conversion refreshes synced roles but never overwrites queued role 
   assert.equal(row.dual,false);assert.equal(row.second_in_command,true);assert.equal(row.sync_state,'pending_update');
   db.close();
 });
+
+
+test('opening a historical progress flight preserves the cache and makes Delete durable', async () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    const store = await createFlightStore(adapter(db));
+    await store.cacheSnapshot('a', [{...flight,id:1}]);
+    await store.save('a','draft',flight);
+    await store.cacheFlight('a',{...flight,id:3,revision:1});
+    assert.equal((await store.list('a')).length,3);
+    assert.equal((await store.list('a')).find(row=>row.id===3).sync_state,'synced');
+    await store.remove('a','server:3');
+    assert.equal((await store.deletedRecords('a'))[0].id,3);
+    assert.equal((await store.list('a')).some(row=>row.id===1),true);
+    assert.equal((await store.list('a')).some(row=>row.local_id==='draft'),true);
+  } finally { db.close(); }
+});
+
+test('individual flight refresh retains offline edits, stable local identity and retry requests', async () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    const store = await createFlightStore(adapter(db));
+    await store.save('a','original-uuid',{...flight,id:7,revision:1,remarks:'Local edit'});
+    const operation = await store.nextOperation('a','unchanged-request');
+    await store.cacheFlight('a',{...flight,id:7,revision:2,remarks:'Server edit'});
+    const rows=await store.list('a');
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].local_id,'original-uuid');
+    assert.equal(rows[0].remarks,'Local edit');
+    assert.equal(rows[0].revision,1);
+    assert.equal((await store.nextOperation('a','different-request')).request,operation.request);
+    await store.cacheFlight('b',{...flight,id:7,remarks:'Other account'});
+    assert.equal((await store.list('a'))[0].remarks,'Local edit');
+  } finally { db.close(); }
+});
+
+test('individual flight refresh rejects invalid IDs and does not resurrect queued deletions', async () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    const store = await createFlightStore(adapter(db));
+    await store.cacheFlight('a',{...flight,id:9});
+    await store.remove('a','server:9');
+    await assert.rejects(store.cacheFlight('a',{...flight,id:9}),/pending deletion/);
+    await assert.rejects(store.cacheFlight('a',{...flight,id:0}),/Invalid flight/);
+    assert.equal((await store.list('a')).length,0);
+    assert.equal((await store.deletedRecords('a')).length,1);
+  } finally { db.close(); }
+});
+
+
+test('deleting an open historical flight survives a recent-window cache refresh', async () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    const store = await createFlightStore(adapter(db));
+    const historical={...flight,id:20,revision:4};
+    await store.cacheFlight('a',historical);
+    await store.cacheSnapshot('a',[{...flight,id:99}]);
+    assert.equal((await store.list('a')).some(row=>row.id===20),false);
+    await store.remove('a','server:20',{...historical,local_id:'server:20',sync_state:'synced'});
+    const operation=await store.nextOperation('a','delete-historical');
+    const request=JSON.parse(operation.request);
+    assert.equal(request.action,'delete');
+    assert.equal(request.flight_id,20);
+    assert.equal(request.base_revision,4);
+    assert.equal((await store.list('a'))[0].id,99);
+  } finally { db.close(); }
+});

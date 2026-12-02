@@ -30,7 +30,8 @@ AVD = 'D2LB_Screen_Tests'
 IOS_SIMULATOR = 'D2LB_iOS_Screen_Tests'
 IOS_EXPO_ID = 'host.exp.Exponent'
 IOS_SCENARIOS = (
-    'ios-aircraft-categories', 'ios-flight-smoke', 'ios-offline-flight', 'ios-sync-lost-response', 'ios-simulator-device',
+    'ios-flight-smoke', 'ios-training-parity', 'ios-training-accessibility',
+    'ios-aircraft-categories', 'ios-offline-flight', 'ios-sync-lost-response', 'ios-simulator-device',
     'ios-keep-server-conflict', 'ios-keep-device-conflict',
 )
 
@@ -93,7 +94,8 @@ def run_scenario(args, scenario):
     steps = SCENARIOS[scenario]
     ios = args.ios_simulator is not None
     device = str(args.ios_simulator).upper() if ios else f'emulator-{args.emulator_port}'
-    api_host = '127.0.0.1' if ios else '10.0.2.2'
+    forward_api = scenario == 'android-training-parity'
+    api_host = '127.0.0.1' if ios or forward_api else '10.0.2.2'
     expo_url = f'exp://127.0.0.1:{args.metro_port}'
     if ios:
         # Use the same dev-menu launch switches as Expo CLI's automated launch.
@@ -138,6 +140,7 @@ def run_scenario(args, scenario):
     created_db = False
     claimed_device = False
     password_sheet_fallback = False
+    password_sheet_large_text = False
     checkpoints = None
     api = None
 
@@ -235,6 +238,7 @@ def run_scenario(args, scenario):
                  '--format', 'junit', '--output', output / 'screens.xml',
                  '-e', f'EXPO_URL={expo_url}',
                  '-e', f'IOS_PASSWORD_SHEET_FALLBACK={int(password_sheet_fallback)}',
+                 '-e', f'IOS_PASSWORD_SHEET_LARGE_TEXT={int(password_sheet_large_text)}',
                  '-e', f'CHECKPOINT_URL=http://127.0.0.1:{checkpoints.server_port}/{run_id}',
                  ROOT / f'e2e/{scenario}.yaml'], timeout=1200)
 
@@ -278,7 +282,7 @@ def run_scenario(args, scenario):
                 try:
                     result = backend(expected, capture_output=True, text=True, timeout=10)
                 except subprocess.CalledProcessError as error:
-                    if step in ('delete-synced', 'ios-synced', 'conflict-flight-synced', 'kept-device', 'tailnumber-synced', 'device-synced', 'device-edited', 'device-refreshed', 'categories-synced', 'categories-refreshed') and 'AssertionError' in error.stderr:
+                    if step in ('delete-synced', 'ios-synced', 'conflict-flight-synced', 'kept-device', 'tailnumber-synced', 'device-synced', 'device-edited', 'device-refreshed', 'categories-synced', 'categories-refreshed', 'ground-signed') and 'AssertionError' in error.stderr:
                         self.retry_later(error.stderr)
                         return
                     raise
@@ -328,6 +332,14 @@ def run_scenario(args, scenario):
                     'com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro')
                 for runtime, items in simulators.items() if runtime.endswith('.iOS-27-2')
                 for item in items)
+            if password_sheet_fallback:
+                text_size = command(['xcrun','simctl','ui',device,'content_size'],capture_output=True,text=True,timeout=20).stdout.strip()
+                if text_size == 'accessibility-extra-extra-extra-large':
+                    # This larger system-sheet location was inspected only on 18 Pro.
+                    password_sheet_fallback = any(
+                        item['udid'].upper() == device and item.get('deviceTypeIdentifier') == 'com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro'
+                        for runtime, items in simulators.items() if runtime.endswith('.iOS-27-2') for item in items)
+                    password_sheet_large_text = password_sheet_fallback
             command(['xcrun', 'simctl', 'install', device, args.expo_app.resolve()], timeout=120)
         else:
             name = command(adb + ['emu', 'avd', 'name'], capture_output=True, text=True, timeout=10).stdout.splitlines()
@@ -341,6 +353,8 @@ def run_scenario(args, scenario):
             command(adb + ['install', '-r', args.expo_apk], timeout=120)
             command(adb + ['shell', 'pm', 'clear', 'host.exp.exponent'])
             command(adb + ['reverse', f'tcp:{args.metro_port}', f'tcp:{args.metro_port}'])
+            if forward_api:
+                command(adb + ['reverse', f'tcp:{args.api_port}', f'tcp:{args.api_port}'])
         with admin.cursor() as cursor:
             cursor.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(database)))
         created_db = True
@@ -348,6 +362,8 @@ def run_scenario(args, scenario):
         with (output / 'migrations.log').open('w') as log:
             command([sys.executable, args.django / 'manage.py', 'migrate', '--noinput'], stdout=log, stderr=subprocess.STDOUT, timeout=180)
         backend('categories-seed' if scenario == 'ios-aircraft-categories' else 'seed-validation' if scenario == 'flight-validation' else 'seed')
+        if scenario in ('ios-training-parity','android-training-parity','ios-training-accessibility'):
+            backend('training-enable')
         api = start_api('django.log')
         metro = start([ROOT / 'node_modules/.bin/expo', 'start', '--go', '--localhost', '--port', args.metro_port], 'metro.log')
         wait_for('Metro', lambda: http_ready(args.metro_port, '/status'), process=metro)
@@ -367,6 +383,8 @@ def run_scenario(args, scenario):
                 adb + ['shell', 'am', 'force-stop', 'host.exp.exponent'],
                 adb + ['reverse', '--remove', f'tcp:{args.metro_port}'],
             ]
+            if forward_api:
+                cleanup.append(adb + ['reverse', '--remove', f'tcp:{args.api_port}'])
             for argv in cleanup:
                 try:
                     subprocess.run(argv, env=env, capture_output=True, timeout=15, check=False)

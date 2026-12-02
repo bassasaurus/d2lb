@@ -40,7 +40,7 @@ export default function InstructorSignScreen({route,navigation}) {
       try {
         const data=await api.signingReview(id);
         if(!live || !await api.current())return;
-        if(data.signed){await store.forget(id);DeviceEventEmitter.emit('training-updated');navigation.popTo('TrainingHome',{activeTab:'instructor'});}
+        if(data.signed){await store.forget(id);DeviceEventEmitter.emit('training-updated');navigation.popTo('TrainingHome',{activeTab:route.params.returnTab || (data.endorsement?.kind==='GND'?'ground':'instructor')});}
         else {await store.cache(id,data);if(live && await api.current())setReview(data);}
       }catch(error){
         if(!live || !await api.current())return;
@@ -49,7 +49,7 @@ export default function InstructorSignScreen({route,navigation}) {
       }
     })().catch(error=>{if(live)setMessage(error.response?.data?.detail || 'Could Not Load Signing Request. Retry When Connected.');});
     return()=>{live=false;active.current=false;};
-  },[id,retry,navigation]);
+  },[id,retry,navigation,route.params.returnTab]);
   const sign=async()=>{
     if(working.current || !review || !signatureDrawingValid(strokes) || !consent || !client.current)return;
     working.current=true;setBusy(true);setMessage('');setCachedReview(false);
@@ -58,7 +58,7 @@ export default function InstructorSignScreen({route,navigation}) {
       await savedStore.current.enqueue(id,{strokes,stroke_aspect_ratio:3,consent:true,signed_at:new Date().toISOString(),
         signing_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'});
       if(active.current && await client.current.current()){
-        signingQueued();navigation.popTo('TrainingHome',{activeTab:'instructor'});
+        signingQueued();navigation.popTo('TrainingHome',{activeTab:route.params.returnTab || (review?.kind==='GND'?'ground':'instructor')});
       }
     }catch(error){if(active.current)setMessage(error.response?.data?.detail || 'Could Not Save the Signature on This Device. Your Drawing Is Still Here. Please Retry.');}
     finally{working.current=false;if(active.current)setBusy(false);}
@@ -75,8 +75,8 @@ export default function InstructorSignScreen({route,navigation}) {
       <Checkbox label={review.consent} multiline isChecked={consent} disabled={busy} onPress={()=>setConsent(value=>!value)} />
       <Text size={12} color={colors.muted} style={{marginVertical:8}}>Your signature is stored as encrypted data and only converted to an image when needed for display or PDF exports.</Text>
       <View style={{flexDirection:stackActions?'column':'row',gap:12}}>
-        <View style={{flex:stackActions?undefined:1}}><PlatformActionButton title="Cancel" variant="outlined" disabled={busy} onPress={()=>navigation.popTo('TrainingHome',{activeTab:'instructor'})} /></View>
-        <View style={{flex:stackActions?undefined:1}}><PrimaryActionButton title={busy?'Signing…':'Sign Endorsement'} disabled={busy || !consent || !signatureDrawingValid(strokes)} onPress={sign} /></View>
+        <View style={{flex:stackActions?undefined:1}}><PlatformActionButton title="Cancel" variant="outlined" disabled={busy} onPress={()=>navigation.popTo('TrainingHome',{activeTab:route.params.returnTab || (review?.kind==='GND'?'ground':'instructor')})} /></View>
+        <View style={{flex:stackActions?undefined:1}}><PrimaryActionButton title={busy?'Signing…':review.kind==='GND'?'Sign Ground Training':'Sign Endorsement'} disabled={busy || !consent || !signatureDrawingValid(strokes)} onPress={sign} /></View>
       </View>
     </>}
     {!!message && <><Text color={cachedReview?colors.muted:colors.danger} accessibilityLiveRegion="polite">{message}</Text><PlatformActionButton title="Check Signing Status" onPress={()=>setRetry(value=>value+1)} disabled={busy} /></>}

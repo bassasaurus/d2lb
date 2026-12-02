@@ -20,10 +20,10 @@ export default function PendingEndorsement({row,navigation,issuing=false,onRefre
     {issuing && <Text>{row.pilot_name}</Text>}
     <Text color={colors.muted}>{row.status}</Text>
     {!!row.correction_reason && <Text style={{marginVertical:8}}>{row.correction_reason}</Text>}
-    {row.can_edit && <PlatformActionButton title="Edit Endorsement" disabled={busy} onPress={()=>navigation.navigate('EndorsementForm',{
+    {row.can_edit && <PlatformActionButton title={row.kind==='GND'?'Edit Ground Training':'Edit Endorsement'} disabled={busy} onPress={()=>navigation.navigate('EndorsementForm',{
       kind:row.kind,issuing,context:{edit_invitation_id:row.id}})} />}
     {row.can_resend && <PlatformActionButton title={busy?'Sending…':'Resend Invitation'} variant="text" disabled={busy} onPress={resend} />}
-    {row.can_sign_here && <PlatformActionButton title="Sign Here" disabled={busy} onPress={()=>navigation.navigate('InstructorSign',{id:row.id})} />}
+    {row.can_sign_here && <PlatformActionButton title="Sign On This Device" disabled={busy} onPress={()=>navigation.navigate('InstructorSign',{id:row.id,returnTab:row.kind==='GND'?'ground':'instructor'})} />}
     {!!message && <Text accessibilityLiveRegion="polite">{message}</Text>}
   </Card>;
 }

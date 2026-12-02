@@ -22,6 +22,9 @@ ANDROID_SYNC_RECOVERY = (
 )
 
 SCENARIOS = {
+    'ios-training-accessibility': [('training-ready','training-ready',None),('training-confirmed','training-confirmed',None),('training-accessibility','training-accessibility',None)],
+    'android-training-parity': [('training-ready','training-ready',None),('training-confirmed','training-confirmed',None),('ground-signed','training-ground-signed',None)],
+    'ios-training-parity': [('training-ready','training-ready',None),('training-confirmed','training-confirmed',None),('ground-signed','training-ground-signed',None)],
     'ios-aircraft-categories': [
         ('categories-offline', 'categories-baseline', False),
         ('categories-saved-offline', 'categories-baseline', None),

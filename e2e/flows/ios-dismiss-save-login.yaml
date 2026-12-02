@@ -31,8 +31,18 @@ name: Decline saving the disposable test login in iOS Passwords
                 when:
                   notVisible: New Flight
                 commands:
-                  - tapOn:
-                      point: 31%, 63%
+                  - runFlow:
+                      when:
+                        true: ${typeof IOS_PASSWORD_SHEET_LARGE_TEXT !== 'undefined' && IOS_PASSWORD_SHEET_LARGE_TEXT === '1'}
+                      commands:
+                        - tapOn:
+                            point: 50%, 87%
+                  - runFlow:
+                      when:
+                        true: ${typeof IOS_PASSWORD_SHEET_LARGE_TEXT === 'undefined' || IOS_PASSWORD_SHEET_LARGE_TEXT !== '1'}
+                      commands:
+                        - tapOn:
+                            point: 31%, 63%
                   - extendedWaitUntil:
                       visible: New Flight
                       timeout: 10000

@@ -83,7 +83,9 @@ function FlightDetailScreen({ route, navigation }) {
     if (deleting.current) return;
     deleting.current = true;
     try {
-      await (await flightStore()).remove(await flightScope(), localId);
+      const account=await flightScope();
+      if (!scope || account!==scope) throw new Error('Account Changed.');
+      await (await flightStore()).remove(account, localId, route.params.item);
       navigation.popTo("FlightList", { deletedFlightId: localId });
     } catch (error) {
       Alert.alert("Flight not deleted", "Please try again.");

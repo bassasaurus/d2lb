@@ -1,0 +1,197 @@
+appId: ${APP_ID}
+---
+- runScript:
+    file: ../checkpoint.js
+    env:
+      STEP: training-ready
+- tapOn: Open navigation menu
+- scrollUntilVisible:
+    element:
+      id: drawer-Training
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: drawer-Training
+- scrollUntilVisible:
+    element: Certificate Progress
+    direction: DOWN
+- tapOn: Certificate Progress
+- extendedWaitUntil:
+    visible:
+      id: certificate-section-private
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: certificate-section-private
+    direction: DOWN
+- tapOn:
+    id: certificate-section-private
+- scrollUntilVisible:
+    element: Mark Completed
+    direction: DOWN
+- tapOn:
+    text: Mark Completed
+    index: 0
+- assertVisible: Confirmed
+- runScript:
+    file: ../checkpoint.js
+    env:
+      STEP: training-confirmed
+- tapOn: Confirmed
+- scrollUntilVisible:
+    element: Ground Training
+    direction: UP
+- tapOn: Ground Training
+- tapOn: Log Ground Training
+- extendedWaitUntil:
+    visible: I Am the Issuing Instructor
+    timeout: 30000
+- scrollUntilVisible:
+    element: I Am the Issuing Instructor
+    direction: DOWN
+- tapOn: I Am the Issuing Instructor
+- scrollUntilVisible:
+    element: 'Training Date, Select Date'
+    direction: UP
+- tapOn: 'Training Date, Select Date'
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: Done
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: OK
+- scrollUntilVisible:
+    element:
+      id: endorsement-pilot_name
+    direction: DOWN
+- waitForAnimationToEnd
+- tapOn:
+    id: endorsement-pilot_name
+- waitForAnimationToEnd
+- tapOn:
+    id: endorsement-pilot_name
+- setClipboard: Sample Student
+- pasteText
+- assertVisible:
+    id: endorsement-pilot_name
+    text: Sample Student
+- tapOn: Done Editing
+- scrollUntilVisible:
+    element:
+      id: endorsement-pilot_email
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd
+- tapOn:
+    id: endorsement-pilot_email
+- waitForAnimationToEnd
+- tapOn:
+    id: endorsement-pilot_email
+- setClipboard: student@example.invalid
+- pasteText
+- assertVisible:
+    id: endorsement-pilot_email
+    text: student@example.invalid
+- tapOn: Done Editing
+- scrollUntilVisible:
+    element:
+      id: endorsement-detail_2
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd
+- tapOn:
+    id: endorsement-detail_2
+- waitForAnimationToEnd
+- tapOn:
+    id: endorsement-detail_2
+- setClipboard: '1.5'
+- pasteText
+- assertVisible:
+    id: endorsement-detail_2
+    text: '1.5'
+- tapOn: Done Editing
+- scrollUntilVisible:
+    element:
+      id: endorsement-detail_1
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd
+- tapOn:
+    id: endorsement-detail_1
+- waitForAnimationToEnd
+- tapOn:
+    id: endorsement-detail_1
+- setClipboard: Weather and navigation
+- pasteText
+- assertVisible:
+    id: endorsement-detail_1
+    text: Weather and navigation
+- tapOn: Done Editing
+- scrollUntilVisible:
+    element: Sign On This Device
+    direction: DOWN
+    centerElement: true
+- tapOn: Sign On This Device
+- extendedWaitUntil:
+    visible: Review and Sign
+    timeout: 30000
+- tapOn: Review and Sign
+- extendedWaitUntil:
+    visible: Instructor Signature
+    timeout: 30000
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd
+- takeScreenshot: ground-instructor-signature-review
+- scrollUntilVisible:
+    element:
+      id: signature-drawing-area
+    direction: DOWN
+    visibilityPercentage: 80
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 25%, 65%
+          end: 70%, 75%
+          duration: 800
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          from:
+            id: signature-drawing-area
+          direction: RIGHT
+          duration: 1200
+- takeScreenshot: ground-drawn-signature
+- swipe:
+    start: 98%, 80%
+    end: 98%, 20%
+- swipe:
+    start: 98%, 80%
+    end: 98%, 20%
+- scrollUntilVisible:
+    element: I am the instructor named above.*
+    direction: DOWN
+    centerElement: true
+- tapOn: I am the instructor named above.*
+- scrollUntilVisible:
+    element: Sign Ground Training
+    direction: DOWN
+    centerElement: true
+- tapOn: Sign Ground Training
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Ground Training
+    timeout: 30000
+- runScript:
+    file: ../checkpoint.js
+    env:
+      STEP: ground-signed
+- takeScreenshot: ground-training-signed

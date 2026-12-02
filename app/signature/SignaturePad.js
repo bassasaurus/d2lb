@@ -20,7 +20,7 @@ export default function SignaturePad({ strokes, onChange, disabled = false, styl
     setDrawing([]);
   };
   const visible = [...strokes, ...(drawing.length ? [drawing] : [])];
-  return <Sentry.Mask style={[{ width: '100%', aspectRatio: 3 }, style]}><View accessible accessibilityLabel="Signature drawing area. Draw with your finger."
+  return <Sentry.Mask style={[{ width: '100%', aspectRatio: 3 }, style]}><View testID="signature-drawing-area" accessible accessibilityLabel="Signature drawing area. Draw with your finger."
     onLayout={event => { size.current = event.nativeEvent.layout; }}
     onStartShouldSetResponder={() => !disabled}
     onMoveShouldSetResponder={() => !disabled}

@@ -1,3 +1,5 @@
+import CertificateProgress from './CertificateProgress';
+import GroundTraining from './GroundTraining';
 import OfflineSigningRequests from './OfflineSigningRequests';
 import React,{useEffect,useRef,useState} from 'react';
 import {Pressable,RefreshControl,View,DeviceEventEmitter,useWindowDimensions} from 'react-native';
@@ -16,7 +18,7 @@ import EndorsementTitle from './EndorsementTitle';
 import PendingEndorsement from './PendingEndorsement';
 import InstructorRecords from './InstructorRecords';
 
-const tabs=[['endorsements','Endorsements'],['lessons','Lessons'],['certificates','Certificate Progress']];
+const tabs=[['endorsements','Endorsements'],['lessons','Lessons'],['ground','Ground Training'],['certificates','Certificate Progress']];
 export default function TrainingScreen({navigation,route}) {
   const {colors}=useAppTheme();
   const {fontScale}=useWindowDimensions();
@@ -48,7 +50,7 @@ export default function TrainingScreen({navigation,route}) {
   },[route.params?.activeTab,instructorEnabled,navigation]);
   const data=loaded?.tab===tab?loaded:null;
   useEffect(()=>{
-    if(!focused || tab==='certificates')return;
+    if(!focused || ['certificates','ground'].includes(tab))return;
     let active=true;const version=++generation.current;
     setBusy(true);setMessage('');setData(null);
     (async()=>{
@@ -66,7 +68,7 @@ export default function TrainingScreen({navigation,route}) {
     : navigation.navigate('LessonRecord',{id:row.id});
   const lessonRow=row=><Card key={`lesson-${row.id}`} style={{marginBottom:8}}>
     <Pressable accessibilityRole="button" onPress={()=>openLesson(row)}>
-      <Text weight="600">Lesson {row.lesson_number} · Flight {row.flight_number}</Text>
+      <Text weight="600">Lesson {row.lesson_number} · Index {row.flight_number}</Text>
       <Text>{row.date}</Text><Text color={colors.muted}>{row.status}</Text>
     </Pressable>
     <PreviousLessonSignoffs lessons={row.previous_lessons} renderLesson={lessonRow} />
@@ -74,7 +76,7 @@ export default function TrainingScreen({navigation,route}) {
   return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:12}}
     refreshControl={<RefreshControl refreshing={busy} onRefresh={()=>setRetry(value=>value+1)} />}>
     <View accessibilityRole="tablist" onLayout={event=>setTabWidth(event.nativeEvent.layout.width)} style={{flexDirection:'row',flexWrap:'wrap',gap:6,marginBottom:CONTROL_SPACING}}>
-      {[...tabs,...(instructorEnabled?[['instructor','Instructor']]:[])].map(([key,label])=><Pressable key={key} accessibilityRole="tab" accessibilityState={{selected:tab===key}}
+      {[...tabs,...(instructorEnabled?[['instructor','Instructor Records']]:[])].map(([key,label])=><Pressable key={key} accessibilityRole="tab" accessibilityState={{selected:tab===key}}
         onPress={()=>{if(key===tab)return;generation.current+=1;setData(null);setMessage('');setBusy(false);setTab(key);setPage(1);}}
         style={{flexGrow:1,flexShrink:0,width:tabColumns===1?'100%':tabColumns===2?'48%':'23%',minWidth:0,minHeight:48,alignItems:'center',justifyContent:'center',borderWidth:1,borderRadius:4,padding:6,
           borderColor:tab===key?colors.selectedBorder:colors.border,backgroundColor:tab===key?colors.selected:colors.surface}}>
@@ -82,13 +84,13 @@ export default function TrainingScreen({navigation,route}) {
       </Pressable>)}
     </View>
     <OfflineSigningRequests navigation={navigation} showReady={!data} />
-    {tab==='certificates'?<Card><Text>Coming Soon</Text></Card>:<>
+    {tab==='certificates'?<CertificateProgress refreshToken={retry} navigation={navigation} />:tab==='ground'?<GroundTraining refreshToken={retry} navigation={navigation} />:<>
       {!!message && <Card><Text color={colors.danger}>{message}</Text><PlatformActionButton title="Retry" onPress={()=>setRetry(value=>value+1)} /></Card>}
       {!data && !message && <Card><Text>Loading…</Text></Card>}
       {data && tab==='instructor' && data.enabled && <InstructorRecords data={data} navigation={navigation} onRefresh={()=>setRetry(value=>value+1)} />}
       {data && tab==='lessons' && <>
         {data.invitations.map(row=><Pressable key={`invitation-${row.id}`} accessibilityRole="button" onPress={()=>openLesson(row)}>
-          <Card style={{marginBottom:8}}><Text weight="600">Flight {row.flight_number} · {row.date}</Text><Text color={colors.muted}>{row.status}</Text></Card>
+          <Card style={{marginBottom:8}}><Text weight="600">Index {row.flight_number} · {row.date}</Text><Text color={colors.muted}>{row.status}</Text></Card>
         </Pressable>)}
         {data.lessons.map(lessonRow)}
         {!data.lessons.length && !data.invitations.length && <Card><Text>No Lesson Sign-offs Yet.</Text></Card>}

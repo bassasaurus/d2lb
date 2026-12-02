@@ -1,0 +1,8 @@
+appId: host.exp.exponent
+name: Android training parity
+---
+- runFlow: flows/android-training-sign-in.yaml
+- runFlow:
+    file: flows/training-parity.yaml
+    env:
+      APP_ID: host.exp.exponent

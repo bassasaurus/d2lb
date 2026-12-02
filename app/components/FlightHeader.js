@@ -16,9 +16,9 @@ export default function FlightHeader({ index, locked = false, pendingSignoff = f
   const day = split >= 0 ? displayDate.slice(0, split) : displayDate;
   const year = split >= 0 ? displayDate.slice(split + 2) : '';
   return <View style={[styles.row,expanded && {flexDirection:'column',alignItems:'stretch'}]}>
-    <View style={[styles.date,expanded && {width:undefined}]} accessible accessibilityLabel={index ? `Flight ${index}, ${displayDate}${locked ? ", signed lesson, locked against editing" : ""}` : displayDate}>
+    <View style={[styles.date,expanded && {width:undefined}]} accessible accessibilityLabel={index ? `Index ${index}, ${displayDate}${locked ? ", signed lesson, locked against editing" : ""}` : displayDate}>
       {!!index && <View style={styles.index}>
-        <AppText size={11} color={colors.muted} style={styles.indexText} numberOfLines={1}>{index}</AppText>
+        <AppText size={11} color={colors.muted} style={styles.indexText} numberOfLines={1}>Index {index}</AppText>
       </View>}
       {expanded?<AppText size={16} color={colors.primary} weight="bold">{displayDate}</AppText>:<>
         <AppText size={16} color={colors.primary} weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{day}</AppText>
@@ -44,7 +44,7 @@ export default function FlightHeader({ index, locked = false, pendingSignoff = f
 }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 5 },
-  date: { width: 64, flexShrink: 0 },
+  date: { width: 78, flexShrink: 0 },
   index: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   indexText: { lineHeight: 14, includeFontPadding: false },
   aircraft: { flex: 1, minWidth: 0 },

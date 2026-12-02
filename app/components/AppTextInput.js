@@ -4,13 +4,14 @@ import { View, StyleSheet, TextInput, Platform, useWindowDimensions } from "reac
 import { textInputHeight } from '../theme/layout.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-function AppTextInput({ title, placeholder, isValid, onBlur, style, ...props }) {
+function AppTextInput({ title, placeholder, isValid, onBlur, style, inputRef, ...props }) {
   const { styles: STYLES, isDark } = useAppTheme();
   const {fontScale}=useWindowDimensions();
   const styles = useMemo(() => createStyles(STYLES,fontScale), [STYLES,fontScale]);
   return (
     <View>
       <TextInput
+        ref={inputRef}
         style={[styles.input, style, String(props.value ?? props.defaultValue ?? '').length === 0 && { textAlign: 'left' }]}
         placeholderTextColor={STYLES.placeholder}
         selectionColor={STYLES.blue}

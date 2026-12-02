@@ -342,10 +342,18 @@ export async function createFlightStore(db) {
       localChanges.notify(scope);
       return generation;
     },
-    async remove(scope, localId) {
+    async remove(scope, localId, fallback) {
       requireScope(scope);
       await writeTransaction(async tx => {
         const row = await tx.getFirstAsync('SELECT state FROM mobile_flights WHERE scope=? AND local_id=?', scope, localId);
+        if (!row && Number.isSafeInteger(fallback?.id) && fallback.id > 0) {
+          // The recent-window refresh can evict a historical detail record while
+          // it is open. Preserve the user's explicit deletion as a durable outbox
+          // operation instead of requiring that cache row to remain present.
+          const {local_id,sync_state,sync_error,needs_attention,sync_generation,...payload}=fallback;
+          await tx.runAsync("INSERT INTO mobile_flights(scope,local_id,payload,state) VALUES(?,?,?,'pending_delete')", scope, localId, JSON.stringify(payload));
+          return;
+        }
         if (!row) throw new Error('Flight not found on this device.');
         const operation = await tx.getFirstAsync('SELECT operation_id,blocked FROM mobile_operations WHERE scope=? AND local_id=?', scope, localId);
         if (operation?.blocked) {
@@ -359,6 +367,25 @@ export async function createFlightStore(db) {
         }
       });
       localChanges.notify(scope);
+    },
+    // A progress link can open a historical flight outside the downloaded window.
+    // Cache that one row without replacing the account snapshot or its outbox.
+    async cacheFlight(scope, flight) {
+      requireScope(scope);
+      if (!Number.isSafeInteger(flight?.id) || flight.id <= 0) throw new Error('Invalid flight response.');
+      let changed = false;
+      await writeTransaction(async tx => {
+        const existing = await tx.getFirstAsync("SELECT local_id,state FROM mobile_flights WHERE scope=? AND json_extract(payload,'$.id')=?", scope, flight.id);
+        if (existing?.state === 'pending_delete') throw new Error('This flight is pending deletion on this device.');
+        if (existing && existing.state !== 'synced') return;
+        if (existing) {
+          await tx.runAsync('UPDATE mobile_flights SET payload=? WHERE scope=? AND local_id=?', JSON.stringify(flight), scope, existing.local_id);
+        } else {
+          await tx.runAsync("INSERT INTO mobile_flights(scope,local_id,payload,state) VALUES(?,?,?,'synced')", scope, `server:${flight.id}`, JSON.stringify(flight));
+        }
+        changed = true;
+      });
+      if (changed) localChanges.notify(scope);
     },
     async cacheSnapshot(scope, flights) {
       requireScope(scope);

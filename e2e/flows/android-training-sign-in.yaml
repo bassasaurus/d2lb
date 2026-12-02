@@ -1,0 +1,51 @@
+appId: host.exp.exponent
+name: Sign in and download reference data
+---
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: Continue
+    timeout: 120000
+- tapOn: Continue
+- extendedWaitUntil:
+    visible:
+      id: "whats-new-dismiss|login-email"
+    timeout: 120000
+- runFlow:
+    when:
+      visible:
+        id: whats-new-dismiss
+    commands:
+      - tapOn:
+          id: whats-new-dismiss
+# Expo Go may show its SDK developer-menu introduction after the app's
+# own What's New sheet. Dismiss that second sheet before waiting for login.
+- waitForAnimationToEnd
+- tapOn:
+    text: Continue
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: Close
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: login-email
+    timeout: 120000
+- tapOn:
+    id: login-email
+- setClipboard: screen-test@example.invalid
+- pasteText
+- assertVisible:
+    id: login-email
+    text: screen-test@example.invalid
+- pressKey: Enter
+- setClipboard: Disposable-screen-test-42
+- pasteText
+- pressKey: Enter
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible: New Flight
+    timeout: 30000
+- assertNotVisible: KAUS-KDFW
+- takeScreenshot: signed-in

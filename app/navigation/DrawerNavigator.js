@@ -99,7 +99,7 @@ function DrawerNavigator({ navigation }) {
                 target: props.state.key,
               });
             };
-            if (!rules) return <DrawerItem key={route.key} label={title} focused={focused} onPress={onPress}
+            if (!rules) return <DrawerItem key={route.key} label={({color})=><Text maxFontSizeMultiplier={1.6} numberOfLines={1} weight="500" color={color}>{title}</Text>} testID={`drawer-${route.name}`} accessibilityLabel={title} focused={focused} onPress={onPress}
               activeBackgroundColor={colors.drawerSelected} activeTintColor={colors.drawerSelectedText}
               inactiveTintColor={colors.muted} />;
             return <PlatformPressable key={route.key} onPress={onPress}
@@ -113,13 +113,14 @@ function DrawerNavigator({ navigation }) {
               testID={`drawer-${route.name}-rules`}
               style={{ borderRadius: 56, paddingVertical: 15, paddingLeft: 16, paddingRight: 24,
                 backgroundColor: focused ? colors.drawerSelected : 'transparent' }}>
-              <Text weight="500" style={{ lineHeight: 24 }} color={focused ? colors.drawerSelectedText : colors.muted}>{title}</Text>
+              <Text weight="500" maxFontSizeMultiplier={1.6} style={{ lineHeight: 24 }} color={focused ? colors.drawerSelectedText : colors.muted}>{title}</Text>
             </PlatformPressable>;
           })}
         </OverflowDrawerContentScrollView>
         <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 12 }}>
           <DrawerItem
-            label='Logout'
+            label={({color})=><Text maxFontSizeMultiplier={1.6} numberOfLines={1} weight="500" color={color}>Logout</Text>}
+            accessibilityLabel="Logout"
             onPress={async () => {
               const logout = async () => {
                 const forms = [...Context.formGuards.current.values()].map(read => read());
@@ -155,7 +156,7 @@ function DrawerNavigator({ navigation }) {
             }}
           />
           <View style={{ borderTopWidth: 1, borderTopColor: colors.border }}>
-          <DrawerItem label="Privacy Policy" testID="drawer-privacy-policy"
+          <DrawerItem label={({color})=><Text maxFontSizeMultiplier={1.6} numberOfLines={1} weight="500" color={color}>Privacy Policy</Text>} accessibilityLabel="Privacy Policy" testID="drawer-privacy-policy"
             onPress={() => {
               props.navigation.closeDrawer();
               props.navigation.navigate('PrivacyPolicy');
@@ -177,7 +178,7 @@ function DrawerNavigator({ navigation }) {
   if (Context.isSignedInValue) {
     return (
       <NavigationContainer theme={navigationTheme} onStateChange={recordScreen}>
-        <Root.Navigator screenOptions={{ headerShown: false }}>
+        <Root.Navigator screenOptions={{ headerShown: false, headerTitle: AppHeaderTitle }}>
           <Root.Screen name="MainDrawer">
             {() => <Drawer.Navigator screenOptions={{ headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton /> }} drawerContent={(props) => <LogoutContent {...props} />}>
               <Drawer.Screen name="Logbook" component={FlightStackNavigator} options={{ headerShown: false }} />
