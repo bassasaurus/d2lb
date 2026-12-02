@@ -123,10 +123,11 @@ test('an unacknowledged operation is immutable across local edits and survives r
   const retry = await store.nextOperation('a', 'different-id', 6000);
   assert.equal(retry.operation_id, 'op-one');
   assert.equal(retry.request, operation.request);
-  await store.acknowledge('a', retry, { operation_id: 'op-one', flight: { ...flight, id: 9, revision: 'rev-one' } });
+  await store.acknowledge('a', retry, { operation_id: 'op-one', flight: { ...flight, id: 9, logbook_number: 37, revision: 'rev-one' } });
   const row = (await store.list('a'))[0];
   assert.equal(row.remarks, 'edited during upload');
   assert.equal(row.id, 9);
+  assert.equal(row.logbook_number, 37);
   assert.equal(row.sync_state, 'pending_update');
   const update = await store.nextOperation('a', 'op-two', 7000);
   assert.equal(JSON.parse(update.request).action, 'update');
@@ -308,5 +309,76 @@ test('automatic work excludes conflicts but preserves review counts and retry ba
   // Correcting a reviewed row restores automatic work.
   await store.save('a', 'review', { ...flight, remarks: 'Corrected' });
   assert.equal(await store.retryableCount('a', 0), 1);
+  db.close();
+});
+
+
+test('refresh updates server index and lesson lock without replacing local identities', async () => {
+  const db = new DatabaseSync(':memory:');
+  const store = await createFlightStore(adapter(db));
+  await store.cacheSnapshot('a', [{...flight,id:109,logbook_number:3,has_signed_lesson:false}]);
+  await store.cacheSnapshot('a', [{...flight,id:109,logbook_number:3,has_signed_lesson:true}]);
+  const [row] = await store.list('a');
+  assert.equal(row.local_id,'server:109');
+  assert.equal(row.logbook_number,3);
+  assert.equal(row.has_signed_lesson,true);
+  await store.cacheSnapshot('a', [{...flight,id:109,logbook_number:3,has_signed_lesson:false}]);
+  assert.equal((await store.list('a'))[0].has_signed_lesson,false);
+  db.close();
+});
+
+
+test('lesson-status refresh preserves offline edits, operations and account isolation', async () => {
+  const db = new DatabaseSync(':memory:');
+  const store = await createFlightStore(adapter(db));
+  const original = {...flight,id:109,revision:'old',logbook_number:3,has_signed_lesson:false,lesson_signature_pending:false};
+  await store.cacheSnapshot('a',[original]);
+  await store.cacheSnapshot('b',[original]);
+  await store.save('a','server:109',{...original,remarks:'offline edit'});
+  const operation = await store.nextOperation('a','unchanged-operation');
+  assert.equal(await store.applyLessonStatuses('a',[{id:109,logbook_number:3,has_signed_lesson:false,lesson_signature_pending:true,remarks:'untrusted overwrite'}]),1);
+  let [row] = await store.list('a');
+  assert.equal(row.remarks,'offline edit');
+  assert.equal(row.revision,'old');
+  assert.equal(row.sync_state,'pending_update');
+  assert.equal(row.lesson_signature_pending,true);
+  assert.equal((await store.nextOperation('a','new-operation')).request,operation.request);
+  assert.equal((await store.list('b'))[0].lesson_signature_pending,false);
+  assert.equal(await store.applyLessonStatuses('a',[{id:109,logbook_number:3,has_signed_lesson:true,lesson_signature_pending:false}]),1);
+  [row] = await store.list('a');
+  assert.equal(row.has_signed_lesson,true);
+  assert.equal(row.lesson_signature_pending,false);
+  assert.equal(await store.applyLessonStatuses('a',[{id:109,logbook_number:3,has_signed_lesson:true,lesson_signature_pending:false}]),0);
+  assert.equal(await store.applyLessonStatuses('a',[{id:999,logbook_number:9,has_signed_lesson:false,lesson_signature_pending:false}]),0);
+  db.close();
+});
+
+
+test('same-day records follow web order regardless of download or SQLite insertion order',async()=>{
+  const db=new DatabaseSync(':memory:');const store=await createFlightStore(adapter(db));
+  const first={...flight,id:14853,logbook_number:3221,date:'12/01/2026'};
+  const second={...flight,id:14854,logbook_number:3222,date:'12/01/2026'};
+  const older={...flight,id:14855,logbook_number:3223,date:'11/30/2026'};
+  for(const downloaded of [[first,second,older],[older,second,first]]){
+    await store.cacheSnapshot('a',downloaded);
+    assert.deepEqual((await store.list('a')).map(row=>row.logbook_number),[3221,3222,3223]);
+  }
+  await store.save('a','new-offline',{...flight,date:'12/01/2026'});
+  assert.equal((await store.list('a'))[0].local_id,'new-offline');
+  db.close();
+});
+
+test('lesson conversion refreshes synced roles but never overwrites queued role edits', async()=>{
+  const db=new DatabaseSync(':memory:');const store=await createFlightStore(adapter(db));
+  const original={...flight,id:109,dual:false,second_in_command:true,solo:false,instructor:false};
+  await store.cacheSnapshot('a',[original]);
+  const status={id:109,dual:true,second_in_command:false,solo:false,instructor:false,lesson_required:true};
+  await store.applyLessonStatuses('a',[status]);
+  let [row]=await store.list('a');
+  assert.equal(row.dual,true);assert.equal(row.second_in_command,false);assert.equal(row.lesson_required,true);
+  await store.save('a','server:109',{...row,dual:false,second_in_command:true});
+  await store.applyLessonStatuses('a',[status]);
+  [row]=await store.list('a');
+  assert.equal(row.dual,false);assert.equal(row.second_in_command,true);assert.equal(row.sync_state,'pending_update');
   db.close();
 });

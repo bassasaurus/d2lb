@@ -1,3 +1,4 @@
+import { deviceTimeZone } from '../forms/flightDate.mjs';
 import { recordApiEnvironment } from '../monitoring';
 import axios from "axios";
 import * as Device from "expo-device";
@@ -15,6 +16,11 @@ const api = axios.create({
   }),
   timeout: 15000,
   headers: { Accept: "application/json" },
+});
+
+api.interceptors.request.use(config => {
+  config.headers['X-User-Timezone'] = deviceTimeZone();
+  return config;
 });
 
 installSessionAuth(api, session);

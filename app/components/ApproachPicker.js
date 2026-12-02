@@ -32,12 +32,14 @@ function ApproachPicker({
   const renderItem = ({ item }) => (
     <View style={styles.container}>
       <TouchableOpacity
+        accessibilityState={{selected:item.value === approachValue}}
+        style={{backgroundColor:item.value === approachValue ? STYLES.selected : STYLES.surface,borderRadius:5}}
         onPress={() => {
           setVisible(false);
           setFieldValue(approachKey, item.value);
         }}
       >
-        <Text style={styles.listItem}>{item.label}</Text>
+        <Text style={[styles.listItem, item.value === approachValue && {color:STYLES.selectedText}]}>{item.label}</Text>
       </TouchableOpacity>
     </View>
   );

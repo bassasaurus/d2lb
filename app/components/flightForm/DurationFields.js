@@ -5,14 +5,19 @@ import AppText from '../AppText';
 import Text from '../AppText';
 import AppTextInput from '../AppTextInput';
 
-export default function DurationFields({ values, errors, handleBlur, setFieldValue, styles, theme: STYLES, legs }) {
+function LegControls({expanded,children}) {
+  return expanded?<View style={{flexDirection:'row',alignItems:'flex-start'}}>{children}</View>:<>{children}</>;
+}
+
+export default function DurationFields({ values, errors, handleBlur, setFieldValue, styles, theme: STYLES, legs, fontScale=1 }) {
+  const expanded=fontScale>1.3;
   const { addedDuration, setAddedDuration, legEntryVisible, setLegEntryVisible, setLegAdditions, lastLegAddition, canAddLeg } = legs;
   return (<><View
   style={{
-    flexDirection: "row",
+    flexDirection: expanded?"column":"row",
   }}
 >
-  <View style={{ flexDirection: "column", flex: values.simulator ? 1 : 0.7 }}>
+  <View style={{ flexDirection: "column", flex: expanded?undefined:values.simulator ? 1 : 0.7 }}>
     <AppTextInput
       testID="flight-duration"
       isValid={errors.duration ? false : true}
@@ -40,7 +45,7 @@ export default function DurationFields({ values, errors, handleBlur, setFieldVal
       )}
     </View>
   </View>
-  {!values.simulator && <>
+  {!values.simulator && <LegControls expanded={expanded}>
     <TouchableOpacity accessibilityRole="button"
       accessibilityLabel={legEntryVisible ? 'Hide leg duration' : 'Show leg duration'}
       accessibilityState={{ expanded: legEntryVisible }}
@@ -53,7 +58,7 @@ export default function DurationFields({ values, errors, handleBlur, setFieldVal
     <View pointerEvents={legEntryVisible ? 'auto' : 'none'}
       accessibilityElementsHidden={!legEntryVisible}
       importantForAccessibility={legEntryVisible ? 'auto' : 'no-hide-descendants'}
-      style={{ flexDirection: 'column', flex: 0.3, opacity: legEntryVisible ? 1 : 0 }}>
+      style={{ flexDirection: 'column', flex: expanded?1:0.3, opacity: legEntryVisible ? 1 : 0 }}>
       <AppTextInput key={legEntryVisible ? 'leg-visible' : 'leg-hidden'} value={addedDuration}
         editable={legEntryVisible}
         isValid={!addedDuration || canAddLeg(values.duration)}
@@ -91,7 +96,7 @@ export default function DurationFields({ values, errors, handleBlur, setFieldVal
         <MaterialCommunityIcons name="undo" size={30} color={STYLES.danger} />
       </TouchableOpacity>}
     </View>
-  </>}
+  </LegControls>}
 </View>
   {!errors.duration && Number(values.duration) > 30 && Number(values.duration) <= 60 &&
     <AppText testID="flight-duration-review" accessibilityLiveRegion="polite" style={{ color: STYLES.muted, marginTop: 4 }}>

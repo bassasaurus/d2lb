@@ -90,8 +90,8 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
             setFieldValue('registration', item.registration);
             setQuery(null);
             close();
-          }} style={{ paddingHorizontal: 10, minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <AppText style={{ color: colors.primary }}>{item.registration}</AppText>
+          }} accessibilityState={{selected:item.registration === initialValue}} style={{ backgroundColor:item.registration === initialValue ? colors.selected : colors.surface, paddingHorizontal: 10, minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <AppText style={{ color: item.registration === initialValue ? colors.selectedText : colors.primary }}>{item.registration}</AppText>
         </Pressable>)}
         {!suggestions.total && <AppText style={{ padding: 10, color: colors.muted }}>No matching tailnumbers for this aircraft.</AppText>}
         <Pressable accessibilityRole="button" onPress={() => {
@@ -100,7 +100,7 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
           <AppText style={{ color: colors.success }}>+ Add tailnumber</AppText>
         </Pressable>
       </>}
-    </View>, [loading, error, suggestions, colors, setFieldValue, close, addTailnumber, text]);
+    </View>, [loading, error, suggestions, colors, setFieldValue, close, addTailnumber, text, initialValue]);
   useEffect(() => {
     let active = true;
     if (visible) anchor.current?.measureInWindow((x, y, width, height) => {

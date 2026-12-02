@@ -24,7 +24,7 @@ export default function ExperienceFields({ values, errors, setValues, setFieldVa
     onLayout={event => setRoleWidth(event.nativeEvent.layout.width)}>
     {FLIGHT_ROLES.filter(([field]) => PRIMARY_FLIGHT_ROLES.includes(field)).map(([field, label]) => <View key={field}
       style={[styles.checkboxContainer, { width: `${100 / (roleColumns >= 4 ? 4 : Math.min(2, roleColumns))}%` }]}>
-      <Checkbox label={label} isChecked={!isFlightRoleDisabled(values, field) && values[field]} disabled={isFlightRoleDisabled(values, field)}
+      <Checkbox label={label} multiline={field === 'dual'} isChecked={!isFlightRoleDisabled(values, field) && values[field]} disabled={isFlightRoleDisabled(values, field)}
         onPress={() => setValues(current => toggleFlightRole(current, field))} />
     </View>)}
   </View>

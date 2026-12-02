@@ -1,16 +1,19 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View, Pressable, useWindowDimensions } from 'react-native';
 import AppText from './AppText';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-export default function Checkbox({ onPress, isChecked, label, disabled = false }) {
+export default function Checkbox({ onPress, isChecked, label, disabled = false, multiline = false, isValid = true, labelSize }) {
   const { colors } = useAppTheme();
+  const {fontScale}=useWindowDimensions();
   return <Pressable onPress={onPress} disabled={disabled} accessibilityRole="checkbox"
     accessibilityState={{ checked: Boolean(isChecked), disabled }} accessibilityLabel={label}
     style={{ opacity: disabled ? 0.45 : 1, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: label ? 44 : undefined }}>
     <View style={{ height: 20, width: 20, flexShrink: 0,
-      backgroundColor: isChecked ? colors.primary : colors.surface,
-      borderColor: colors.border, borderWidth: 1, borderRadius: 5 }} />
-    {label && <AppText numberOfLines={1} style={{ flexShrink: 1 }}>{label}</AppText>}
+      backgroundColor: isChecked ? colors.selected : colors.surface,
+      borderColor: !isValid ? colors.danger : isChecked ? colors.selectedBorder : colors.border, borderWidth: 1, borderRadius: 5, alignItems: 'center', justifyContent: 'center' }}>
+      {isChecked && <AppText allowFontScaling={false} size={14} weight="bold" color={colors.selectedText} accessible={false} style={{lineHeight:17}}>✓</AppText>}
+    </View>
+    {label && <AppText size={labelSize} numberOfLines={multiline || fontScale>1.3 ? undefined : 1} style={{ flexShrink: 1 }}>{label}</AppText>}
   </Pressable>;
 }

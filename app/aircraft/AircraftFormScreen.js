@@ -21,7 +21,7 @@ function Choices({ title, choices, selected, onSelect, error, required = true, f
   return <View style={[styles.group, first && { marginTop: 0 }]}><Text style={styles.label}>{title}</Text><View style={styles.options}>
     {choices.map(([key, label]) => <Pressable key={key} testID={`aircraft-${title.toLowerCase().replaceAll(" ", "-")}-${key}`} accessibilityRole="radio" accessibilityState={{ checked: selected === key }}
       onPress={() => onSelect(key)} style={[styles.option, (error || required && !selected) && { borderColor: STYLES.danger }, selected === key && styles.selected]}>
-      <Text style={{ color: selected === key ? STYLES.blue : STYLES.black }}>{label}</Text>
+      <Text style={{ color: selected === key ? STYLES.selectedText : STYLES.black }}>{label}</Text>
     </Pressable>)}
   </View>{error && <Text style={styles.error}>{error}</Text>}</View>;
 }
@@ -71,9 +71,9 @@ export default function AircraftFormScreen({ route, navigation }) {
             {errors.aircraft_type && <Text style={styles.error}>{errors.aircraft_type}</Text>}
             {record?.id && <Text style={styles.help}>Use the website to rename an existing type designator.</Text>}</View>
             {engineRequired(values) && <Choices title="Engine" required={!record?.id} error={errors.engine || aircraftSelectionErrors(values, record).engine} choices={ENGINE_CHOICES} selected={ENGINE_CHOICES.find(([key]) => values[key])?.[0]} onSelect={key => chooseFlag(ENGINE_CHOICES, key)} />}
-            {values.aircraft_category === 'GL' && <View style={styles.flag}><Text>Self-launch capable</Text><Switch testID="aircraft-self-launch" value={Boolean(values.self_launch_capable)}
+            {values.aircraft_category === 'GL' && <View style={styles.flag}><Text>Self-launch capable</Text><Switch trackColor={{true:STYLES.selected}} testID="aircraft-self-launch" value={Boolean(values.self_launch_capable)}
               onValueChange={value => setFieldValue('self_launch_capable', value)} accessibilityLabel="Self-launch capable" /></View>}
-            {FLAGS.filter(([key]) => flagApplicable(values, key)).map(([key, label]) => <View key={key} style={styles.flag}><Text>{label}</Text><Switch value={values[key]} disabled={key === 'requires_type' && values.aircraft_category === 'PL'} onValueChange={value => setFieldValue(key, value)} accessibilityLabel={label} /></View>)}
+            {FLAGS.filter(([key]) => flagApplicable(values, key)).map(([key, label]) => <View key={key} style={styles.flag}><Text>{label}</Text><Switch trackColor={{true:STYLES.selected}} value={values[key]} disabled={key === 'requires_type' && values.aircraft_category === 'PL'} onValueChange={value => setFieldValue(key, value)} accessibilityLabel={label} /></View>)}
             <Choices title="Wake Category" required={!record?.id} error={errors.weight_category || aircraftSelectionErrors(values, record).weight_category} choices={WEIGHT_CHOICES} selected={WEIGHT_CHOICES.find(([key]) => values[key])?.[0]} onSelect={key => chooseFlag(WEIGHT_CHOICES, key)} />
             <Text style={styles.help}>ATC wake classes: Small ≤41,000 lb; Large &gt;41,000 and &lt;300,000 lb; Heavy ≥300,000 lb; Super designation.</Text>
             {errors[''] && <Text style={styles.error}>{errors['']}</Text>}
@@ -88,7 +88,7 @@ const createStyles = STYLES => StyleSheet.create({
   label: { fontWeight: '600', marginBottom: 4 },
   group: { marginTop: 16 }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   option: { padding: 10, borderWidth: 1, borderColor: STYLES.grey, borderRadius: 5 },
-  selected: { borderColor: STYLES.blue, backgroundColor: STYLES.selected },
+  selected: { borderColor: STYLES.selectedBorder, backgroundColor: STYLES.selected },
   flag: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 },
   error: { color: STYLES.danger, marginTop: 4 }, help: { color: STYLES.muted, marginVertical: 8 },
 });

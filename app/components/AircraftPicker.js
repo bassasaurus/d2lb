@@ -31,13 +31,15 @@ function AircraftPicker({ setFieldValue, fieldName, isValid, initialValue, place
   const renderItem = ({ item }) => (
     <View style={styles.container}>
       <TouchableOpacity
+        accessibilityState={{selected:item === initialValue}}
+        style={{backgroundColor:item === initialValue ? STYLES.selected : STYLES.surface,borderRadius:5}}
         onPress={() => {
           setVisible(false);
           setFieldValue(fieldName, item);
           setValue(item);
         }}
       >
-        <Text style={styles.listItem}>{item}</Text>
+        <Text style={[styles.listItem, item === initialValue && {color:STYLES.selectedText}]}>{item}</Text>
       </TouchableOpacity>
     </View>
   );

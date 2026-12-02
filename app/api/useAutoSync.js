@@ -1,3 +1,4 @@
+import {pendingOfflineSignatures,syncOfflineSignatures} from '../training/offlineSigning';
 import { monitoring } from '../monitoring';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
@@ -21,9 +22,9 @@ export default function useAutoSync(auth) {
       isActive: () => foreground && session.snapshot().version === auth.version,
       hasPending: async () => {
         const scope = await flightScope();
-        return await logbookRetryableCount(await flightStore(), [scope, aircraftScope(scope), tailnumberScope(scope)]) > 0;
+        return await logbookRetryableCount(await flightStore(), [scope, aircraftScope(scope), tailnumberScope(scope)]) > 0 || await pendingOfflineSignatures();
       },
-      sync: syncFlightData,
+      sync: async () => { await syncFlightData(); await syncOfflineSignatures(); },
       onStart: () => notifyAutoSync('started'),
       onComplete: () => notifyAutoSync('completed'),
       onError: error => notifyAutoSync('failed', error),

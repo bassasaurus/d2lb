@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 import { useAppTheme } from '../theme/ThemeProvider';
+import { CARD_RADIUS } from '../theme/layout.mjs';
 
 // Match the Logbook's 600 ms red tint, fade and collapse after deletion succeeds.
 export default function AnimatedRemoval({ removing, onRemoved, children }) {
@@ -29,7 +30,7 @@ export default function AnimatedRemoval({ removing, onRemoved, children }) {
     style={removing ? { overflow: 'hidden', opacity: exit, height: height.current ? Animated.multiply(exit, height.current) : undefined } : undefined}>
     {children}
     {removing && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {
-      borderRadius: 10, backgroundColor: colors.actionDanger,
+      borderRadius: CARD_RADIUS, backgroundColor: colors.actionDanger,
       opacity: progress.interpolate({ inputRange: [0, 0.75, 1], outputRange: [0.4, 0.4, 0] }),
     }]} />}
   </Animated.View>;

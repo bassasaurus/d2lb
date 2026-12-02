@@ -9,6 +9,7 @@ import { useAppTheme } from '../theme/ThemeProvider';
 import SyncSettings from './SyncSettings';
 import DefaultsCard from './DefaultsCard';
 import InstructorFeaturesCard from './InstructorFeaturesCard';
+import PilotCertificateCard from './PilotCertificateCard';
 import { openContactEmail } from './contactEmail';
 
 export default function SettingsScreen({ navigation }) {
@@ -18,7 +19,6 @@ export default function SettingsScreen({ navigation }) {
   return <ScrollView style={{ backgroundColor: colors.background }}
     persistentScrollbar={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
     contentContainerStyle={{ padding: 12, paddingBottom: 12 + (Platform.OS === 'android' ? insets.bottom : 0), flexGrow: 1 }}>
-    <DefaultsCard />
     <Card style={{ marginBottom: 12 }}>
     <Text accessibilityRole="header" size={18} weight="600" style={{ marginBottom: 12 }}>Appearance</Text>
     <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
@@ -28,14 +28,16 @@ export default function SettingsScreen({ navigation }) {
           accessibilityState={{ checked: selected, disabled: saving }} disabled={saving}
           onPress={() => setPreference(key).catch(() => Alert.alert('Appearance not saved', 'Please try again. Your previous setting is unchanged.'))}
           style={{ flex: 1, minHeight: 48, paddingHorizontal: 4, paddingVertical: 8, borderWidth: 1, borderRadius: 10,
-            alignItems: 'center', justifyContent: 'center', borderColor: selected ? colors.primary : colors.border,
+            alignItems: 'center', justifyContent: 'center', borderColor: selected ? colors.selectedBorder : colors.border,
             backgroundColor: selected ? colors.selected : colors.surface }}>
-          <Text size={17} weight="600" style={{ textAlign: 'center' }}>{label}</Text>
+          <Text color={selected ? colors.selectedText : colors.text} size={17} weight="600" style={{ textAlign: 'center' }}>{label}</Text>
         </Pressable>;
       })}
     </View>
     </Card>
     <InstructorFeaturesCard />
+    <DefaultsCard />
+    <PilotCertificateCard />
     <SyncSettings navigation={navigation} />
     {verificationAvailable && <Card compact style={{ marginBottom: 4 }}>
       <PlatformActionButton title="Send Test Exception" variant="text" onPress={() =>

@@ -2,7 +2,7 @@
 // when deselecting a checkbox. XC is unavailable while Sim is selected.
 export const FLIGHT_ROLES = [
   ['pilot_in_command', 'PIC'], ['second_in_command', 'SIC'], ['solo', 'Solo'],
-  ['dual', 'Dual Received'], ['instructor', 'CFI'], ['simulator', 'Sim'], ['cross_country', 'XC'],
+  ['dual', 'Dual'], ['instructor', 'CFI'], ['simulator', 'Sim'], ['cross_country', 'XC'],
 ];
 const clears = {
   pilot_in_command: ['second_in_command'],

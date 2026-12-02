@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, TextInput, View } from 'react-native';
+import { Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import { useFormikContext } from 'formik';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Text from '../components/AppText';
 import { useAppTheme } from '../theme/ThemeProvider';
+import {textInputHeight} from '../theme/layout.mjs';
 import api from '../api/axiosConfig';
 import { flightScope } from '../storage/flights';
 import { session } from '../auth/session';
@@ -16,6 +17,7 @@ const check = createAirportChecker({
 export default function RouteInput({ onCheck }) {
   const { values, errors, setFieldValue, handleBlur, validateField } = useFormikContext();
   const { colors, isDark } = useAppTheme();
+  const {fontScale}=useWindowDimensions();
   const route = normalizeRoute(values.route);
   const [result, setResult] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -62,7 +64,7 @@ export default function RouteInput({ onCheck }) {
         setFieldValue('route', normalizeRoute(values.route));
         handleBlur('route')(event);
       }} maxLength={50} selectionColor={colors.primary}
-      style={{ height: Platform.OS === 'android' ? undefined : 40, minHeight: 40,
+      style={{ height: Platform.OS === 'android' ? undefined : textInputHeight(fontScale), minHeight: textInputHeight(fontScale),
         paddingVertical: Platform.OS === 'android' ? 8 : undefined, textAlignVertical: 'center', marginTop: 10, borderWidth: 1, borderRadius: 5, paddingHorizontal: 10,
         textAlign: 'left', backgroundColor: colors.surface, color: colors.text, borderColor: invalid.size || errors.route ? colors.danger : colors.border }}>
       <Text>{normalizeRoute(values.route, { editing: true }).split(/([^A-Z0-9]+)/).map((part, index) => <Text key={index} style={{ color: invalid.has(part) ? colors.danger : colors.text }}>{part}</Text>)}</Text>

@@ -1,3 +1,5 @@
+import { flightLessonRequired } from '../lessons/lessonWorkflow.mjs';
+import { flightIndex, flightHasSignedLesson, flightLessonPending } from '../forms/flightIndex.mjs';
 import { sessionIdentifier } from '../forms/simulatorEntry.mjs';
 import RecordIssue from './RecordIssue';
 import RecordSyncIndicator from './RecordSyncIndicator';
@@ -12,7 +14,7 @@ function FlightItem({ date, route, type, reg, dur, crew, syncEvent, item, naviga
   const { styles: STYLES } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   return <Card compact style={styles.itemContainer}>
-    <FlightHeader index={item.id} date={date} type={type} reg={sessionIdentifier(item)} dur={dur} route={route} crew={crew} />
+    <FlightHeader index={flightIndex(item)} locked={flightHasSignedLesson(item)} lessonRequired={flightLessonRequired(item)} pendingSignoff={flightLessonPending(item) && !flightHasSignedLesson(item)} date={date} type={type} reg={sessionIdentifier(item)} dur={dur} route={route} crew={crew} />
     <RecordIssue item={item} kind="flight" navigation={navigation} />
     <RecordSyncIndicator item={item} syncEvent={syncEvent} scope={scope} />
   </Card>;

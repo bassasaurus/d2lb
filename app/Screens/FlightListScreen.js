@@ -1,3 +1,5 @@
+import useFlightLessonStatus from '../api/useFlightLessonStatus';
+import { CARD_RADIUS } from '../theme/layout.mjs';
 import { flightCrewLabel } from '../forms/flightRoles.mjs';
 import { connectionNotice, syncConnectionFailure } from '../api/connectionNotice.mjs';
 import ReminderFeedback from '../components/ReminderFeedback';
@@ -46,6 +48,10 @@ const FlightListScreen = ({ navigation, route }) => {
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const [reminderRefresh, setReminderRefresh] = useState(0);
   const [data, setData] = useState([]);
+  useFlightLessonStatus({ onChange: records => {
+    const byLocalId = new Map(records.map(row => [row.local_id,row]));
+    setData(previous => previous.map(row => byLocalId.get(row.local_id) || row));
+  } });
   const deletedFlightId = route.params?.deletedFlightId;
   const isFocused = useIsFocused();
   const { next } = useCardAnimation();
@@ -141,7 +147,7 @@ const FlightListScreen = ({ navigation, route }) => {
         if (active) { setData(local); setRecordScope(scope); }
         const beforePending = await logbookRetryableCount(store, [scope, aircraftScope(scope), tailnumberScope(scope)]);
         const snapshot = await store.reference(scope, 'flight-window-sync');
-        const needsRefresh = shouldRefreshLogbook({ force, pending: beforePending, hasSnapshot: Boolean(snapshot[0]?.downloaded_at) });
+        const needsRefresh = shouldRefreshLogbook({ force: force || snapshot[0]?.flight_metadata_version !== 'lesson-locks-v1', pending: beforePending, hasSnapshot: Boolean(snapshot[0]?.downloaded_at) });
         let downloaded = false;
         let connected = false;
         let syncError = '';
@@ -336,7 +342,7 @@ function FlightRow({ item, navigation, style, syncEvent, removalProgress, scope 
           nitL={item.landings_night ? item.landings_night : 0}
         />
         {removing && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {
-          borderRadius: 10,
+          borderRadius: CARD_RADIUS,
           backgroundColor: colors.actionDanger,
           opacity: removalProgress.interpolate({ inputRange: [0, 0.75, 1], outputRange: [0.4, 0.4, 0] }),
         }]} />}
@@ -390,7 +396,7 @@ const createStyles = STYLES => StyleSheet.create({
   },
   touchable: {
     alignItems: "center",
-    borderRadius: 10,
+    borderRadius: CARD_RADIUS,
     padding: 0,
     marginBottom: 6,
   },
