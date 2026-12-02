@@ -1,3 +1,4 @@
+import AppHeaderTitle from '../components/AppHeaderTitle';
 import NavigationMenuButton from '../components/NavigationMenuButton';
 import { useAppTheme } from '../theme/ThemeProvider';
 import React from 'react';
@@ -12,7 +13,7 @@ import TailnumberUpdateScreen from '../Screens/TailnumberUpdateScreen';
 const Stack = createStackNavigator();
 export default function AircraftStackNavigator() {
   const { colors } = useAppTheme();
-  return <Stack.Navigator screenOptions={{ headerLeft: () => <NavigationMenuButton mainPage={{ route: 'AircraftList', label: 'Aircraft' }} />, cardStyle: { backgroundColor: colors.background } }}>
+  return <Stack.Navigator screenOptions={{ headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton mainPage={{ route: 'AircraftList', label: 'Aircraft' }} />, cardStyle: { backgroundColor: colors.background } }}>
     <Stack.Screen name="AircraftList" component={AircraftListScreen} options={{ title: 'Aircraft', headerLeft: () => <NavigationMenuButton /> }} />
     <Stack.Screen name="AircraftDetail" component={AircraftDetailScreen} options={{ title: 'Aircraft details' }} />
     <Stack.Screen name="AircraftForm" component={AircraftFormScreen} options={({ route }) => ({ title: route.params?.item ? 'Update aircraft' : 'New Aircraft' })} />

@@ -1,3 +1,7 @@
+import { lessonEntryTitle } from '../lessons/lessonWorkflow.mjs';
+import PlatformActionButton from '../components/PlatformActionButton';
+import { flightIndex, flightHasSignedLesson, flightLessonPending } from '../forms/flightIndex.mjs';
+import useFlightLessonStatus from '../api/useFlightLessonStatus';
 import { flightCrewLabel } from '../forms/flightRoles.mjs';
 import { sessionIdentifier } from '../forms/simulatorEntry.mjs';
 import RecordIssue from '../components/RecordIssue';
@@ -36,6 +40,10 @@ function FlightDetailScreen({ route, navigation }) {
   const deleting = useRef(false);
   const localId = route.params.item.local_id;
   const [scope, setScope] = useState(null);
+  useFlightLessonStatus({ flightId: route.params.item.id, onChange: records => {
+    const current = records.find(row => row.local_id === localId);
+    if (current) navigation.setParams({ item: current });
+  } });
   useFocusEffect(React.useCallback(() => {
     let active = true;
     const reload = async () => {
@@ -45,8 +53,7 @@ function FlightDetailScreen({ route, navigation }) {
       if (active && current) navigation.setParams({ item: current });
     };
     reload().catch(() => {});
-    const timer = setInterval(() => reload().catch(() => {}), 3000);
-    return () => { active = false; clearInterval(timer); };
+    return () => { active = false; };
   }, [localId, navigation]));
 
   const [mapReady, setMapReady] = useState(false);
@@ -102,7 +109,7 @@ function FlightDetailScreen({ route, navigation }) {
         <RecordIssue item={route.params.item} kind="flight" navigation={navigation} />
         {/* first row */}
 
-        <FlightHeader index={route.params.item.id} date={route.params.item.date} type={route.params.item.aircraft_type}
+        <FlightHeader index={flightIndex(route.params.item)} locked={flightHasSignedLesson(route.params.item)} date={route.params.item.date} type={route.params.item.aircraft_type}
           reg={sessionIdentifier(route.params.item)} dur={route.params.item.duration} route={route.params.item.route}
           crew={flightCrewLabel(route.params.item)} />
         {/* second row */}
@@ -110,10 +117,12 @@ function FlightDetailScreen({ route, navigation }) {
         <DetailsPanel route={route}></DetailsPanel>
         {/* sixth row */}
         <Separator />
-        <RecordActions recordName="flight"
+        <RecordActions recordName="flight" locked={flightHasSignedLesson(route.params.item)} pending={flightLessonPending(route.params.item)}
           onDelete={showAlert}
           onUpdate={() => navigation.navigate("FlightUpdate", { item: route.params.item })}
         />
+        <PlatformActionButton title={lessonEntryTitle(route.params.item)} variant="text"
+          onPress={() => navigation.navigate('LessonDetails', {localId,startNew:lessonEntryTitle(route.params.item)==='Add Lesson Details'})} />
         <View style={{ marginTop: 8 }}>
           <RecordSyncIndicator item={route.params.item} scope={scope} />
         </View>

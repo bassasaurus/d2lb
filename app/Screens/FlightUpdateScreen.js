@@ -1,3 +1,7 @@
+import { flightHasSignedLesson, flightLessonPending } from '../forms/flightIndex.mjs';
+import AppText from '../components/AppText';
+import Card from '../components/Card';
+import LessonLock from '../components/LessonLock';
 import React, { useContext } from "react";
 import { Alert } from "react-native";
 import FlightForm from "../components/FlightForm";
@@ -23,7 +27,13 @@ function FlightUpdateScreen({ route }) {
 
   const update = data => saveLocalFlight(data);
 
-  return <FlightForm method={update} initialValues={apiData} onSaved={item => navigation.popTo("FlightDetail", { item })}></FlightForm>;
+  if (flightHasSignedLesson(route.params.item)) return <Card>
+    <LessonLock size={18} /><AppText>This Flight Has Signed Lesson Details and Cannot Be Edited.</AppText>
+  </Card>;
+  if (flightLessonPending(route.params.item)) return <Card>
+    <AppText>Awaiting Instructor Signature.</AppText>
+  </Card>;
+  return <FlightForm method={update} initialValues={apiData} onEnterLessonDetails={item => navigation.replace('LessonDetails', {localId:item.local_id,startNew:true})} onSaved={item => navigation.popTo("FlightDetail", { item })}></FlightForm>;
 }
 
 export default FlightUpdateScreen;

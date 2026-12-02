@@ -17,20 +17,20 @@ export default function VersionComparison({ kind, local, server, selected, onSel
       <Pressable key={key} disabled={!enabled} accessibilityRole={enabled ? 'radio' : undefined}
         accessibilityState={{ checked: selected === key, disabled: !enabled }} accessibilityLabel={`Keep record ${title.toLowerCase()}`}
         onPress={() => onSelect(key)}>
-        <Card style={{ borderWidth: 2, borderColor: selected === key ? colors.primary : colors.border,
+        <Card style={{ borderWidth: 2, borderColor: selected === key ? colors.selectedBorder : colors.border,
           backgroundColor: selected === key ? colors.selected : colors.surface }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
-            <Text size={18} weight="600">{title}</Text>
-            {enabled && <Text color={colors.primary} weight="600">{selected === key ? '✓ Selected' : 'Select'}</Text>}
+            <Text color={selected === key ? colors.selectedText : colors.text} size={18} weight="600">{title}</Text>
+            {enabled && <Text color={selected === key ? colors.selectedText : colors.primary} weight="600">{selected === key ? '✓ Selected' : 'Select'}</Text>}
           </View>
-          {key === 'server' && !server ? <Text color={colors.muted}>This record was deleted online.</Text>
+          {key === 'server' && !server ? <Text color={selected === key ? colors.selectedText : colors.muted}>This record was deleted online.</Text>
             : visible.map(row => <View key={row.key} style={{ flexDirection: 'row', gap: 12, paddingVertical: 5 }}>
-              <Text color={colors.muted} style={{ flex: 1 }}>{row.label}</Text>
-              <Text selectable weight={row.changed ? '600' : undefined} style={{ flex: 1, textAlign: 'right' }}>
+              <Text color={selected === key ? colors.selectedText : colors.muted} style={{ flex: 1 }}>{row.label}</Text>
+              <Text color={selected === key ? colors.selectedText : colors.text} selectable weight={row.changed ? '600' : undefined} style={{ flex: 1, textAlign: 'right' }}>
                 {key === 'local' ? row.localValue : row.serverValue}
               </Text>
             </View>)}
-          {key === 'local' && local.sync_state === 'pending_delete' && <Text color={colors.danger} style={{ marginTop: 8 }}>Deletion requested on this device.</Text>}
+          {key === 'local' && local.sync_state === 'pending_delete' && <Text color={selected === key ? '#ba1a2c' : colors.danger} style={{ marginTop: 8 }}>Deletion requested on this device.</Text>}
         </Card>
       </Pressable>)}
     <PlatformActionButton title={showAll ? 'Show differences' : 'Show all details'} variant="text" onPress={() => setShowAll(value => !value)} />

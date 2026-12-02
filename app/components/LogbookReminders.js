@@ -1,3 +1,4 @@
+import { CARD_RADIUS } from '../theme/layout.mjs';
 import MedicalCertificateCard from '../settings/MedicalCertificateCard';
 import { medicalVisible } from '../settings/medicalPreferences.mjs';
 import { reminderConfirmation, reminderDestination } from '../settings/reminderActions.mjs';
@@ -190,7 +191,7 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
 
 const styles = StyleSheet.create({
   modalBackdrop: { flex: 1, backgroundColor: '#0008', justifyContent: 'center', padding: 24 },
-  snoozeCard: { padding: 16, borderRadius: 16, gap: 4 },
+  snoozeCard: { padding: 16, borderRadius: CARD_RADIUS, gap: 4 },
   toggle: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 },
   message: { flex: 1, textAlign: 'left' },

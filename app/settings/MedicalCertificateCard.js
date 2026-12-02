@@ -1,6 +1,7 @@
+import { CARD_RADIUS } from '../theme/layout.mjs';
 import { medicalStageEnd } from './medicalPreferences.mjs';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, View, useWindowDimensions } from 'react-native';
 import Card from '../components/Card';
 import { reminderTone } from './reminderPresentation.mjs';
 import Text from '../components/AppText';
@@ -11,14 +12,18 @@ const profileDate = value => value ? reminderDateLabel(value) : 'Not recorded';
 
 function Detail({ label, value, color }) {
   const { colors } = useAppTheme();
-  return <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingVertical: 2 }}>
+  const {fontScale}=useWindowDimensions();
+  const expanded=fontScale>1.3;
+  return <View style={{ flexDirection: expanded?'column':'row', justifyContent: 'space-between', alignItems: expanded?'stretch':'center', gap: expanded?2:16, paddingVertical: 2 }}>
     <Text color={color || colors.muted} style={{ flexShrink: 1, textAlign: 'left' }}>{label}</Text>
-    <Text color={color} style={{ flexShrink: 1, marginLeft: 'auto', textAlign: 'right' }} selectable>{value}</Text>
+    <Text color={color} style={{ flexShrink: 1, marginLeft: expanded?0:'auto', textAlign: expanded?'left':'right' }} selectable>{value}</Text>
   </View>;
 }
 
 export default function MedicalCertificateCard({ navigation, profileState, snoozes, medicalAlert, onSnooze, onDismiss, onStageSnooze }) {
   const { colors, isDark } = useAppTheme();
+  const {fontScale}=useWindowDimensions();
+  const expanded=fontScale>1.3;
   const { profile, refreshing, message, refresh } = profileState;
   const tone = reminderTone(profile?.medical_severity, isDark, colors);
   const medical = profile?.medical;
@@ -44,7 +49,7 @@ export default function MedicalCertificateCard({ navigation, profileState, snooz
   return <Card compact testID="medical-certificate-card">
     <Modal visible={choosingSnooze} transparent animationType="fade" onRequestClose={() => setChoosingSnooze(false)}>
       <View style={{ flex: 1, backgroundColor: '#0008', justifyContent: 'center', padding: 24 }}>
-        <View style={{ padding: 16, borderRadius: 16, gap: 4, backgroundColor: colors.surface }}>
+        <View style={{ padding: 16, borderRadius: CARD_RADIUS, gap: 4, backgroundColor: colors.surface }}>
           <Text weight="600">Snooze Medical Certificate</Text>
           {[1, 3, 7, 14, 30].map(days => <PlatformActionButton key={days}
             title={`${days} ${days === 1 ? 'day' : 'days'}`} variant="text"
@@ -53,7 +58,7 @@ export default function MedicalCertificateCard({ navigation, profileState, snooz
         </View>
       </View>
     </Modal>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+    <View style={{ flexDirection: expanded?'column':'row', alignItems: expanded?'stretch':'center', justifyContent: 'space-between', gap: expanded?2:12 }}>
       <Text size={18} weight="600" style={{ flexShrink: 1, textAlign: 'left' }}>Medical Certificate</Text>
       {medical && <PlatformActionButton title="Update" variant="text" style={{ paddingHorizontal: 0, minWidth: 0 }}
         accessibilityLabel="Update medical certificate"
@@ -68,7 +73,7 @@ export default function MedicalCertificateCard({ navigation, profileState, snooz
         backgroundColor: tone.background }}>
         <Detail color={tone.text} label={(profile.medical_days_remaining ?? profile.days_remaining) < 0 ? 'Was due by' : 'Due by'} value={profileDate(profile.medical_due_date)} />
       </View>
-      {snoozes && onSnooze && <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+      {snoozes && onSnooze && <View style={{ flexDirection: expanded?'column':'row', justifyContent: 'space-between', gap: 8 }}>
         <PlatformActionButton title="Snooze" variant="text" style={{ paddingHorizontal: 0, minWidth: 0, marginRight: 'auto', justifyContent: 'flex-start' }} disabled={!snoozes?.medical.ready} accessibilityLabel={medicalStageEnd(medicalRow) ? `Snooze medical certificate until ${medicalRow.severity === 'success' ? 'yellow' : 'red'}` : 'Snooze medical certificate'} onPress={medicalStageEnd(medicalRow) ? (onStageSnooze || stageSnooze) : (onSnooze || (() => setChoosingSnooze(true)))} />
         {onDismiss && profile.medical_severity === 'warning' && <PlatformActionButton title="Dismiss" variant="text" disabled={!snoozes?.medical.ready} onPress={onDismiss} />}
       </View>}

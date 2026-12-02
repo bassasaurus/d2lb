@@ -191,11 +191,11 @@ export default function ReminderEditScreen({ navigation, route }) {
       <Text weight="600" style={styles.heading}>{regulatory ? 'Reminder Type' : 'Milestone Type'}</Text>
       {kindChoices.map(([key, label]) => <Pressable key={key} accessibilityRole="radio" disabled={saving}
         accessibilityState={{ checked: kind === key, disabled: saving }}
-        style={[styles.choice, { borderColor: kind === key ? colors.primary : colors.border,
+        style={[styles.choice, { borderColor: kind === key ? colors.selectedBorder : colors.border,
           backgroundColor: kind === key ? colors.selected : colors.surface }]}
         onPress={() => { setKind(key); setDatePicker(null); }}>
-        <View style={{ flex: 1 }}><Text>{label}</Text>{reminderTypeDescriptions[key] && <Text color={colors.muted}>{reminderTypeDescriptions[key]}</Text>}</View>
-        {kind === key && <Text color={colors.primary} accessible={false}>✓</Text>}
+        <View style={{ flex: 1 }}><Text color={kind === key ? colors.selectedText : colors.text}>{label}</Text>{reminderTypeDescriptions[key] && <Text color={kind === key ? colors.selectedText : colors.muted}>{reminderTypeDescriptions[key]}</Text>}</View>
+        {kind === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
       </Pressable>)}
       {expiration && <>
         <Text weight="600">Title</Text>
@@ -206,10 +206,10 @@ export default function ReminderEditScreen({ navigation, route }) {
         <Text weight="600" style={styles.heading}>Flight Condition</Text>
         {flightConditions.map(([key, label]) => <Pressable key={key} accessibilityRole="radio" disabled={saving}
           accessibilityState={{ checked: condition === key, disabled: saving }}
-          style={[styles.choice, { borderColor: condition === key ? colors.primary : !condition ? colors.danger : colors.border,
+          style={[styles.choice, { borderColor: condition === key ? colors.selectedBorder : !condition ? colors.danger : colors.border,
             backgroundColor: condition === key ? colors.selected : colors.surface }]}
           onPress={() => setCondition(key)}>
-          <Text>{label}</Text>{condition === key && <Text color={colors.primary} accessible={false}>✓</Text>}
+          <Text color={condition === key ? colors.selectedText : colors.text}>{label}</Text>{condition === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
         </Pressable>)}
       </>}
       {instructorRenewal ? <>
@@ -219,10 +219,10 @@ export default function ReminderEditScreen({ navigation, route }) {
         <Text weight="600" style={styles.heading}>Aircraft Category</Text>
         {[['A', 'Airplane'], ['R', 'Helicopter'], ['PL', 'Powered-Lift'], ['AS', 'Airship']].map(([key, label]) => <Pressable key={key}
           accessibilityRole="radio" accessibilityState={{ checked: ipcCategory === key, disabled: saving }} disabled={saving}
-          style={[styles.choice, { borderColor: ipcCategory === key ? colors.primary : !ipcCategory ? colors.danger : colors.border,
+          style={[styles.choice, { borderColor: ipcCategory === key ? colors.selectedBorder : !ipcCategory ? colors.danger : colors.border,
             backgroundColor: ipcCategory === key ? colors.selected : colors.surface }]}
           onPress={() => setIpcCategory(key)}>
-          <Text>{label}</Text>{ipcCategory === key && <Text color={colors.primary} accessible={false}>✓</Text>}
+          <Text color={ipcCategory === key ? colors.selectedText : colors.text}>{label}</Text>{ipcCategory === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
         </Pressable>)}
         {dateInput('IPC Completion Date', ipcDate, setIpcDate)}
         <Text color={colors.muted}>Dates are based on your logged approaches, holding, and IPC entries. Update any missing records.</Text>
@@ -231,10 +231,10 @@ export default function ReminderEditScreen({ navigation, route }) {
         <Text weight="600" style={styles.heading}>Completion Type</Text>
         {flightReviewTypes.map(([key, label]) => <Pressable key={key} accessibilityRole="radio" disabled={saving}
           accessibilityState={{ checked: completionType === key, disabled: saving }}
-          style={[styles.choice, { borderColor: completionType === key ? colors.primary : !completionType ? colors.danger : colors.border,
+          style={[styles.choice, { borderColor: completionType === key ? colors.selectedBorder : !completionType ? colors.danger : colors.border,
             backgroundColor: completionType === key ? colors.selected : colors.surface }]}
           onPress={() => setCompletionType(key)}>
-          <Text>{label}</Text>{completionType === key && <Text color={colors.primary} accessible={false}>✓</Text>}
+          <Text color={completionType === key ? colors.selectedText : colors.text}>{label}</Text>{completionType === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
         </Pressable>)}
         <Text color={colors.muted} style={styles.heading}>Use a qualifying event under 14 CFR 61.56. WINGS requires a completed phase. Review scheduled at month-end, 24 months after completion.</Text>
       </> : expiration ? dateInput('Due Date', dueDate, setDueDate) : <>
@@ -256,11 +256,11 @@ export default function ReminderEditScreen({ navigation, route }) {
           <Text weight="600" style={styles.heading}>Crew Position</Text>
           {crewPositions.map(([key, label]) => <Pressable key={key} accessibilityRole="radio" disabled={saving}
             accessibilityState={{ checked: crewPosition === key, disabled: saving }}
-            style={[styles.choice, { borderColor: crewPosition === key ? colors.primary : !crewPosition ? colors.danger : colors.border,
+            style={[styles.choice, { borderColor: crewPosition === key ? colors.selectedBorder : !crewPosition ? colors.danger : colors.border,
               backgroundColor: crewPosition === key ? colors.selected : colors.surface }]}
             onPress={() => setCrewPosition(key)}>
-            <Text>{label}</Text>
-            {crewPosition === key && <Text color={colors.primary} accessible={false}>✓</Text>}
+            <Text color={crewPosition === key ? colors.selectedText : colors.text}>{label}</Text>
+            {crewPosition === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
           </Pressable>)}
         </>}
         {companyMilestone && <>

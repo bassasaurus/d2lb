@@ -52,7 +52,7 @@ export async function refreshFlightCache(scope) {
   });
   const store = await flightStore();
   await store.cacheSnapshot(scope, flights);
-  await store.cacheReference(scope, 'flight-window-sync', [{ downloaded_at: new Date().toISOString() }]);
+  await store.cacheReference(scope, 'flight-window-sync', [{ downloaded_at: new Date().toISOString(), flight_metadata_version: 'lesson-locks-v1' }]);
 }
 
 // The authenticated login response binds a rotated credential to the same

@@ -53,11 +53,14 @@ test('rapid choices persist in order and a failed write does not prevent the nex
 
 for (const [name, colors] of Object.entries(PALETTES)) {
   test(`${name} palette keeps text, links, status colors and button labels readable`, () => {
-    for (const background of ['background', 'surface', 'selected']) {
+    for (const background of ['background', 'surface']) {
       for (const foreground of ['text', 'muted', 'primary', 'danger', 'success']) {
         assert.ok(contrast(colors[background], colors[foreground]) >= 4.5, `${foreground} on ${background}`);
       }
     }
+    assert.equal(colors.selected, colors.drawerSelected);
+    assert.equal(colors.selectedText, colors.drawerSelectedText);
+    assert.ok(contrast(colors.selected, colors.selectedText) >= 4.5, 'Selected option contrast');
     for (const action of ['actionBlue', 'actionDanger', 'actionGreen']) {
       assert.ok(contrast(colors[action], colors.onAction) >= 4.5, `White icons on ${action}`);
     }

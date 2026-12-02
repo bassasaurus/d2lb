@@ -57,8 +57,8 @@ export default function Mileage({ flight }) {
           accessibilityLabel={`Distance in ${value.label}`} accessibilityState={{ selected: unit === key, disabled: busy }}
           disabled={busy} onPress={() => choose(key)}
           style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderRadius: 6,
-            backgroundColor: unit === key ? colors.surface : 'transparent', opacity: busy ? 0.5 : 1 }}>
-          <AppText size={14} color={unit === key ? colors.primary : colors.text}>{value.label}</AppText>
+            backgroundColor: unit === key ? colors.selected : 'transparent', opacity: busy ? 0.5 : 1 }}>
+          <AppText size={14} color={unit === key ? colors.selectedText : colors.text}>{value.label}</AppText>
         </Pressable>)}
       </View>
     </View>

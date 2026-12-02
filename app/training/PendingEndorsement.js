@@ -1,0 +1,29 @@
+import React,{useRef,useState} from 'react';
+import Card from '../components/Card';
+import Text from '../components/AppText';
+import PlatformActionButton from '../components/PlatformActionButton';
+import {useAppTheme} from '../theme/ThemeProvider';
+import {lessonApi} from '../lessons/lessonApi';
+import EndorsementTitle from './EndorsementTitle';
+
+export default function PendingEndorsement({row,navigation,issuing=false,onRefresh}) {
+  const {colors}=useAppTheme();const working=useRef(false);
+  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const resend=async()=>{
+    if(working.current)return;working.current=true;setBusy(true);setMessage('');
+    try{const client=await lessonApi();await client.resend(row.id);if(await client.current()){setMessage('Invitation Resent.');onRefresh();}}
+    catch(error){setMessage(error.response?.data?.detail || 'Not Sent. Check Your Connection and Retry.');}
+    finally{working.current=false;setBusy(false);}
+  };
+  return <Card style={{marginBottom:8}}>
+    <EndorsementTitle>{row.kind_label}</EndorsementTitle>
+    {issuing && <Text>{row.pilot_name}</Text>}
+    <Text color={colors.muted}>{row.status}</Text>
+    {!!row.correction_reason && <Text style={{marginVertical:8}}>{row.correction_reason}</Text>}
+    {row.can_edit && <PlatformActionButton title="Edit Endorsement" disabled={busy} onPress={()=>navigation.navigate('EndorsementForm',{
+      kind:row.kind,issuing,context:{edit_invitation_id:row.id}})} />}
+    {row.can_resend && <PlatformActionButton title={busy?'Sending…':'Resend Invitation'} variant="text" disabled={busy} onPress={resend} />}
+    {row.can_sign_here && <PlatformActionButton title="Sign Here" disabled={busy} onPress={()=>navigation.navigate('InstructorSign',{id:row.id})} />}
+    {!!message && <Text accessibilityLiveRegion="polite">{message}</Text>}
+  </Card>;
+}

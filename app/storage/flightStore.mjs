@@ -1,3 +1,4 @@
+import { flightLessonMetadata } from '../forms/flightIndex.mjs';
 import { createReviewStore } from './reviewStore.mjs';
 import { localChanges } from './localChanges.mjs';
 
@@ -114,6 +115,32 @@ export async function createFlightStore(db) {
         await tx.runAsync('UPDATE mobile_review_history SET scope=? WHERE scope=?', to, from);
       });
     },
+    async applyLessonStatuses(scope, statuses) {
+      requireScope(scope);
+      let changed = 0;
+      await writeTransaction(async tx => {
+        const rows = await tx.getAllAsync('SELECT local_id,payload,state FROM mobile_flights WHERE scope=?', scope);
+        const byId = new Map(statuses.map(row => [row.id, row]));
+        for (const row of rows) {
+          const payload = JSON.parse(row.payload);
+          const status = byId.get(payload.id);
+          if (!status) continue;
+          const patch = flightLessonMetadata(status);
+          if (row.state === 'synced') {
+            for (const field of ['dual', 'second_in_command', 'solo', 'instructor']) {
+              if (typeof status[field] === 'boolean') patch[field] = status[field];
+            }
+          }
+          if (Object.entries(patch).every(([key,value]) => payload[key] === value)) continue;
+          // Merge server-owned metadata only. Queued edits, revisions, operation IDs,
+          // generations, deletions and conflict-review data must remain untouched.
+          await tx.runAsync('UPDATE mobile_flights SET payload=? WHERE scope=? AND local_id=?',
+            JSON.stringify({...payload,...patch}), scope, row.local_id);
+          changed += 1;
+        }
+      });
+      return changed;
+    },
     async nextOperation(scope, operationId, now = Date.now(), filter) {
       requireScope(scope);
       let operation;
@@ -179,7 +206,8 @@ export async function createFlightStore(db) {
           await tx.runAsync('DELETE FROM mobile_flights WHERE scope=? AND local_id=?', scope, operation.local_id);
         } else {
           const unchanged = row.generation === operation.generation;
-          const payload = unchanged ? response.flight : { ...JSON.parse(row.payload), id: response.flight.id, revision: response.flight.revision };
+          const payload = unchanged ? response.flight : { ...JSON.parse(row.payload), id: response.flight.id, revision: response.flight.revision,
+            ...flightLessonMetadata(response.flight) };
           const state = unchanged ? 'synced' : row.state === 'pending_delete' ? 'pending_delete' : 'pending_update';
           await tx.runAsync('UPDATE mobile_flights SET payload=?,state=?,sync_error=NULL WHERE scope=? AND local_id=?',
             JSON.stringify(payload), state, scope, operation.local_id);
@@ -223,7 +251,14 @@ export async function createFlightStore(db) {
         return (year || 0) * 10000 + (month || 0) * 100 + (day || 0);
       };
       return rows.map(row => ({ ...JSON.parse(row.payload), local_id: row.local_id, sync_state: row.state, sync_generation: row.generation, sync_error: row.sync_error, needs_attention: blocked.has(row.local_id) }))
-        .sort((a, b) => dateKey(b.date) - dateKey(a.date));
+        .sort((a, b) => {
+          const dateOrder = dateKey(b.date) - dateKey(a.date);
+          if (dateOrder) return dateOrder;
+          const aSaved = Number.isSafeInteger(a.id) && a.id > 0;
+          const bSaved = Number.isSafeInteger(b.id) && b.id > 0;
+          // Match Django's same-day PK order; keep new offline entries first.
+          return aSaved && bSaved ? a.id - b.id : aSaved ? 1 : bSaved ? -1 : 0;
+        });
     },
     async deletedRecords(scope) {
       requireScope(scope);

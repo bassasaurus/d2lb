@@ -1,3 +1,4 @@
+import { lessonSaveValues } from '../lessons/lessonWorkflow.mjs';
 import { flightRelationErrors } from '../forms/flightRelations.mjs';
 import { createFlightSchema } from '../forms/flightSchema.mjs';
 import { useDurationLegs } from './flightForm/useDurationLegs';
@@ -50,7 +51,7 @@ function RefreshReferenceValidation({ records }) {
   return null;
 }
 
-function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAircraft = false, onChooseDefault, commitDateOnSelection = false }) {
+function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDraftSaved, noDefaultAircraft = false, onChooseDefault, commitDateOnSelection = false }) {
   const { styles: STYLES, isDark } = useAppTheme();
   const styles = useMemo(() => createFlightFormStyles(STYLES), [STYLES]);
   const { width: windowWidth, fontScale } = useWindowDimensions();
@@ -58,6 +59,8 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
   const roleColumns = Math.max(1, Math.min(7, Math.floor((roleWidth || windowWidth - 52) / (100 * fontScale))));
   const ruleColumns = Math.max(1, Math.min(5, Math.floor((windowWidth - 52) / (54 * fontScale))));
   const savedNavigation = useRef(false);
+  const lessonIntent = useRef(false);
+  const submissionInFlight = useRef(false);
   const draftHandle = useRef(null);
   const draftSaving = useRef(false);
   const [savingDraft, setSavingDraft] = useState(false);
@@ -115,10 +118,15 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
               const action = flightFormAction({ valid, date: values.date, allowDraft: Boolean(onDraftSaved) });
               return (
               <ScrollableFormCard cardStyle={styles.container} keyboardDismissMode="on-drag"
-                footer={<PrimaryActionButton testID="flight-save"
-                  title={savingDraft ? "Saving Draft…" : !valid && onDraftSaved ? "Save Draft" : "Save"}
-                  onPress={action === 'draft' ? saveDraft : handleSubmit}
-                  disabled={draftBlocked || scanningTailnumber || action === 'disabled' || isSubmitting || savingDraft} />}>
+                footer={<View style={{flexDirection: 'row', gap:12}}>
+                  {!values.dual && <View style={{flex:1}}><PrimaryActionButton testID="flight-save"
+                    title={savingDraft ? "Saving Draft…" : !valid && onDraftSaved ? "Save Draft" : "Save"}
+                    onPress={() => {lessonIntent.current=false;return action === 'draft' ? saveDraft() : handleSubmit();}}
+                    disabled={draftBlocked || scanningTailnumber || action === 'disabled' || isSubmitting || savingDraft} /></View>}
+                  {values.dual && onEnterLessonDetails && <View style={{flex:1}}><PrimaryActionButton title="Save & Enter Lesson Details" testID="flight-save-lesson"
+                    onPress={() => {lessonIntent.current=true;handleSubmit();}}
+                    disabled={draftBlocked || scanningTailnumber || !valid || isSubmitting || savingDraft} /></View>}
+                </View>}>
                 {noDefaultAircraft && !defaultSuggestionDismissed && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
                   <Pressable accessibilityRole="link" onPress={async () => {
                     try {
@@ -143,19 +151,24 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
             initialValues={initialValues}
             validationSchema={flightSchema}
             onSubmit={async (values, helpers) => {
+              if (submissionInFlight.current) return;
+              submissionInFlight.current=true;
               try {
                 savedNavigation.current = false;
-                const result = await method({ ...prepareLaunchEntry(prepareFlightEntry(values), selectedAircraft(values)), route: normalizeRoute(values.route), validate_airports: true });
+                const saveValues = lessonSaveValues(values, lessonIntent.current);
+                const result = await method({ ...prepareLaunchEntry(prepareFlightEntry(saveValues), selectedAircraft(saveValues)), route: normalizeRoute(values.route), validate_airports: true });
                 await draftHandle.current.complete();
                 savedNavigation.current = true;
                 helpers.resetForm({ values });
                 legs.reset();
-                onSaved?.(result);
+                if ((lessonIntent.current || values.dual) && onEnterLessonDetails) onEnterLessonDetails(result);
+                else onSaved?.(result);
               } catch (error) {
                 const feedback = formFeedback(error, 'flight');
                 helpers.setErrors(feedback.fields);
                 helpers.setStatus(feedback.status);
               } finally {
+                submissionInFlight.current=false;
                 helpers.setSubmitting(false);
               }
             }}
@@ -240,8 +253,8 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
                     {launchChoices(selectedAircraft(values)).map(([key, label]) => <Pressable key={key} testID={`launch-${key.toLowerCase()}`}
                       accessibilityRole="radio" accessibilityState={{checked: values.launch_method === key}}
                       onPress={() => setFieldValue('launch_method', key)}
-                      style={{padding: 10, borderRadius: 5, borderWidth: 1, borderColor: values.launch_method === key ? STYLES.blue : !values.launch_method ? STYLES.danger : STYLES.grey}}>
-                      <AppText color={values.launch_method === key ? STYLES.blue : STYLES.black}>{label}</AppText>
+                      style={{padding: 10, borderRadius: 5, borderWidth: 1, backgroundColor: values.launch_method === key ? STYLES.selected : STYLES.surface, borderColor: values.launch_method === key ? STYLES.selectedBorder : !values.launch_method ? STYLES.danger : STYLES.grey}}>
+                      <AppText color={values.launch_method === key ? STYLES.selectedText : STYLES.black}>{label}</AppText>
                     </Pressable>)}
                   </View>
                   {/* Show the launch requirement while other required fields are still incomplete. */}
@@ -251,7 +264,7 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
                 <SimulatorFields values={values} errors={errors} handleChange={handleChange} handleBlur={handleBlur}
                   setFieldValue={setFieldValue} initialValues={initialValues} styles={styles} theme={STYLES} />
                 <DurationFields values={values} errors={errors} handleBlur={handleBlur} setFieldValue={setFieldValue}
-                  styles={styles} theme={STYLES} legs={legs} />
+                  styles={styles} theme={STYLES} legs={legs} fontScale={fontScale} />
                 {!values.simulator && <RouteInput onCheck={result => { airportCheck.current = result; }} />}
 
                 <ExperienceFields values={values} errors={errors} setValues={setValues} setFieldValue={setFieldValue}
@@ -326,9 +339,9 @@ function FlightForm({ initialValues, method, onSaved, onDraftSaved, noDefaultAir
                         <DateTimePicker
                           value={calendarDate}
                           mode="date"
-                          display="inline"
+                          display={fontScale>1.5?"spinner":"inline"}
                           themeVariant={isDark ? "dark" : "light"}
-                          style={{ width: "100%" }}
+                          style={{ width: "100%", backgroundColor: STYLES.surface }}
                           onValueChange={(_, date) => {
                             if (commitDateOnSelection) commitDate(date, setFieldValue);
                             else setCalendarDate(date);

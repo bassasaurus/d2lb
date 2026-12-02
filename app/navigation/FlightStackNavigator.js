@@ -1,3 +1,4 @@
+import AppHeaderTitle from '../components/AppHeaderTitle';
 import NavigationMenuButton from '../components/NavigationMenuButton';
 import { useAppTheme } from '../theme/ThemeProvider';
 import React from "react";
@@ -7,6 +8,8 @@ import FlightDetailScreen from "../Screens/FlightDetailScreen";
 import FlightCreateScreen from "../Screens/FlightCreateScreen";
 import FlightUpdateScreen from "../Screens/FlightUpdateScreen";
 import ProfileEditScreen from '../profile/ProfileEditScreen';
+import LessonDetailsScreen from '../lessons/LessonDetailsScreen';
+import LessonFormScreen from '../lessons/LessonFormScreen';
 
 import TailnumberCreateScreen from "../Screens/TailnumberCreateScreen";
 
@@ -24,7 +27,7 @@ function FlightStackNavigator() {
   });
 
   return (
-    <Stack.Navigator screenOptions={{ headerLeft: () => <NavigationMenuButton mainPage={{ route: 'FlightList', label: 'Logbook' }} /> }}>
+    <Stack.Navigator screenOptions={{ headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton mainPage={{ route: 'FlightList', label: 'Logbook' }} /> }}>
       <Stack.Screen
         name='FlightList'
         component={FlightListScreen}
@@ -48,6 +51,8 @@ function FlightStackNavigator() {
         }}
       />
 
+      <Stack.Screen name="LessonDetails" component={LessonDetailsScreen} options={{title:'Lesson Details',cardStyle:{backgroundColor:colors.background}}} />
+      <Stack.Screen name="LessonForm" component={LessonFormScreen} options={{title:'Lesson Details',cardStyle:{backgroundColor:colors.background}}} />
       <Stack.Screen
         name='FlightCreate'
         component={FlightCreateScreen}

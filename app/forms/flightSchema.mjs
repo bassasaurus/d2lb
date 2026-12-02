@@ -1,3 +1,4 @@
+import { futureFlightDate, FUTURE_FLIGHT_DATE } from './flightDate.mjs';
 import * as yup from 'yup';
 import { flightRelationErrors } from './flightRelations.mjs';
 import { normalizeRoute, routeErrors } from '../airports/routeCheck.mjs';
@@ -18,7 +19,7 @@ export function createFlightSchema({ initialValues, airportCheck, selectedAircra
     .min(0, 'Use a whole number of zero or more.')
     .integer('Integers only, no decimals.').max(2147483647, 'Count is too large.');
   return yup.object().shape({
-    date: yup.string().required(required),
+    date: yup.string().required(required).test('not-future', FUTURE_FLIGHT_DATE, value => !futureFlightDate(value)),
     route: yup.string().transform(value => normalizeRoute(value)).max(50).when('simulator', { is: true, then: schema => schema, otherwise: schema => schema.min(3).required(required) }).test('known-airports', 'Check the route airports.', function(value) {
       if (this.parent.simulator) return true;
       const current = airportCheck.current;

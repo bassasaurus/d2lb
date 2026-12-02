@@ -61,11 +61,11 @@ export default function ProfileEditScreen({ route, navigation }) {
             {[[null, 'Not recorded'], ['first_class', 'First Class'], ['second_class', 'Second Class'], ['third_class', 'Third Class']].map(([key, label]) => <Pressable key={label} accessibilityRole="radio"
               accessibilityState={{ checked: key ? values[key] : !values.first_class && !values.second_class && !values.third_class }}
               onPress={() => ['first_class', 'second_class', 'third_class'].forEach(field => setFieldValue(field, field === key))}
-              style={{ paddingVertical: 12, flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text>{label}</Text><Text color={colors.primary}>{(key ? values[key] : !values.first_class && !values.second_class && !values.third_class) ? '✓' : ''}</Text>
+              style={{ paddingVertical: 12, paddingHorizontal: 6, borderRadius: 5, backgroundColor: (key ? values[key] : !values.first_class && !values.second_class && !values.third_class) ? colors.selected : colors.surface, flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text color={(key ? values[key] : !values.first_class && !values.second_class && !values.third_class) ? colors.selectedText : colors.text}>{label}</Text><Text color={colors.selectedText}>{(key ? values[key] : !values.first_class && !values.second_class && !values.third_class) ? '✓' : ''}</Text>
             </Pressable>)}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 12 }}>
-              <Text>Age 40+ at exam</Text><Switch accessibilityLabel="Age 40+ at exam" value={values.over_40} onValueChange={value => setFieldValue('over_40', value)} />
+              <Text>Age 40+ at exam</Text><Switch trackColor={{true:colors.selected}} accessibilityLabel="Age 40+ at exam" value={values.over_40} onValueChange={value => setFieldValue('over_40', value)} />
             </View>
           </> : [['first_name', 'First name'], ['last_name', 'Last name'], ['company', 'Company']].map(([key, label]) => <View key={key} style={{ marginBottom: 12 }}>
             <Text>{label}</Text><AppTextInput accessibilityLabel={label} placeholder={label} value={values[key]} isValid={!errors[key]}

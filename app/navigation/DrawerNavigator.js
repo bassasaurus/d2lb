@@ -1,3 +1,4 @@
+import AppHeaderTitle from '../components/AppHeaderTitle';
 import ProfileEditScreen from '../profile/ProfileEditScreen';
 import { recordScreen } from '../monitoring';
 import NavigationMenuButton from '../components/NavigationMenuButton';
@@ -8,6 +9,7 @@ import { formatAppVersion } from '../settings/appVersion.mjs';
 import Text from '../components/AppText';
 import WhatsNew from '../components/WhatsNew';
 import ProfileStackNavigator from './ProfileStackNavigator';
+import TrainingStackNavigator from './TrainingStackNavigator';
 import { withScrollOverflow } from '../components/OverflowLists';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -177,11 +179,12 @@ function DrawerNavigator({ navigation }) {
       <NavigationContainer theme={navigationTheme} onStateChange={recordScreen}>
         <Root.Navigator screenOptions={{ headerShown: false }}>
           <Root.Screen name="MainDrawer">
-            {() => <Drawer.Navigator screenOptions={{ headerLeft: () => <NavigationMenuButton /> }} drawerContent={(props) => <LogoutContent {...props} />}>
+            {() => <Drawer.Navigator screenOptions={{ headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton /> }} drawerContent={(props) => <LogoutContent {...props} />}>
               <Drawer.Screen name="Logbook" component={FlightStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="Aircraft" component={AircraftStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="Totals & Stats" component={StatsScreen} />
               <Drawer.Screen name="Recency" component={RecencyScreen} />
+              <Drawer.Screen name="Training" component={TrainingStackNavigator} options={{headerShown:false}} />
               <Drawer.Screen name="Profile" component={ProfileStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="ManageReminders" component={ManageRemindersScreen} initialParams={{ group: 'regulatory' }} options={{ title: 'Reminders' }} />
               <Drawer.Screen name="ManageMilestones" component={ManageRemindersScreen} initialParams={{ group: 'milestones' }} options={{ title: 'Milestones' }} />
