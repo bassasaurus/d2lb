@@ -17,7 +17,7 @@ name: Decline saving the disposable test login in iOS Passwords
           optional: true
 
 # iOS 27.2's Passwords sheet has no accessible controls in XCTest. Only the
-# dedicated iPhone 17 / iOS 27.2 runs opt into this captured location.
+# dedicated iPhone 17 or iPhone 18 Pro / iOS 27.2 runs opt into this captured location.
 - runFlow:
     when:
       true: ${typeof IOS_PASSWORD_SHEET_FALLBACK !== 'undefined' && IOS_PASSWORD_SHEET_FALLBACK === '1'}

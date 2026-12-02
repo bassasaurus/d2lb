@@ -2,6 +2,7 @@
 import argparse
 import fcntl
 import getpass
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -112,6 +113,10 @@ def run_scenario(args, scenario):
                REACT_NATIVE_PACKAGER_HOSTNAME='127.0.0.1',
                MAESTRO_CLI_NO_ANALYTICS='1', MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED='true',
                JAVA_OPTS=f'-Duser.home={artifacts / "maestro-home"}')
+    if ios:
+        # The local simulator follows the Mac's calendar day. Django switches
+        # subprocesses to UTC, which may already be tomorrow at evening tests.
+        env['D2LB_EXPECTED_FLIGHT_DATE'] = date.today().isoformat()
     if not env.get('JAVA_HOME') and Path('/Applications/Android Studio.app/Contents/jbr/Contents/Home').exists():
         env['JAVA_HOME'] = '/Applications/Android Studio.app/Contents/jbr/Contents/Home'
     (artifacts / 'maestro-home').mkdir(exist_ok=True)
@@ -318,7 +323,9 @@ def run_scenario(args, scenario):
             # Only use captured system-sheet coordinates on the inspected device.
             password_sheet_fallback = any(
                 item['udid'].upper() == device
-                and item.get('deviceTypeIdentifier') == 'com.apple.CoreSimulator.SimDeviceType.iPhone-17'
+                and item.get('deviceTypeIdentifier') in (
+                    'com.apple.CoreSimulator.SimDeviceType.iPhone-17',
+                    'com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro')
                 for runtime, items in simulators.items() if runtime.endswith('.iOS-27-2')
                 for item in items)
             command(['xcrun', 'simctl', 'install', device, args.expo_app.resolve()], timeout=120)
