@@ -1,6 +1,7 @@
 import { flightLessonMetadata } from '../forms/flightIndex.mjs';
 import { createReviewStore } from './reviewStore.mjs';
 import { localChanges } from './localChanges.mjs';
+import { flightListSnapshot } from './flightListSnapshot.mjs';
 
 // Database-only repository: also exercised against real SQLite in Node tests.
 export async function createFlightStore(db) {
@@ -80,8 +81,11 @@ export async function createFlightStore(db) {
   // Expo opens a separate connection for exclusive transactions. Queue writes
   // across the store so a refresh cannot collide with another local write.
   let pendingWrite = Promise.resolve();
+  let writeVersion = 0;
+  const lists = new Map();
   const write = action => {
-    const result = pendingWrite.then(action);
+    writeVersion++;
+    const result = pendingWrite.then(action).finally(() => { writeVersion++; });
     pendingWrite = result.catch(() => {});
     return result;
   };
@@ -244,21 +248,25 @@ export async function createFlightStore(db) {
     },
     async list(scope) {
       requireScope(scope);
-      const rows = await db.getAllAsync("SELECT * FROM mobile_flights WHERE scope=? AND state!='pending_delete' ORDER BY rowid DESC", scope);
-      const blocked = new Set((await db.getAllAsync('SELECT local_id FROM mobile_operations WHERE scope=? AND blocked=1', scope)).map(row => row.local_id));
-      const dateKey = value => {
-        const [month, day, year] = String(value || '').split('/').map(Number);
-        return (year || 0) * 10000 + (month || 0) * 100 + (day || 0);
-      };
-      return rows.map(row => ({ ...JSON.parse(row.payload), local_id: row.local_id, sync_state: row.state, sync_generation: row.generation, sync_error: row.sync_error, needs_attention: blocked.has(row.local_id) }))
-        .sort((a, b) => {
-          const dateOrder = dateKey(b.date) - dateKey(a.date);
-          if (dateOrder) return dateOrder;
-          const aSaved = Number.isSafeInteger(a.id) && a.id > 0;
-          const bSaved = Number.isSafeInteger(b.id) && b.id > 0;
-          // Match Django's same-day PK order; keep new offline entries first.
-          return aSaved && bSaved ? a.id - b.id : aSaved ? 1 : bSaved ? -1 : 0;
-        });
+      for (;;) {
+        await pendingWrite;
+        const epoch = writeVersion;
+        // Detect writes from Expo's other SQLite connection or another store.
+        const version = (await db.getFirstAsync('PRAGMA data_version')).data_version;
+        const previous = lists.get(scope);
+        if (epoch === writeVersion && previous?.epoch === epoch && previous.version === version) return previous.snapshot.items;
+        const rows = await db.getAllAsync(`SELECT f.*,COALESCE(o.blocked,0) AS needs_attention
+          FROM mobile_flights f LEFT JOIN mobile_operations o ON o.scope=f.scope AND o.local_id=f.local_id
+          WHERE f.scope=? AND f.state!='pending_delete' ORDER BY f.rowid DESC`, scope);
+        const after = (await db.getFirstAsync('PRAGMA data_version')).data_version;
+        if (epoch !== writeVersion || version !== after) continue;
+        const snapshot = flightListSnapshot(rows, previous?.snapshot);
+        lists.delete(scope);
+        lists.set(scope,{epoch,version,snapshot});
+        // Bound memory across account switches and reference namespaces.
+        while (lists.size > 4) lists.delete(lists.keys().next().value);
+        return snapshot.items;
+      }
     },
     async deletedRecords(scope) {
       requireScope(scope);
