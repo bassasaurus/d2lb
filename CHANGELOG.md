@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.22.0](https://github.com/bassasaurus/d2lb/compare/v0.21.2...v0.22.0) (2026-12-02)
+
+
+### Features
+
+* add mobile training and durable offline instructor signing ([f166785](https://github.com/bassasaurus/d2lb/commit/f166785a388d1da05795806082fe78873f5e287b))
+* add training workflows and durable offline instructor signing ([21e8254](https://github.com/bassasaurus/d2lb/commit/21e8254b807f0c9b3b2ef331cf3ae38f7752d062))
+
+
+### Bug Fixes
+
+* integrate mobile sessions, forms, and local signing tools ([456e5d9](https://github.com/bassasaurus/d2lb/commit/456e5d977063c4dbb43e2989547fb248060f1a64))
+
 ## [0.21.2](https://github.com/bassasaurus/d2lb/compare/v0.21.1...v0.21.2) (2026-11-30)
 
 
