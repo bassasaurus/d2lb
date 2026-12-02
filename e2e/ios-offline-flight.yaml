@@ -43,8 +43,9 @@ name: Offline flight survives an iPhone restart and syncs exactly once
     start: 50%, 30%
     end: 50%, 85%
     duration: 600
+# iOS groups the status into the flight card's accessibility label.
 - extendedWaitUntil:
-    visible: Synced
+    visible: '.*Synced.*'
     timeout: 30000
 - assertVisible: '.*KAUS-KDFW.*'
 - runScript:
