@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.22.1](https://github.com/bassasaurus/d2lb/compare/v0.22.0...v0.22.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* preserve offline signing data through storage failures and upgrades ([#154](https://github.com/bassasaurus/d2lb/issues/154)) ([89b56bf](https://github.com/bassasaurus/d2lb/commit/89b56bf887c56e8e630b37a12a8c2169d5a86394))
+
 ## [0.22.0](https://github.com/bassasaurus/d2lb/compare/v0.21.2...v0.22.0) (2026-12-02)
 
 
