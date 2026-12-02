@@ -4,6 +4,7 @@ import {AESEncryptionKey,AESSealedData,aesEncryptAsync,aesDecryptAsync} from 'ex
 import {DeviceEventEmitter} from 'react-native';
 import {lessonApi} from '../lessons/lessonApi';
 import {createOfflineSigningStore} from './offlineSigningStore.mjs';
+import {encryptedSigningStorage} from './encryptedSigningStorage.mjs';
 import {localChanges} from '../storage/localChanges.mjs';
 
 const stores=new Map();
@@ -11,23 +12,18 @@ const secureOptions={keychainAccessible:SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ON
 export async function offlineSigning(){
   const client=await lessonApi(),scope=client.scope;
   if(!stores.has(scope)){
-    const storageKey=`offline-signing:${scope}`,keyName=`offline-signing-key-${scope}`;
-    let keyPromise;
-    const key=()=>keyPromise || (keyPromise=(async()=>{
-      let encoded=await SecureStore.getItemAsync(keyName,secureOptions);
-      if(!encoded){
-        if(await AsyncStorage.getItem(storageKey))throw new Error('Saved Signing Key Is Unavailable.');
-        const created=await AESEncryptionKey.generate();encoded=await created.encoded('base64');
-        await SecureStore.setItemAsync(keyName,encoded,secureOptions);
-      }
-      return AESEncryptionKey.import(encoded,'base64');
-    })().catch(error=>{keyPromise=null;throw error;}));
-    const aad=new globalThis.TextEncoder().encode(scope);
-    stores.set(scope,createOfflineSigningStore({
-      read:()=>AsyncStorage.getItem(storageKey),write:value=>AsyncStorage.setItem(storageKey,value),
-      seal:async value=>(await aesEncryptAsync(new globalThis.TextEncoder().encode(value),await key(),{additionalData:aad})).combined('base64'),
-      open:async value=>new globalThis.TextDecoder().decode(await aesDecryptAsync(AESSealedData.fromCombined(value),await key(),{additionalData:aad})),
-    }));
+    stores.set(scope,createOfflineSigningStore(encryptedSigningStorage({scope,
+      storage:{get:key=>AsyncStorage.getItem(key),set:(key,value)=>AsyncStorage.setItem(key,value)},
+      secure:{get:key=>SecureStore.getItemAsync(key,secureOptions),set:(key,value)=>SecureStore.setItemAsync(key,value,secureOptions)},
+      crypto:{
+        generate:async()=>(await AESEncryptionKey.generate()).encoded('base64'),
+        import:value=>AESEncryptionKey.import(value,'base64'),
+        seal:async(value,key,account)=>(await aesEncryptAsync(new globalThis.TextEncoder().encode(value),key,
+          {additionalData:new globalThis.TextEncoder().encode(account)})).combined('base64'),
+        open:async(value,key,account)=>new globalThis.TextDecoder().decode(await aesDecryptAsync(AESSealedData.fromCombined(value),key,
+          {additionalData:new globalThis.TextEncoder().encode(account)})),
+      },
+    })));
   }
   return {store:stores.get(scope),client};
 }

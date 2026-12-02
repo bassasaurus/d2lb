@@ -17,7 +17,10 @@ export function createOfflineSigningStore({read,write,seal,open,now=Date.now}) {
   let serial=Promise.resolve(),flushing=null;
   const edit=work=>{const job=serial.then(async()=>{
     const raw=await read();const state=raw?JSON.parse(await open(raw)):{version:1,requests:{}};
-    if(state.version!==1 || !state.requests)throw new Error('Could Not Read Saved Signing Requests.');
+    if(!state || state.version!==1 || !state.requests || typeof state.requests!=='object' || Array.isArray(state.requests)
+      || Object.values(state.requests).some(row=>!row || typeof row!=='object' || !row.review || typeof row.review!=='object')){
+      throw new Error('Could Not Read Saved Signing Requests.');
+    }
     const result=await work(state);if(result?.save){
       const plaintext=JSON.stringify(state);
       if(plaintext.length>1024*1024)throw new Error('Sync Saved Signatures Before Adding More.');
