@@ -1,11 +1,12 @@
-import RecordSyncIndicator from '../components/RecordSyncIndicator';
 import { subscribeAutoSync } from '../api/autoSync.mjs';
-import RecordIssue, { reviewRecord } from '../components/RecordIssue';
+import RecordIssue from '../components/RecordIssue';
 import { FlatList } from '../components/OverflowLists';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import React, { useCallback, useState } from 'react';
-import { Alert, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { RefreshControl } from 'react-native';
 import Card from '../components/Card';
+import AircraftListCard from './AircraftListCard';
+import { listTailnumbers } from '../storage/tailnumbers';
 import Text from '../components/AppText';
 import { useFocusEffect } from '@react-navigation/native';
 import { listAircraft, aircraftScope } from '../storage/aircraft';
@@ -19,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function AircraftListScreen({ navigation }) {
   const { styles: STYLES } = useAppTheme();
   const [rows, setRows] = useState([]);
+  const [tailnumberCounts, setTailnumberCounts] = useState({});
   const [deletions, setDeletions] = useState([]);
   const [defaultIssue, setDefaultIssue] = useState(null);
   const [status, setStatus] = useState('Loading saved aircraft…');
@@ -35,8 +37,13 @@ export default function AircraftListScreen({ navigation }) {
     const loadDefault = async () => {
       const version = defaultVersion.current;
       const scope = await flightScope();
-      const records = await (await flightStore()).list(aircraftScope(scope));
+      const [records, tailnumbers] = await Promise.all([
+        (await flightStore()).list(aircraftScope(scope)), listTailnumbers(scope),
+      ]);
       if (active && !defaultBusy.current && version === defaultVersion.current && await flightScope() === scope) {
+        const counts = {};
+        for (const tail of tailnumbers) counts[tail.aircraft] = (counts[tail.aircraft] || 0) + 1;
+        setTailnumberCounts(counts);
         setDefaultType(selectedDefaultType(records));
         setDefaultIssue(records.find(row => row._default_preference && row.needs_attention) || null);
         setDefaultScope(scope);
@@ -86,20 +93,10 @@ export default function AircraftListScreen({ navigation }) {
     </Card>)}
     <FlatList data={aircraftWithDefault(rows, defaultType)} keyExtractor={item => item.local_id} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); refresh.current?.(); }} />}
       ListEmptyComponent={<Text>No aircraft saved yet. Add an aircraft or pull down while connected.</Text>}
-      extraData={[defaultType, defaultScope]}
-      renderItem={({ item }) => <Card compact style={{ flexDirection: 'row', alignItems: 'center', gap: 12,
-        marginBottom: 6 }}>
-        <TouchableOpacity accessibilityRole="button" style={{ flex: 1, paddingVertical: 4, minHeight: 48 }}
-          onPress={() => item.needs_attention ? reviewRecord(navigation, 'aircraft', item) : navigation.navigate('AircraftDetail', { item })}>
-          <Text style={{ color: STYLES.blue, fontSize: 18, fontWeight: '600' }}>{item.aircraft_type}</Text>
-          <Text>{item.aircraft_class || 'Class not set'}{item.sync_state !== 'synced' && !item.needs_attention ? ' · Saved on device' : ''}</Text>
-          <RecordIssue item={item} kind="aircraft" navigation={navigation} />
-          <View style={{ marginTop: 8 }}>
-            <RecordSyncIndicator item={item} scope={defaultScope ? aircraftScope(defaultScope) : undefined} />
-          </View>
-        </TouchableOpacity>
-
-      </Card>} />
+      extraData={[defaultType, defaultScope, tailnumberCounts]}
+      renderItem={({ item }) => <AircraftListCard item={item} navigation={navigation}
+        tailnumberCount={defaultScope ? tailnumberCounts[item.aircraft_type] || 0 : null}
+        scope={defaultScope ? aircraftScope(defaultScope) : undefined} />} />
     <BottomCreateButton title="New Aircraft" horizontalPadding={0} onPress={() => navigation.navigate('AircraftForm')} />
   </SafeAreaView>;
 }

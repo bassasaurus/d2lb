@@ -6,7 +6,7 @@ import LessonLock from './LessonLock';
 import { useAppTheme } from '../theme/ThemeProvider';
 
 // Compact at ordinary text sizes; stack the same details for larger accessibility text.
-export default function FlightHeader({ index, locked = false, pendingSignoff = false, lessonRequired = false, date, type, reg, dur, route, crew }) {
+export default function FlightHeader({ index, locked = false, pendingSignoff = false, lessonRequired = false, wrapRoute = false, date, type, reg, dur, route, crew }) {
   const { colors } = useAppTheme();
   const {fontScale}=useWindowDimensions();
   const expanded=fontScale>1.3;
@@ -28,15 +28,15 @@ export default function FlightHeader({ index, locked = false, pendingSignoff = f
     <View style={[styles.aircraft,expanded && {flex:undefined}]}>
       <AppText size={16} color={colors.primary} weight="bold" numberOfLines={expanded?undefined:1}
         adjustsFontSizeToFit={!expanded} minimumFontScale={0.75} style={expanded?undefined:styles.center}>{type}{' '}{reg}</AppText>
-      {!!route && <AppText size={16} color={colors.text} numberOfLines={expanded?undefined:1} ellipsizeMode="middle"
-        adjustsFontSizeToFit={!expanded} minimumFontScale={0.8} style={expanded?undefined:styles.center}>{route}</AppText>}
+      {!!route && <AppText size={16} color={colors.text} numberOfLines={expanded || wrapRoute?undefined:1} ellipsizeMode="middle"
+        adjustsFontSizeToFit={!expanded && !wrapRoute} minimumFontScale={0.8} style={expanded?undefined:styles.center}>{route}</AppText>}
       {(pendingSignoff || lessonRequired) && <AppText size={12} color={colors.muted} style={[styles.center,{marginTop:4}]}>{pendingSignoff ? 'Pending Signoff' : 'Lesson Details Required'}</AppText>}
     </View>
-    <View style={[styles.duration,dualReceived && !expanded && {width:76},expanded && {width:undefined,flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8}]}>
+    <View style={[styles.duration,expanded && {width:undefined,flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8}]}>
       <AppText size={16} color={colors.primary} weight="bold" numberOfLines={expanded?undefined:1}
         adjustsFontSizeToFit={!expanded} minimumFontScale={0.8} style={styles.right}>{dur}</AppText>
       {!!crew && <View style={{flexDirection:'row',alignItems:'center',justifyContent:'flex-end',gap:4}}>
-        <AppText size={dualReceived?16:undefined} numberOfLines={expanded || dualReceived?undefined:1} adjustsFontSizeToFit={!expanded && !dualReceived} minimumFontScale={0.75} style={[styles.right,{flexShrink:1}]}>{crew}</AppText>
+        <AppText size={14} style={[styles.right,{flexShrink:1}]}>{crew}</AppText>
         {dualReceived && locked && <LessonLock size={14*fontScale} />}
       </View>}
     </View>
@@ -49,6 +49,6 @@ const styles = StyleSheet.create({
   indexText: { lineHeight: 14, includeFontPadding: false },
   aircraft: { flex: 1, minWidth: 0 },
   center: { textAlign: 'center' },
-  duration: { width: 50, flexShrink: 0, fontVariant: ['tabular-nums'] },
+  duration: { width: 76, flexShrink: 0, fontVariant: ['tabular-nums'] },
   right: { textAlign: 'right' },
 });

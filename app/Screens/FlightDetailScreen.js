@@ -1,33 +1,30 @@
-import { lessonEntryTitle } from '../lessons/lessonWorkflow.mjs';
+import { lessonEntryTitle, flightLessonRequired } from '../lessons/lessonWorkflow.mjs';
 import PlatformActionButton from '../components/PlatformActionButton';
 import { flightIndex, flightHasSignedLesson, flightLessonPending } from '../forms/flightIndex.mjs';
 import useFlightLessonStatus from '../api/useFlightLessonStatus';
-import { flightCrewLabel } from '../forms/flightRoles.mjs';
-import { sessionIdentifier } from '../forms/simulatorEntry.mjs';
 import RecordIssue from '../components/RecordIssue';
 import RecordSyncIndicator from '../components/RecordSyncIndicator';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Card from '../components/Card';
 import { ScrollView } from '../components/OverflowLists';
-import { routeFitCoordinates, routeMapPadding, validCoordinate } from '../maps/routeBounds.mjs';
+import { routeFitCoordinates, routeMapPadding, detailMapHeight, validCoordinate } from '../maps/routeBounds.mjs';
 import FlightHeader from '../components/FlightHeader';
+import { flightCrewLabel } from '../forms/flightRoles.mjs';
+import { sessionIdentifier } from '../forms/simulatorEntry.mjs';
+import { CARD_RADIUS } from '../theme/layout.mjs';
 import { useMemo } from 'react';
 import React, { useRef, useState, useEffect } from "react";
-import MapView, { Marker, Polyline } from "react-native-maps";
-import { StyleSheet, View, Alert, TouchableOpacity } from "react-native";
+import MapView, { Callout, Marker, Polyline } from "react-native-maps";
+import { StyleSheet, View, Alert } from "react-native";
 
 import { useAppTheme } from '../theme/ThemeProvider';
 import { flightStore, flightScope } from "../storage/flights";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import AppText from "../components/AppText";
-import Separator from "../components/Separator";
 import DetailsPanel from "../components/DetailsPanel";
 import { DARK_MAP_STYLE } from "../theme/mapStyle";
 import RecordActions from "../components/RecordActions";
-import * as Device from "expo-device";
 
-// import { PROVIDER_GOOGLE } from "react-native-maps";
 
 
 
@@ -40,6 +37,8 @@ function FlightDetailScreen({ route, navigation }) {
   const deleting = useRef(false);
   const localId = route.params.item.local_id;
   const [scope, setScope] = useState(null);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [detailsHeight, setDetailsHeight] = useState(0);
   useFlightLessonStatus({ flightId: route.params.item.id, onChange: records => {
     const current = records.find(row => row.local_id === localId);
     if (current) navigation.setParams({ item: current });
@@ -105,35 +104,24 @@ function FlightDetailScreen({ route, navigation }) {
     ]);
 
   return (
-    <View testID="flight-detail" style={[styles.container, { paddingBottom: insets.bottom }]}>
-      <ScrollView style={{ maxHeight: hasMap ? '55%' : undefined, flexGrow: hasMap ? 0 : 1, margin: 12 }}>
+    <View testID="flight-detail" style={styles.container}>
+      <ScrollView onLayout={event => setViewportHeight(event.nativeEvent.layout.height)} style={{ flex: 1 }} contentContainerStyle={{ padding: 12, gap: 8 }}>
+        <View onLayout={event => setDetailsHeight(event.nativeEvent.layout.height)} style={{ gap: 8 }}>
         <Card>
-        <RecordIssue item={route.params.item} kind="flight" navigation={navigation} />
-        {/* first row */}
-
-        <FlightHeader index={flightIndex(route.params.item)} locked={flightHasSignedLesson(route.params.item)} date={route.params.item.date} type={route.params.item.aircraft_type}
-          reg={sessionIdentifier(route.params.item)} dur={route.params.item.duration} route={route.params.item.route}
-          crew={flightCrewLabel(route.params.item)} />
-        {/* second row */}
-        <Separator />
-        <DetailsPanel route={route}></DetailsPanel>
-        {/* sixth row */}
-        <Separator />
-        <RecordActions recordName="flight" locked={flightHasSignedLesson(route.params.item)} pending={flightLessonPending(route.params.item)}
-          onDelete={showAlert}
-          onUpdate={() => navigation.navigate("FlightUpdate", { item: route.params.item })}
-        />
-        <PlatformActionButton title={lessonEntryTitle(route.params.item)} variant="text"
-          onPress={() => navigation.navigate('LessonDetails', {localId,startNew:lessonEntryTitle(route.params.item)==='Add Lesson Details'})} />
-        <View style={{ marginTop: 8 }}>
+          <RecordIssue item={route.params.item} kind="flight" navigation={navigation} />
+          <FlightHeader wrapRoute index={flightIndex(route.params.item)} locked={flightHasSignedLesson(route.params.item)}
+            lessonRequired={flightLessonRequired(route.params.item)}
+            pendingSignoff={flightLessonPending(route.params.item) && !flightHasSignedLesson(route.params.item)}
+            date={route.params.item.date} type={route.params.item.aircraft_type}
+            reg={sessionIdentifier(route.params.item)} dur={route.params.item.duration}
+            route={route.params.item.route} crew={flightCrewLabel(route.params.item)} />
           <RecordSyncIndicator item={route.params.item} scope={scope} />
-        </View>
         </Card>
-      </ScrollView>
+        <DetailsPanel route={route} />
+        </View>
 
-      {hasMap && <View style={styles.mapView}>
+      {hasMap && <View style={[styles.mapView, { height: detailMapHeight(viewportHeight, detailsHeight) }]}>
         <MapView
-          // provider= {Device.osName === "android" ? PROVIDER_GOOGLE : null}
           style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
           customMapStyle={isDark ? DARK_MAP_STYLE : []}
           userInterfaceStyle={isDark ? "dark" : "light"}
@@ -150,18 +138,22 @@ function FlightDetailScreen({ route, navigation }) {
             <Marker
               key={marker.key}
               coordinate={marker.coordinates}
-              title={marker.title}
+              accessibilityLabel={marker.title}
               anchor={{ x: 0.5, y: 0.5 }}
             >
               <View style={[styles.airportLabel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <AppText numberOfLines={1} size={12} weight="600" color={colors.primary}>
+                <AppText numberOfLines={1} size={11} weight="600" color={colors.primary}>
                   {marker.iata || marker.icao || marker.title}
                 </AppText>
               </View>
+              <Callout tooltip style={{ width: 180 }}>
+                <View style={[styles.airportCallout, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <AppText size={12} color={colors.text} style={{ lineHeight: 16 }}>{marker.title || marker.iata || marker.icao}</AppText>
+                </View>
+              </Callout>
             </Marker>
           ))}
 
-          {/* add logic for circle here */}
           <Polyline
             strokeColor={STYLES.blue}
             strokeWidth={2}
@@ -172,6 +164,17 @@ function FlightDetailScreen({ route, navigation }) {
       </View>
 
       }
+      </ScrollView>
+        <View style={{ paddingHorizontal: 12, paddingBottom: Math.max(insets.bottom, 8) }}>
+          <Card style={{ paddingVertical: 4 }}>
+          <PlatformActionButton title={lessonEntryTitle(route.params.item)} variant="text"
+            style={{ marginVertical: 0, minHeight: 44, paddingVertical: 6 }}
+            onPress={() => navigation.navigate('LessonDetails', { localId, startNew: lessonEntryTitle(route.params.item) === 'Add Lesson Details' })} />
+          <RecordActions compact recordName="flight" locked={flightHasSignedLesson(route.params.item)} pending={flightLessonPending(route.params.item)}
+            onDelete={showAlert}
+            onUpdate={() => navigation.navigate("FlightUpdate", { item: route.params.item })} />
+          </Card>
+        </View>
     </View>
   );
 }
@@ -183,44 +186,11 @@ const createStyles = STYLES => StyleSheet.create({
     flexDirection: "column",
     justifyContent: "flex-start",
   },
-  detailsPanel: {
-    flexDirection: "column",
-    width: "100%",
-    margin: 0,
-    backgroundColor: STYLES.white,
-    borderRadius: STYLES.borderRadius,
-    padding: STYLES.borderRadius,
-    backgroundColor: STYLES.white,
-    borderRadius: STYLES.borderRadius,
-  },
-  mapView: { flex: 1, minHeight: 120, marginHorizontal: 12, marginBottom: 12, borderRadius: 10, overflow: 'hidden' },
+  mapView: { borderRadius: CARD_RADIUS, borderWidth: 1, borderColor: STYLES.border, overflow: 'hidden' },
+  airportCallout: { width: 180, paddingHorizontal: 8, paddingVertical: 5, borderWidth: 1, borderRadius: CARD_RADIUS },
   airportLabel: {
-    minWidth: 42, maxWidth: 100, paddingHorizontal: 6, paddingVertical: 3,
+    minWidth: 30, maxWidth: 84, paddingHorizontal: 4, paddingVertical: 2,
     borderWidth: 1, borderRadius: 4, alignItems: "center",
-  },
-  rowContainer: {
-    flexDirection: "row",
-    paddingBottom: 5,
-  },
-  firstColumn: {
-    flex: 1.1,
-    flexDirection: "column",
-  },
-  secondColumn: {
-    flex: 2,
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  thirdColumn: {
-    flex: 1,
-    flexDirection: "column",
-    alignItems: "flex-end",
-  },
-
-  text: {
-    fontFamily: STYLES.font,
-    color: STYLES.blue,
   },
 });
 

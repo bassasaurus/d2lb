@@ -14,7 +14,7 @@ function FlightItem({ date, route, type, reg, dur, crew, syncEvent, item, naviga
   const { styles: STYLES } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   return <Card compact style={styles.itemContainer}>
-    <FlightHeader index={flightIndex(item)} locked={flightHasSignedLesson(item)} lessonRequired={flightLessonRequired(item)} pendingSignoff={flightLessonPending(item) && !flightHasSignedLesson(item)} date={date} type={type} reg={sessionIdentifier(item)} dur={dur} route={route} crew={crew} />
+    <FlightHeader wrapRoute index={flightIndex(item)} locked={flightHasSignedLesson(item)} lessonRequired={flightLessonRequired(item)} pendingSignoff={flightLessonPending(item) && !flightHasSignedLesson(item)} date={date} type={type} reg={sessionIdentifier(item)} dur={dur} route={route} crew={crew} />
     <RecordIssue item={item} kind="flight" navigation={navigation} />
     <RecordSyncIndicator item={item} syncEvent={syncEvent} scope={scope} />
   </Card>;

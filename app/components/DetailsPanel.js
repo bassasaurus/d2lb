@@ -1,32 +1,54 @@
 import React from 'react';
-import {View,useWindowDimensions} from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import AppText from './AppText';
+import Card from './Card';
 import Mileage from './Mileage';
-import {launchLabel} from '../forms/launchMethods.mjs';
-import {approachLabel} from '../forms/approachChoices.mjs';
-import {useAppTheme} from '../theme/ThemeProvider';
+import { launchLabel } from '../forms/launchMethods.mjs';
+import { approachLabel } from '../forms/approachChoices.mjs';
+import { useAppTheme } from '../theme/ThemeProvider';
 
-export default function DetailsPanel({route}) {
-  const {colors}=useAppTheme(),{width,fontScale}=useWindowDimensions();
-  const flight=route.params.item;
-  const columns=width/fontScale>=360?2:1;
-  const blank=value=>value==null || value==='' || Number(value)===0?'—':String(value);
-  const fields=[['Day Landings',blank(flight.landings_day)],['Night Landings',blank(flight.landings_night)],
-    ['Night Full Stops',flight.night_full_stop_count==null?'—':String(flight.night_full_stop_count)],
-    ['Night',blank(flight.night)],['Actual Instrument',blank(flight.instrument)],['Simulated Instrument',blank(flight.simulated_instrument)]];
-  return <View>
-    {!!flight.launch_method && <AppText style={{marginBottom:8}}>Launch Method: {launchLabel(flight.launch_method)}</AppText>}
-    {flight.simulator?<View style={{marginBottom:12}}><AppText weight="600">Aircraft Represented: {flight.aircraft_type}</AppText>
-      <AppText>{flight.device_type || 'Sim (Device Type Not Recorded)'}{flight.device_id?` · ${flight.device_id}`:''}</AppText>
-      {!!flight.training_program && <AppText>Part {flight.training_program}</AppText>}
-      <AppText color={colors.muted}>Simulator Time Is Separate From Aircraft Flight Totals.</AppText>
-    </View>:<AppText style={{marginBottom:12}}>Operating Rule: {flight.operating_rule?`Part ${flight.operating_rule}`:flight.legacy_operating_rules?.map(rule=>`Part ${rule}`).join(' / ') || '—'}</AppText>}
-    <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{fields.map(([label,value])=><View key={label} style={{width:columns===1?'100%':'47%',minWidth:0,gap:3}}><AppText size={14} color={colors.muted}>{label}</AppText><AppText size={16}>{value}</AppText></View>)}</View>
-    <View style={{marginTop:12}}><AppText size={14} weight="600">Approaches</AppText>
-      {flight.approaches?.length?flight.approaches.map((item,index)=><AppText key={index}>{approachLabel(item.approach_type)} × {item.number}</AppText>):<AppText>—</AppText>}
-      {!!flight.hold && <AppText>Holding</AppText>}{!!flight.intercepting_tracking && <AppText>Intercepting and Tracking</AppText>}
-    </View>
-    <View style={{marginVertical:12}}><AppText size={14} weight="600">Remarks</AppText><AppText>{flight.remarks || '—'}</AppText></View>
-    {!flight.simulator && <Mileage flight={flight} />}
+export default function DetailsPanel({ route }) {
+  const { colors } = useAppTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const flight = route.params.item;
+  const columns = width / fontScale >= 360 ? 2 : 1;
+  const blank = value => value == null || value === '' || Number(value) === 0 ? '—' : String(value);
+  const time = [['Night', blank(flight.night)], ['Actual Instrument', blank(flight.instrument)],
+    ['Simulated Instrument', blank(flight.simulated_instrument)]];
+  const landings = [['Day Landings', blank(flight.landings_day)], ['Night Landings', blank(flight.landings_night)],
+    ['Night Full Stops', flight.night_full_stop_count == null ? '—' : String(flight.night_full_stop_count)]];
+  const fields = entries => <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+    {entries.map(([label, value]) => <View key={label} style={{ minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+      <AppText size={14} color={colors.muted} style={{ flex: 1 }}>{label}</AppText><AppText size={16} style={{ textAlign: 'right' }}>{value}</AppText>
+    </View>)}
   </View>;
+  const section = { borderTopWidth: 1, borderTopColor: colors.border, marginTop: 8, paddingTop: 8 };
+  return <Card>
+    {flight.simulator && <View style={{ gap: 3, marginBottom: 8 }}>
+      <AppText size={14}>Aircraft Represented: {flight.aircraft_type}</AppText>
+      <AppText size={14}>{flight.device_type || 'Sim (Device Type Not Recorded)'}{flight.device_id ? ` · ${flight.device_id}` : ''}</AppText>
+      {!!flight.training_program && <AppText size={14}>Part {flight.training_program}</AppText>}
+      <AppText size={13} color={colors.muted}>Simulator Time Is Separate From Aircraft Flight Totals.</AppText>
+    </View>}
+    <View style={{ flexDirection: columns === 1 ? 'column' : 'row', gap: 12 }}>
+      {fields(time)}{fields(landings)}
+    </View>
+    {!flight.simulator && <View style={[section, { gap: 4 }]}>
+      <AppText size={14}>Operating Rule: {flight.operating_rule ? `Part ${flight.operating_rule}` : flight.legacy_operating_rules?.map(rule => `Part ${rule}`).join(' / ') || '—'}</AppText>
+      {!!flight.launch_method && <AppText size={14}>Launch Method: {launchLabel(flight.launch_method)}</AppText>}
+    </View>}
+    <View style={section}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
+        <AppText size={14} weight="600">Approaches</AppText>
+        {!flight.approaches?.length && <AppText size={14} color={colors.muted}>—</AppText>}
+      </View>
+      {flight.approaches?.map((item, index) => <AppText size={14} key={index} style={{ marginTop: 3 }}>{approachLabel(item.approach_type)} × {item.number}</AppText>)}
+      {!!flight.hold && <AppText size={14} style={{ marginTop: 3 }}>Holding</AppText>}
+      {!!flight.intercepting_tracking && <AppText size={14} style={{ marginTop: 3 }}>Intercepting and Tracking</AppText>}
+    </View>
+    <View style={section}>
+      <AppText size={14} weight="600">Remarks</AppText><AppText size={14} style={{ marginTop: 3 }}>{flight.remarks || '—'}</AppText>
+      {!flight.simulator && <View style={{ marginTop: 6 }}><Mileage flight={flight} /></View>}
+    </View>
+  </Card>;
 }
