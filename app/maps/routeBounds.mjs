@@ -36,6 +36,17 @@ export function routeFitCoordinates(route, markers = []) {
   return [...unique.values()];
 }
 export function routeMapPadding(width, height) {
-  const padding = Math.round(Math.max(12, Math.min(40, width * 0.12, height * 0.12)));
-  return { top: padding + Math.min(12, Math.round(height * 0.04)), right: padding, bottom: padding, left: padding };
+  // Match web Leaflet's [48, 64] top-left / [64, 24] bottom-right fit.
+  // Scale down only when a small viewport would lose most of its map area.
+  const scale = Math.max(0, Math.min(1, width * 0.5 / 112, height * 0.49 / 88));
+  return { top: Math.round(64 * scale), right: Math.round(64 * scale),
+    bottom: Math.round(24 * scale), left: Math.round(48 * scale) };
+}
+
+export function detailMapHeight(viewportHeight, detailsHeight) {
+  const measured = [viewportHeight, detailsHeight].every(value => Number.isFinite(value) && value > 0);
+  // One 8-point gap and 12-point top/bottom page padding. The footer is
+  // outside the measured scroll viewport. Longer records
+  // retain a useful map and scroll normally rather than compressing content.
+  return measured ? Math.max(160, Math.floor(viewportHeight - detailsHeight - 32)) : 160;
 }

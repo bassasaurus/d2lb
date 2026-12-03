@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeFitCoordinates, routeMapPadding } from '../app/maps/routeBounds.mjs';
+import { routeFitCoordinates, routeMapPadding, detailMapHeight } from '../app/maps/routeBounds.mjs';
 test('fitting includes all legs, markers and the interior of long geodesic routes', () => {
   const start = { latitude: 40, longitude: -120 }, end = { latitude: 40, longitude: -60 };
   const marker = { latitude: 45, longitude: -90 };
@@ -27,4 +27,15 @@ test('padding fits the actual viewport instead of reserving hundreds of pixels',
   const padding = routeMapPadding(360, 250);
   assert.ok(padding.left > 0 && padding.top + padding.bottom < 100);
   assert.ok(routeMapPadding(280, 120).top + routeMapPadding(280, 120).bottom < 60);
+});
+
+test('compact detail map uses the same route margins as web without growing its viewport', () => {
+  assert.deepEqual(routeMapPadding(360, 180), {top:64,right:64,bottom:24,left:48});
+});
+
+test('detail map fills the viewport above the fixed action footer', () => {
+  assert.equal(detailMapHeight(620, 360), 228);
+  assert.equal(detailMapHeight(580, 360), 188);
+  assert.equal(detailMapHeight(620, 800), 160);
+  assert.equal(detailMapHeight(0, 0), 160);
 });
