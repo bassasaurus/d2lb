@@ -12,7 +12,6 @@ export default function InstructorRecords({data,navigation,onRefresh}) {
   const {colors}=useAppTheme();
   const summary=data.test_result_summary,progress=data.gold_seal_progress;
   return <>
-    <PlatformActionButton title="New Endorsement" onPress={()=>navigation.navigate('EndorsementChoices',{issuing:true})} />
     <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8,marginVertical:8}}>
       <Text weight="600" style={{flex:1}}>Endorsements You've Issued</Text>
       <View><Text style={{textAlign:'right'}}>Pass {summary.total?`${summary.passed_percent}%`:'—'}</Text>

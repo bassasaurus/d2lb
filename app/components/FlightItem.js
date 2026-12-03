@@ -25,4 +25,4 @@ const createStyles = STYLES => StyleSheet.create({
   route: { flex: 1, minWidth: 0 },
   crew: { flexShrink: 0, textAlign: 'right' },
 });
-export default FlightItem;
+export default React.memo(FlightItem);

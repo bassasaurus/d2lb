@@ -1,6 +1,7 @@
 import api from '../api/axiosConfig';
+import {flightLessonMetadata} from '../forms/flightIndex.mjs';
 import { session } from '../auth/session';
-import { flightScope, tokenPartition } from '../storage/flights';
+import { flightStore, flightScope, tokenPartition } from '../storage/flights';
 
 export async function lessonApi() {
   const partition=await tokenPartition(), token=await session.getToken(), scope=await flightScope();
@@ -16,6 +17,18 @@ export async function lessonApi() {
     return response.data;
   };
   return {scope,current,
+    certificateProgress:(selection,signal)=>request('get','/api/mobile/certificate-progress/',undefined,{params:selection,signal}),
+    confirmRequirement:(fields)=>request('post','/api/mobile/certificate-progress/',fields),
+    progressFlight:async(id)=>{
+      const server=await request('get',`/api/flights/${id}/`),store=await flightStore();
+      await store.cacheFlight(scope,server);
+      await store.applyLessonStatuses(scope,[server]);
+      const local=(await store.list(scope)).find(row=>row.id===id);
+      if(!local)throw new Error('Flight Is No Longer Available on This Device. Retry When Connected.');
+      return {...server,...local,...flightLessonMetadata(server)};
+    },
+    groundTraining:(page,signal)=>request('get','/api/mobile/ground-training/',undefined,{params:{page},signal}),
+    groundRecord:(id)=>request('get',`/api/mobile/ground-training/${id}/`),
     signingReview:(id)=>request('get',`/api/mobile/instructor/invitations/${id}/sign/`),
     signHere:(id,fields)=>request('post',`/api/mobile/instructor/invitations/${id}/sign/`,fields),
     instructorAvailability:()=>request('get','/api/mobile/instructor/',undefined,{params:{availability:1}}),

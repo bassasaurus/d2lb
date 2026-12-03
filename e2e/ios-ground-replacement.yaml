@@ -1,0 +1,120 @@
+appId: host.exp.Exponent
+name: Replace signed ground training, retain history, view and share PDF
+---
+- runFlow: flows/ios-sign-in.yaml
+- runFlow:
+    file: flows/training-parity.yaml
+    env:
+      APP_ID: host.exp.Exponent
+- scrollUntilVisible:
+    element: '.*Weather and navigation.*Student: Sample Student.*Signed.*'
+    direction: DOWN
+    centerElement: true
+- tapOn: '.*Weather and navigation.*Student: Sample Student.*Signed.*'
+- scrollUntilVisible:
+    element: Replace Ground Training
+    direction: DOWN
+    centerElement: true
+- tapOn: Replace Ground Training
+- extendedWaitUntil:
+    visible:
+      id: endorsement-detail_2
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: endorsement-detail_2
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: endorsement-detail_2
+- eraseText
+- inputText: '2.0'
+- assertVisible:
+    id: endorsement-detail_2
+    text: '2.0'
+- tapOn:
+    text: Done Editing
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: endorsement-detail_1
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: endorsement-detail_1
+- eraseText
+- inputText: Weather and navigation corrected
+- assertVisible:
+    id: endorsement-detail_1
+    text: Weather and navigation corrected
+- tapOn:
+    text: Done Editing
+    optional: true
+- scrollUntilVisible:
+    element: Sign On This Device
+    direction: DOWN
+    centerElement: true
+- tapOn: Sign On This Device
+- extendedWaitUntil:
+    visible:
+      text: Review and Sign
+      enabled: true
+    timeout: 30000
+- tapOn: Review and Sign
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: ground-replacement-pending
+- runFlow: flows/ground-sign-review.yaml
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: ground-replaced
+- extendedWaitUntil:
+    visible: '.*2.0 hr Given.*'
+    timeout: 30000
+- scrollUntilVisible:
+    element: '.*Weather and navigation corrected.*Student: Sample Student.*Signed.*'
+    direction: DOWN
+    centerElement: true
+- tapOn: '.*Weather and navigation corrected.*Student: Sample Student.*Signed.*'
+- scrollUntilVisible:
+    element: Previous Version.*
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: ground-replacement-history
+- tapOn: Previous Version.*
+- extendedWaitUntil:
+    visible: '.*Previous Version.*'
+    timeout: 30000
+- assertVisible: '.*Weather and navigation.*'
+- assertNotVisible: Replace Ground Training
+- tapOn: Back to Training
+- tapOn: Ground Training
+- scrollUntilVisible:
+    element: '.*Weather and navigation corrected.*Student: Sample Student.*Signed.*'
+    direction: DOWN
+    centerElement: true
+- tapOn: '.*Weather and navigation corrected.*Student: Sample Student.*Signed.*'
+- scrollUntilVisible:
+    element: View PDF
+    direction: UP
+    centerElement: true
+- tapOn: View PDF
+- extendedWaitUntil:
+    visible: Endorsement PDF
+    timeout: 30000
+- assertNotVisible: Could Not Display the PDF.*
+- takeScreenshot: ground-replacement-pdf
+- tapOn: Share PDF
+- extendedWaitUntil:
+    visible:
+      id: ActivityListView
+    timeout: 30000
+- takeScreenshot: ground-replacement-share-sheet
+- tapOn:
+    id: PopoverDismissRegion
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: ground-pdf-reviewed

@@ -27,6 +27,7 @@ function LoginScreen() {
   const [passwordSecure, setPasswordSecure] = useState(true);
   const Context = useContext(AppContext);
   const signingIn = useRef(false);
+  const passwordInput = useRef(null);
 
   const initialValues = {
     username: "",
@@ -105,6 +106,9 @@ function LoginScreen() {
                     <AppTextInput
                       style={styles.input}
                       testID="login-email"
+                      returnKeyType="next"
+                      submitBehavior="submit"
+                      onSubmitEditing={() => passwordInput.current?.focus()}
                       placeholder='Email'
                       autoCorrect={false}
                       autoCapitalize={"none"}
@@ -122,6 +126,8 @@ function LoginScreen() {
                       <AppTextInput
                         style={[styles.input, styles.passwordInput]}
                         testID="login-password"
+                        inputRef={passwordInput}
+                        returnKeyType="done"
                         placeholder="Password"
                         autoCorrect={false}
                         autoCapitalize="none"

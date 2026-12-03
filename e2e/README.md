@@ -257,3 +257,14 @@ negative buttons, if both the login form and Logbook are inaccessible, it taps
 the captured Not Now location (31%, 63%) and requires the Logbook to appear.
 This fallback applies to each iOS scenario on that inspected device/runtime;
 other devices and runtimes do not enable it. Login/autofill settings remain normal.
+
+The disposable backend derives a synthetic encryption key from its guarded test
+database name so the seed, API and checkpoint processes share the same key. It
+must never be used with an application database. On the inspected dedicated
+iPhone 17 and iPhone 18 Pro simulators running iOS 27.2, a narrowly scoped fallback
+declines the system password sheet at its captured position when XCTest exposes
+no controls. Other devices use accessible button labels only.
+
+iOS runs capture the Mac/simulator's expected calendar day before Django sets
+its subprocess timezone to UTC. Checkpoints compare the exact expected date,
+including evening runs when the UTC calendar day is already tomorrow.

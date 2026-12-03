@@ -23,6 +23,13 @@ name: Save a flight on iPhone
     duration: 500
 - assertVisible:
     id: aircraft-picker
+# Dismiss the route keyboard and bring Registration into the viewport before
+# tapping it; XCTest can report the offscreen field as accessible.
+- scrollUntilVisible:
+    element:
+      id: flight-date
+    direction: UP
+    centerElement: true
 - tapOn:
     id: tailnumber-input
 - tapOn: Select N1234
@@ -44,14 +51,22 @@ name: Save a flight on iPhone
 - assertVisible:
     id: tailnumber-input
     text: '^N1234$'
-# The numeric keypad has no dismiss key. Tap a noninteractive form label.
-- tapOn: '^Role$'
+# Scroll gestures dismiss the numeric keyboard without tapping a label that
+# XCTest may report underneath the fixed Save Draft footer.
+- swipe:
+    start: 50%, 45%
+    end: 50%, 25%
+    duration: 500
+- assertVisible:
+    id: flight-save
 - scrollUntilVisible:
     element: PIC
     direction: DOWN
+    centerElement: true
 - tapOn: PIC
 - assertVisible:
     id: flight-save
+    text: '^Save$'
     enabled: true
 - tapOn:
     id: flight-save

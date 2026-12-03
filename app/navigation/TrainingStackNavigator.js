@@ -23,6 +23,7 @@ export default function TrainingStackNavigator(){
     <Stack.Screen name="EndorsementForm" component={LessonFormScreen} options={{title:'Endorsement'}} />
     <Stack.Screen name="LessonDetails" component={LessonDetailsScreen} options={{title:'Lesson Details'}} />
     <Stack.Screen name="LessonForm" component={LessonFormScreen} options={{title:'Lesson Details'}} />
+    <Stack.Screen name="GroundRecord" component={TrainingRecordScreen} options={{title:'Ground Training'}} />
     <Stack.Screen name="LessonRecord" component={TrainingRecordScreen} options={{title:'Lesson Details'}} />
     <Stack.Screen name="EndorsementRecord" component={TrainingRecordScreen} options={{title:'Endorsement'}} />
   </Stack.Navigator>;

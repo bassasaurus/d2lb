@@ -16,6 +16,11 @@ from flights.models import Aircraft, Flight, MapData, TailNumber, Total, Stat  #
 EMAIL = 'screen-test@example.invalid'
 PASSWORD = 'Disposable-screen-test-42'
 
+if sys.argv[1].startswith('training-'):
+    from training_samples import run
+    run(sys.argv[1])
+    sys.exit(0)
+
 if sys.argv[1].startswith('categories-'):
     from category_samples import run
     run(sys.argv[1])
@@ -99,7 +104,7 @@ else:
         assert flight.registration.registration == 'N1234'
         assert flight.pilot_in_command is True
         assert flight.solo is False
-        assert flight.date == date.today()
+        assert flight.date == date.fromisoformat(os.environ.get('D2LB_EXPECTED_FLIGHT_DATE', date.today().isoformat()))
         assert (flight.landings_day or 0) == 0
         assert (flight.landings_night or 0) == (1 if state == 'night-warning' else 0)
         assert (flight.night or 0) == (0.4 if state == 'night-only' else 0)

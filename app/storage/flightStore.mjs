@@ -1,6 +1,7 @@
 import { flightLessonMetadata } from '../forms/flightIndex.mjs';
 import { createReviewStore } from './reviewStore.mjs';
 import { localChanges } from './localChanges.mjs';
+import { flightListSnapshot } from './flightListSnapshot.mjs';
 
 // Database-only repository: also exercised against real SQLite in Node tests.
 export async function createFlightStore(db) {
@@ -80,8 +81,11 @@ export async function createFlightStore(db) {
   // Expo opens a separate connection for exclusive transactions. Queue writes
   // across the store so a refresh cannot collide with another local write.
   let pendingWrite = Promise.resolve();
+  let writeVersion = 0;
+  const lists = new Map();
   const write = action => {
-    const result = pendingWrite.then(action);
+    writeVersion++;
+    const result = pendingWrite.then(action).finally(() => { writeVersion++; });
     pendingWrite = result.catch(() => {});
     return result;
   };
@@ -244,21 +248,25 @@ export async function createFlightStore(db) {
     },
     async list(scope) {
       requireScope(scope);
-      const rows = await db.getAllAsync("SELECT * FROM mobile_flights WHERE scope=? AND state!='pending_delete' ORDER BY rowid DESC", scope);
-      const blocked = new Set((await db.getAllAsync('SELECT local_id FROM mobile_operations WHERE scope=? AND blocked=1', scope)).map(row => row.local_id));
-      const dateKey = value => {
-        const [month, day, year] = String(value || '').split('/').map(Number);
-        return (year || 0) * 10000 + (month || 0) * 100 + (day || 0);
-      };
-      return rows.map(row => ({ ...JSON.parse(row.payload), local_id: row.local_id, sync_state: row.state, sync_generation: row.generation, sync_error: row.sync_error, needs_attention: blocked.has(row.local_id) }))
-        .sort((a, b) => {
-          const dateOrder = dateKey(b.date) - dateKey(a.date);
-          if (dateOrder) return dateOrder;
-          const aSaved = Number.isSafeInteger(a.id) && a.id > 0;
-          const bSaved = Number.isSafeInteger(b.id) && b.id > 0;
-          // Match Django's same-day PK order; keep new offline entries first.
-          return aSaved && bSaved ? a.id - b.id : aSaved ? 1 : bSaved ? -1 : 0;
-        });
+      for (;;) {
+        await pendingWrite;
+        const epoch = writeVersion;
+        // Detect writes from Expo's other SQLite connection or another store.
+        const version = (await db.getFirstAsync('PRAGMA data_version')).data_version;
+        const previous = lists.get(scope);
+        if (epoch === writeVersion && previous?.epoch === epoch && previous.version === version) return previous.snapshot.items;
+        const rows = await db.getAllAsync(`SELECT f.*,COALESCE(o.blocked,0) AS needs_attention
+          FROM mobile_flights f LEFT JOIN mobile_operations o ON o.scope=f.scope AND o.local_id=f.local_id
+          WHERE f.scope=? AND f.state!='pending_delete' ORDER BY f.rowid DESC`, scope);
+        const after = (await db.getFirstAsync('PRAGMA data_version')).data_version;
+        if (epoch !== writeVersion || version !== after) continue;
+        const snapshot = flightListSnapshot(rows, previous?.snapshot);
+        lists.delete(scope);
+        lists.set(scope,{epoch,version,snapshot});
+        // Bound memory across account switches and reference namespaces.
+        while (lists.size > 4) lists.delete(lists.keys().next().value);
+        return snapshot.items;
+      }
     },
     async deletedRecords(scope) {
       requireScope(scope);
@@ -334,10 +342,18 @@ export async function createFlightStore(db) {
       localChanges.notify(scope);
       return generation;
     },
-    async remove(scope, localId) {
+    async remove(scope, localId, fallback) {
       requireScope(scope);
       await writeTransaction(async tx => {
         const row = await tx.getFirstAsync('SELECT state FROM mobile_flights WHERE scope=? AND local_id=?', scope, localId);
+        if (!row && Number.isSafeInteger(fallback?.id) && fallback.id > 0) {
+          // The recent-window refresh can evict a historical detail record while
+          // it is open. Preserve the user's explicit deletion as a durable outbox
+          // operation instead of requiring that cache row to remain present.
+          const {local_id,sync_state,sync_error,needs_attention,sync_generation,...payload}=fallback;
+          await tx.runAsync("INSERT INTO mobile_flights(scope,local_id,payload,state) VALUES(?,?,?,'pending_delete')", scope, localId, JSON.stringify(payload));
+          return;
+        }
         if (!row) throw new Error('Flight not found on this device.');
         const operation = await tx.getFirstAsync('SELECT operation_id,blocked FROM mobile_operations WHERE scope=? AND local_id=?', scope, localId);
         if (operation?.blocked) {
@@ -351,6 +367,25 @@ export async function createFlightStore(db) {
         }
       });
       localChanges.notify(scope);
+    },
+    // A progress link can open a historical flight outside the downloaded window.
+    // Cache that one row without replacing the account snapshot or its outbox.
+    async cacheFlight(scope, flight) {
+      requireScope(scope);
+      if (!Number.isSafeInteger(flight?.id) || flight.id <= 0) throw new Error('Invalid flight response.');
+      let changed = false;
+      await writeTransaction(async tx => {
+        const existing = await tx.getFirstAsync("SELECT local_id,state FROM mobile_flights WHERE scope=? AND json_extract(payload,'$.id')=?", scope, flight.id);
+        if (existing?.state === 'pending_delete') throw new Error('This flight is pending deletion on this device.');
+        if (existing && existing.state !== 'synced') return;
+        if (existing) {
+          await tx.runAsync('UPDATE mobile_flights SET payload=? WHERE scope=? AND local_id=?', JSON.stringify(flight), scope, existing.local_id);
+        } else {
+          await tx.runAsync("INSERT INTO mobile_flights(scope,local_id,payload,state) VALUES(?,?,?,'synced')", scope, `server:${flight.id}`, JSON.stringify(flight));
+        }
+        changed = true;
+      });
+      if (changed) localChanges.notify(scope);
     },
     async cacheSnapshot(scope, flights) {
       requireScope(scope);

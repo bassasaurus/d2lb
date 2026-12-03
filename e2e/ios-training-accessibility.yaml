@@ -1,0 +1,77 @@
+appId: host.exp.Exponent
+name: Training accessibility text and keyboard
+---
+- runFlow: flows/ios-sign-in.yaml
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: training-ready
+- tapOn: Open navigation menu
+- scrollUntilVisible:
+    element:
+      id: drawer-Training
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: drawer-Training
+- scrollUntilVisible:
+    element: Certificate Progress
+    direction: DOWN
+- tapOn: Certificate Progress
+- scrollUntilVisible:
+    element:
+      id: certificate-section-private
+    direction: DOWN
+- tapOn:
+    id: certificate-section-private
+- scrollUntilVisible:
+    element: Mark Completed
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    text: Mark Completed
+    index: 0
+- assertVisible: Confirmed
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: training-confirmed
+- tapOn: Confirmed
+- scrollUntilVisible:
+    element: Ground Training
+    direction: UP
+- tapOn: Ground Training
+- tapOn: Log Ground Training
+- scrollUntilVisible:
+    element: I Am the Issuing Instructor
+    direction: DOWN
+    centerElement: true
+- tapOn: I Am the Issuing Instructor
+- scrollUntilVisible:
+    element: 'Training Date, Select Date'
+    direction: UP
+- tapOn: 'Training Date, Select Date'
+- tapOn: Done
+- scrollUntilVisible:
+    element:
+      id: endorsement-pilot_name
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: endorsement-pilot_name
+- inputText: Sample Student
+- assertVisible:
+    id: endorsement-pilot_name
+    text: Sample Student
+- takeScreenshot: ios-training-accessibility-keyboard
+- tapOn: Done Editing
+- scrollUntilVisible:
+    element: Instructor Email
+    direction: DOWN
+    visibilityPercentage: 80
+    timeout: 60000
+- takeScreenshot: ios-training-accessibility-instructor
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: training-accessibility

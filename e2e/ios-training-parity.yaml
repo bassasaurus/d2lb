@@ -1,0 +1,8 @@
+appId: host.exp.Exponent
+name: Certificate confirmations and instructor-signed ground training
+---
+- runFlow: flows/ios-sign-in.yaml
+- runFlow:
+    file: flows/training-parity.yaml
+    env:
+      APP_ID: host.exp.Exponent

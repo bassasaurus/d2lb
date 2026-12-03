@@ -259,11 +259,11 @@ const FlightListScreen = ({ navigation, route }) => {
     }
   }, []);
 
-  const renderItem = ({ item }) => (
+  const renderItem = React.useCallback(({ item }) => (
     <FlightRow item={item} navigation={navigation} style={styles.touchable} scope={recordScope}
       syncEvent={syncEvents[item.local_id]}
       removalProgress={item.local_id === deletedFlightId ? removalProgress : null} />
-  );
+  ), [navigation, styles.touchable, recordScope, syncEvents, deletedFlightId, removalProgress]);
 
   return (
     <SafeAreaView edges={["left", "right", "bottom"]} style={styles.container}>
@@ -272,6 +272,9 @@ const FlightListScreen = ({ navigation, route }) => {
         // The reminder header changes height as cards expand, hide and restore.
         // Android's native subview clipping can cut off its measured contents.
         removeClippedSubviews={false}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={7}
         ListHeaderComponentStyle={styles.listHeader}
         ListHeaderComponent={<>
       <Animated.View pointerEvents="none" accessibilityElementsHidden={!windowNotice}
@@ -303,7 +306,7 @@ const FlightListScreen = ({ navigation, route }) => {
   );
 };
 
-function FlightRow({ item, navigation, style, syncEvent, removalProgress, scope }) {
+const FlightRow = React.memo(function FlightRow({ item, navigation, style, syncEvent, removalProgress, scope }) {
   const { colors } = useAppTheme();
   const [height, setHeight] = useState(0);
   const removing = Boolean(removalProgress);
@@ -349,7 +352,7 @@ function FlightRow({ item, navigation, style, syncEvent, removalProgress, scope 
       </TouchableOpacity>
     </Animated.View>
   );
-}
+});
 
 const createStyles = STYLES => StyleSheet.create({
   container: {

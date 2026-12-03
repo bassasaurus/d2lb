@@ -18,6 +18,6 @@ export default function OfflineSigningRequests({navigation,showReady=false}){
   return <>{!!error && <Card><Text>{error}</Text></Card>}{rows.filter(row=>showReady || row.state!=='ready').map(row=><Card key={row.id} style={{marginBottom:8}}>
     <Text size={18} weight="600">{row.title}</Text>
     <Text>{row.state==='pending'?'Signature Pending Sync':row.state==='review'?row.message:'Available for Offline Signing'}</Text>
-    <PlatformActionButton title={row.state==='ready'?'Sign Here':'View Pending Signature'} onPress={()=>navigation.navigate('InstructorSign',{id:row.id})} />
+    <PlatformActionButton title={row.state==='ready'?'Sign On This Device':'View Pending Signature'} onPress={()=>navigation.navigate('InstructorSign',{id:row.id})} />
   </Card>)}</>;
 }

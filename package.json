@@ -20,7 +20,9 @@
     "test:screens:ios:conflict": "sh scripts/screen-tests --scenario ios-keep-server-conflict",
     "test:screens:ios:conflict:device": "sh scripts/screen-tests --scenario ios-keep-device-conflict",
     "test:screens:ios:device": "sh scripts/screen-tests --scenario ios-simulator-device",
-    "test:screens:ios:categories": "sh scripts/screen-tests --scenario ios-aircraft-categories"
+    "test:screens:ios:categories": "sh scripts/screen-tests --scenario ios-aircraft-categories",
+    "test:screens:ios:training": "sh scripts/screen-tests --scenario ios-training-parity",
+    "test:screens:android:training": "sh scripts/screen-tests --scenario android-training-parity"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

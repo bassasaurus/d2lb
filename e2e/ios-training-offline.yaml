@@ -1,0 +1,34 @@
+appId: host.exp.Exponent
+name: Offline ground signature survives restart and syncs exactly once
+---
+- runFlow: flows/ios-sign-in.yaml
+- runFlow:
+    file: flows/training-parity.yaml
+    env:
+      APP_ID: host.exp.Exponent
+      OFFLINE_GROUND: '1'
+- stopApp
+- launchApp:
+    clearState: false
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: New Flight
+    timeout: 120000
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: ground-rechecked
+- tapOn: Open navigation menu
+- scrollUntilVisible:
+    element:
+      id: drawer-Training
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: drawer-Training
+- tapOn: Ground Training
+- extendedWaitUntil:
+    visible: '.*1.5 hr Given.*'
+    timeout: 30000
+- assertNotVisible: Signature Pending Sync
+- takeScreenshot: ground-offline-synced-once

@@ -23,9 +23,9 @@ name: Sign in on iPhone
 - tapOn:
     id: login-email
 - inputText: screen-test@example.invalid
-- tapOn:
-    id: login-password
+- pressKey: Enter
 - inputText: Disposable-screen-test-42
+- pressKey: Enter
 - extendedWaitUntil:
     visible:
       id: login-submit

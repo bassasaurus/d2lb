@@ -1,0 +1,164 @@
+appId: host.exp.Exponent
+name: Certificate and endorsement visual review
+---
+- setOrientation: PORTRAIT
+- runFlow: flows/ios-sign-in.yaml
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: training-ready
+- tapOn: Open navigation menu
+- scrollUntilVisible:
+    element:
+      id: drawer-Training
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: drawer-Training
+- scrollUntilVisible:
+    element: Certificate Progress
+    direction: DOWN
+    timeout: 60000
+- tapOn: Certificate Progress
+- scrollUntilVisible:
+    element:
+      id: certificate-section-private
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: certificate-section-private
+- scrollUntilVisible:
+    element: Mark Completed
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    text: Mark Completed
+    index: 0
+- assertVisible: Confirmed
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: training-confirmed
+- tapOn: Confirmed
+- scrollUntilVisible:
+    element: Ground Training
+    direction: UP
+    timeout: 60000
+- tapOn: Ground Training
+- tapOn: Log Ground Training
+- scrollUntilVisible:
+    element: I Am the Issuing Instructor
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: I Am the Issuing Instructor
+- scrollUntilVisible:
+    element: 'Training Date, Select Date'
+    direction: UP
+    timeout: 60000
+- tapOn: 'Training Date, Select Date'
+- tapOn: Done
+- scrollUntilVisible:
+    element:
+      id: endorsement-pilot_name
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: endorsement-pilot_name
+- inputText: Sample Student
+- assertVisible:
+    id: endorsement-pilot_name
+    text: Sample Student
+- waitForAnimationToEnd
+- takeScreenshot: ios-training-accessibility-keyboard
+- tapOn:
+    text: Done Editing
+    optional: true
+- scrollUntilVisible:
+    element: Instructor Email
+    direction: DOWN
+    visibilityPercentage: 80
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ios-training-accessibility-instructor
+- tapOn: Back to Training
+- tapOn: Certificate Progress
+- scrollUntilVisible:
+    element:
+      id: certificate-section-private
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: certificate-section-private
+- scrollUntilVisible:
+    element: FAA Requirements
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: certificate-reference-alignment
+- scrollUntilVisible:
+    element: Glider
+    direction: UP
+    centerElement: true
+    timeout: 60000
+- tapOn: Glider
+- scrollUntilVisible:
+    element: Experience Path
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: glider-category-progress
+- scrollUntilVisible:
+    element: Endorsements
+    direction: UP
+    timeout: 60000
+- tapOn: Endorsements
+- tapOn: New Endorsement
+- tapOn: Knowledge Tests.*
+- scrollUntilVisible:
+    element: 'Private Pilot.*FAA - A36'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: 'Private Pilot.*FAA - A36'
+- scrollUntilVisible:
+    element: I Am the Issuing Instructor
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: I Am the Issuing Instructor
+- waitForAnimationToEnd
+- takeScreenshot: knowledge-form-portrait
+- scrollUntilVisible:
+    element: Update in Settings
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: knowledge-instructor-credentials
+- scrollUntilVisible:
+    element: Signing Method
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- scrollUntilVisible:
+    element: Sign On This Device
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- scrollUntilVisible:
+    element: Send a Signing Link
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: knowledge-signing-methods
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: training-accessibility

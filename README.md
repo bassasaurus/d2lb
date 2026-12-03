@@ -268,3 +268,28 @@ with that flag show **Send Test Exception** in Settings, with confirmation; it
 captures a nonfatal test exception and displays its event ID. Ordinary builds
 omit this action. A source-map upload, received exception, and visible replay
 must each be verified before claiming end-to-end diagnostics are working.
+
+## Flight-list performance checks
+
+The SQLite store returns immutable display snapshots, reuses unchanged rows,
+invalidates snapshots after queued writes (including failures), and checks SQLite
+`data_version` for writes through other connections. A four-namespace bound
+limits retained snapshots across accounts. Flight cards are memoized; row height
+remains dynamic and Android clipping stays disabled for expandable headers.
+
+Run the storage benchmark with the supported Node version:
+
+```sh
+./scripts/mobile exec -- node tests/benchmarks/storage.mjs
+./scripts/mobile exec -- node --test tests/flightListPerformance.test.mjs
+```
+
+The benchmark uses Node SQLite with 100 normal downloaded records and a 5,000-row
+retained-data stress fixture. It measures storage reads, not native scrolling FPS.
+The December 2026 local run reduced warm 5,000-row reads from 12.418 ms/two queries
+to 0.004 ms/one version check. Cold reads increased from 16.294 to 21.882 ms while
+building and checking the snapshot; at 100 rows the change was 0.669 to 0.747 ms.
+Tests cover stable identities, edits, blocked operations, acknowledgement,
+deletions, failed writes, external SQLite writes, read/write races and account
+isolation. Durable queued requests and sync generations keep their existing
+semantics.
