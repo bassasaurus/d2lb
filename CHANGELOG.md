@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.24.0](https://github.com/bassasaurus/d2lb/compare/v0.23.0...v0.24.0) (2026-12-03)
+
+
+### Features
+
+* refine aircraft cards and flight detail layout ([#158](https://github.com/bassasaurus/d2lb/issues/158)) ([922e207](https://github.com/bassasaurus/d2lb/commit/922e20723124d8cbc244d32e90c06c86415a15d7))
+
 ## [0.23.0](https://github.com/bassasaurus/d2lb/compare/v0.22.1...v0.23.0) (2026-12-03)
 
 
