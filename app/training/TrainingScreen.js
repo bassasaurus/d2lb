@@ -18,7 +18,7 @@ import EndorsementTitle from './EndorsementTitle';
 import PendingEndorsement from './PendingEndorsement';
 import InstructorRecords from './InstructorRecords';
 
-const tabs=[['endorsements','Endorsements'],['lessons','Lessons'],['ground','Ground Training'],['certificates','Certificate Progress']];
+const tabs=[['endorsements','Endorsements'],['lessons','Flight Training'],['ground','Ground Training'],['certificates','Certificate Progress']];
 export default function TrainingScreen({navigation,route}) {
   const {colors}=useAppTheme();
   const {fontScale}=useWindowDimensions();

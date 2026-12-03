@@ -30,7 +30,7 @@ AVD = 'D2LB_Screen_Tests'
 IOS_SIMULATOR = 'D2LB_iOS_Screen_Tests'
 IOS_EXPO_ID = 'host.exp.Exponent'
 IOS_SCENARIOS = (
-    'ios-flight-smoke', 'ios-training-parity', 'ios-training-accessibility',
+    'ios-flight-smoke', 'ios-training-parity', 'ios-training-accessibility', 'ios-training-offline', 'ios-ground-replacement', 'ios-training-visual',
     'ios-aircraft-categories', 'ios-offline-flight', 'ios-sync-lost-response', 'ios-simulator-device',
     'ios-keep-server-conflict', 'ios-keep-device-conflict',
 )
@@ -282,7 +282,7 @@ def run_scenario(args, scenario):
                 try:
                     result = backend(expected, capture_output=True, text=True, timeout=10)
                 except subprocess.CalledProcessError as error:
-                    if step in ('delete-synced', 'ios-synced', 'conflict-flight-synced', 'kept-device', 'tailnumber-synced', 'device-synced', 'device-edited', 'device-refreshed', 'categories-synced', 'categories-refreshed', 'ground-signed') and 'AssertionError' in error.stderr:
+                    if step in ('delete-synced', 'ios-synced', 'conflict-flight-synced', 'kept-device', 'tailnumber-synced', 'device-synced', 'device-edited', 'device-refreshed', 'categories-synced', 'categories-refreshed', 'ground-signed', 'ground-rechecked', 'ground-replaced') and 'AssertionError' in error.stderr:
                         self.retry_later(error.stderr)
                         return
                     raise
@@ -362,7 +362,7 @@ def run_scenario(args, scenario):
         with (output / 'migrations.log').open('w') as log:
             command([sys.executable, args.django / 'manage.py', 'migrate', '--noinput'], stdout=log, stderr=subprocess.STDOUT, timeout=180)
         backend('categories-seed' if scenario == 'ios-aircraft-categories' else 'seed-validation' if scenario == 'flight-validation' else 'seed')
-        if scenario in ('ios-training-parity','android-training-parity','ios-training-accessibility'):
+        if scenario in ('ios-training-parity','android-training-parity','ios-training-accessibility','ios-training-offline','ios-ground-replacement','ios-training-visual'):
             backend('training-enable')
         api = start_api('django.log')
         metro = start([ROOT / 'node_modules/.bin/expo', 'start', '--go', '--localhost', '--port', args.metro_port], 'metro.log')

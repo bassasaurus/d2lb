@@ -1,0 +1,52 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil:
+    visible: Instructor Signature
+    timeout: 30000
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd
+- takeScreenshot: ground-instructor-signature-review
+- scrollUntilVisible:
+    element:
+      id: signature-drawing-area
+    direction: DOWN
+    visibilityPercentage: 80
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 25%, 65%
+          end: 70%, 75%
+          duration: 800
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          from:
+            id: signature-drawing-area
+          direction: RIGHT
+          duration: 1200
+- takeScreenshot: ground-drawn-signature
+- swipe:
+    start: 98%, 80%
+    end: 98%, 20%
+- swipe:
+    start: 98%, 80%
+    end: 98%, 20%
+- scrollUntilVisible:
+    element: I am the instructor named above.*
+    direction: DOWN
+    centerElement: true
+- tapOn: I am the instructor named above.*
+- scrollUntilVisible:
+    element: Sign Ground Training
+    direction: DOWN
+    centerElement: true
+- tapOn: Sign Ground Training
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Ground Training
+    timeout: 30000

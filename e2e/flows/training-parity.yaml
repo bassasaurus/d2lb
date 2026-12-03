@@ -68,6 +68,7 @@ appId: ${APP_ID}
     element:
       id: endorsement-pilot_name
     direction: DOWN
+    centerElement: true
 - waitForAnimationToEnd
 - tapOn:
     id: endorsement-pilot_name
@@ -79,11 +80,14 @@ appId: ${APP_ID}
 - assertVisible:
     id: endorsement-pilot_name
     text: Sample Student
-- tapOn: Done Editing
+- tapOn:
+    text: Done Editing
+    optional: true
 - scrollUntilVisible:
     element:
       id: endorsement-pilot_email
     direction: DOWN
+    centerElement: true
     visibilityPercentage: 100
 - waitForAnimationToEnd
 - tapOn:
@@ -96,11 +100,14 @@ appId: ${APP_ID}
 - assertVisible:
     id: endorsement-pilot_email
     text: student@example.invalid
-- tapOn: Done Editing
+- tapOn:
+    text: Done Editing
+    optional: true
 - scrollUntilVisible:
     element:
       id: endorsement-detail_2
     direction: DOWN
+    centerElement: true
     visibilityPercentage: 100
 - waitForAnimationToEnd
 - tapOn:
@@ -113,11 +120,14 @@ appId: ${APP_ID}
 - assertVisible:
     id: endorsement-detail_2
     text: '1.5'
-- tapOn: Done Editing
+- tapOn:
+    text: Done Editing
+    optional: true
 - scrollUntilVisible:
     element:
       id: endorsement-detail_1
     direction: DOWN
+    centerElement: true
     visibilityPercentage: 100
 - waitForAnimationToEnd
 - tapOn:
@@ -130,7 +140,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: endorsement-detail_1
     text: Weather and navigation
-- tapOn: Done Editing
+- tapOn:
+    text: Done Editing
+    optional: true
 - scrollUntilVisible:
     element: Sign On This Device
     direction: DOWN
@@ -146,6 +158,14 @@ appId: ${APP_ID}
 - setOrientation: LANDSCAPE_LEFT
 - waitForAnimationToEnd
 - takeScreenshot: ground-instructor-signature-review
+- runFlow:
+    when:
+      true: ${typeof OFFLINE_GROUND !== 'undefined' && OFFLINE_GROUND === '1'}
+    commands:
+      - runScript:
+          file: ../checkpoint.js
+          env:
+            STEP: ground-offline
 - scrollUntilVisible:
     element:
       id: signature-drawing-area
@@ -190,6 +210,41 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: Ground Training
     timeout: 30000
+- runFlow:
+    when:
+      true: ${typeof OFFLINE_GROUND !== 'undefined' && OFFLINE_GROUND === '1'}
+    commands:
+      - extendedWaitUntil:
+          visible: Signature Pending Sync
+          timeout: 30000
+      - takeScreenshot: ground-signature-queued-offline
+      - runScript:
+          file: ../checkpoint.js
+          env:
+            STEP: ground-queued
+      - stopApp
+      - launchApp:
+          clearState: false
+      - openLink: ${EXPO_URL}
+      - extendedWaitUntil:
+          visible: New Flight
+          timeout: 120000
+      - tapOn: Open navigation menu
+      - scrollUntilVisible:
+          element:
+            id: drawer-Training
+          direction: DOWN
+          centerElement: true
+      - tapOn:
+          id: drawer-Training
+      - extendedWaitUntil:
+          visible: Signature Pending Sync
+          timeout: 30000
+      - takeScreenshot: ground-signature-persisted-offline
+      - runScript:
+          file: ../checkpoint.js
+          env:
+            STEP: ground-reconnect
 - runScript:
     file: ../checkpoint.js
     env:
