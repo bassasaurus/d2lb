@@ -1,3 +1,4 @@
+import { usePlatformHeaderOptions } from '../components/PlatformChrome';
 import AppHeaderTitle from '../components/AppHeaderTitle';
 import ProfileEditScreen from '../profile/ProfileEditScreen';
 import { recordScreen } from '../monitoring';
@@ -10,11 +11,12 @@ import Text from '../components/AppText';
 import WhatsNew from '../components/WhatsNew';
 import ProfileStackNavigator from './ProfileStackNavigator';
 import TrainingStackNavigator from './TrainingStackNavigator';
+import {lessonApi} from '../lessons/lessonApi';
 import { withScrollOverflow } from '../components/OverflowLists';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 import React, { useContext, useEffect, useState } from "react";
-import { StyleSheet, Alert, View, Pressable } from "react-native";
+import { StyleSheet, Alert, View, Pressable, DeviceEventEmitter, AppState } from "react-native";
 import { flightScope, flightStore } from "../storage/flights";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -71,7 +73,23 @@ const Root = createStackNavigator();
 
 function DrawerNavigator({ navigation }) {
   const { colors, navigationTheme } = useAppTheme();
+  const platformHeader = usePlatformHeaderOptions();
   const Context = useContext(AppContext);
+  const [instructorEnabled,setInstructorEnabled]=useState(false);
+  useEffect(()=>{
+    let live=true,generation=0;
+    const refresh=async()=>{
+      const current=++generation;
+      try{const client=await lessonApi(),result=await client.instructorAvailability();
+        if(live && current===generation && await client.current())setInstructorEnabled(!!result.enabled);
+      }catch{/* Keep the last confirmed availability during a connection interruption. */}
+    };
+    setInstructorEnabled(false);
+    if(Context.isSignedInValue)refresh();
+    const settings=DeviceEventEmitter.addListener('instructor-settings-updated',refresh);
+    const app=AppState.addEventListener('change',state=>{if(state==='active' && Context.isSignedInValue)refresh();});
+    return()=>{live=false;settings.remove();app.remove();};
+  },[Context.isSignedInValue]);
   const version = formatAppVersion({
     projectVersion: Constants.expoConfig?.version,
     nativeVersion: Application.nativeApplicationVersion,
@@ -88,12 +106,17 @@ function DrawerNavigator({ navigation }) {
       <View style={styles.container}>
         <OverflowDrawerContentScrollView {...props} style={styles.container}>
           {props.state.routes.map((route, index) => {
+            if(route.name==='Instructor Records' && !instructorEnabled)return null;
             const focused = index === props.state.index;
             const options = props.descriptors[route.key].options;
             const title = options.title || route.name;
             const rules = drawerRules[route.name];
             const onPress = () => {
               const event = props.navigation.emit({ type: 'drawerItemPress', target: route.key, canPreventDefault: true });
+              if(!event.defaultPrevented && ['Training','Instructor Records'].includes(route.name)){
+                props.navigation.navigate(route.name,{screen:'TrainingHome',params:{activeTab:route.name==='Training'?'endorsements':'instructor',instructorSection:'endorsements'}});
+                props.navigation.closeDrawer();return;
+              }
               if (!event.defaultPrevented) props.navigation.dispatch({
                 ...(focused ? DrawerActions.closeDrawer() : CommonActions.navigate(route.name, route.params)),
                 target: props.state.key,
@@ -178,14 +201,15 @@ function DrawerNavigator({ navigation }) {
   if (Context.isSignedInValue) {
     return (
       <NavigationContainer theme={navigationTheme} onStateChange={recordScreen}>
-        <Root.Navigator screenOptions={{ headerShown: false, headerTitle: AppHeaderTitle }}>
+        <Root.Navigator screenOptions={{ ...platformHeader, headerShown: false, headerTitle: AppHeaderTitle }}>
           <Root.Screen name="MainDrawer">
-            {() => <Drawer.Navigator screenOptions={{ headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton /> }} drawerContent={(props) => <LogoutContent {...props} />}>
+            {() => <Drawer.Navigator screenOptions={{ ...platformHeader, headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton /> }} drawerContent={(props) => <LogoutContent {...props} />}>
               <Drawer.Screen name="Logbook" component={FlightStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="Aircraft" component={AircraftStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="Totals & Stats" component={StatsScreen} />
               <Drawer.Screen name="Recency" component={RecencyScreen} />
               <Drawer.Screen name="Training" component={TrainingStackNavigator} options={{headerShown:false}} />
+              <Drawer.Screen name="Instructor Records" component={TrainingStackNavigator} options={{headerShown:false}} />
               <Drawer.Screen name="Profile" component={ProfileStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="ManageReminders" component={ManageRemindersScreen} initialParams={{ group: 'regulatory' }} options={{ title: 'Reminders' }} />
               <Drawer.Screen name="ManageMilestones" component={ManageRemindersScreen} initialParams={{ group: 'milestones' }} options={{ title: 'Milestones' }} />

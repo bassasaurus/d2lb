@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, DeviceEventEmitter } from 'react-native';
 import Card from '../components/Card';
 import MonthYearPicker from './MonthYearPicker';
 import Text from '../components/AppText';
@@ -58,7 +58,7 @@ export default function InstructorFeaturesCard() {
       if (await flightScope() !== scope) return;
       const { data } = await api.patch('/api/mobile/instructor-settings/', instructorSettingsPayload(values, attested), { ...INSTRUCTOR_SETTINGS_CONFIG, pinnedToken: token });
       if (generation.current !== version || account.current !== scope || await flightScope() !== scope) return;
-      setValues(data);setSaved(data);setAttested(false);
+      setValues(data);setSaved(data);setAttested(false);DeviceEventEmitter.emit('instructor-settings-updated');
     } catch (failure) {
       if (generation.current === version && account.current === scope) setMessage(failure.response?.status === 400
         ? Object.values(failure.response.data).flat().join(' ')

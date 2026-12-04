@@ -18,7 +18,7 @@ import { classDisplay } from './classification.mjs';
 import { flagApplicable, engineRequired } from './characteristics.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 import RecordActions from '../components/RecordActions';
-import BottomCreateButton from '../components/BottomCreateButton';
+import { FloatingCreateAction, useCreateActionClearance } from '../components/PlatformChrome';
 
 async function aircraftUsage(scope, aircraftType) {
   const store = await flightStore();
@@ -37,6 +37,7 @@ async function serverAllowsDeletion(id, signal) {
 
 export default function AircraftDetailScreen({ route, navigation }) {
   const { styles: STYLES } = useAppTheme();
+  const actionClearance = useCreateActionClearance('New Tailnumber');
   const { width } = useWindowDimensions();
   const columns = Math.max(2, Math.min(4, Math.floor((width - 32) / 105)));
   const [item, setItem] = useState(route.params.item);
@@ -115,11 +116,11 @@ export default function AircraftDetailScreen({ route, navigation }) {
     }
   };
   const update = () => navigation.navigate('AircraftForm', { item });
-  return <SafeAreaView edges={['bottom']} style={{ flex: 1, paddingHorizontal: 12, backgroundColor: STYLES.itemBackground }}>
+  return <SafeAreaView edges={['left', 'right']} style={{ flex: 1, paddingHorizontal: 12, backgroundColor: STYLES.itemBackground }}>
     <ScrollView style={{ flexGrow: 0, maxHeight: '65%', marginTop: 12 }}>
     <Card>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
-      <Text style={{ fontSize: 24, fontWeight: '600', flexShrink: 1 }}>{item.aircraft_type}</Text>
+      <Text color={STYLES.blue} style={{ fontSize: 24, fontWeight: '600', flexShrink: 1 }}>{item.aircraft_type}</Text>
       <Text style={{ color: STYLES.muted }}>{tailnumbers.length} Tailnumbers</Text>
     </View>
     <Text>Category: {CATEGORY_CHOICES.find(([key]) => key === item.aircraft_category)?.[1] || 'Not recorded'}</Text>
@@ -146,7 +147,7 @@ export default function AircraftDetailScreen({ route, navigation }) {
     {tailnumbers.length === 0 && <Text style={{ color: STYLES.muted }}>No tailnumbers saved for this aircraft.</Text>}
     {tailnumbers.length > 0 && <View style={{ flex: 1 }}>
       <ScrollView nestedScrollEnabled persistentScrollbar style={{ flex: 1 }}
-        contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        overflowIndicatorInsets={{ after: actionClearance }} contentContainerStyle={{ paddingBottom: actionClearance, flexDirection: 'row', flexWrap: 'wrap' }}>
         {[...tailnumbers].sort((a, b) => a.registration.localeCompare(b.registration, 'en', { numeric: true, sensitivity: 'base' })).map((tail, index) =>
           <TouchableOpacity key={tail.local_id || tail.id} accessibilityRole="button" accessibilityLabel={`View ${tail.registration}`}
             onPress={() => tail.needs_attention ? reviewRecord(navigation, 'tailnumber', tail) : navigation.navigate('TailnumberDetail', { item: tail })}
@@ -161,7 +162,7 @@ export default function AircraftDetailScreen({ route, navigation }) {
       </ScrollView>
     </View>}
     </Card>
-    <BottomCreateButton title="New Tailnumber" horizontalPadding={0}
+    <FloatingCreateAction title="New Tailnumber" testID="new-tailnumber-action"
       onPress={() => navigation.navigate('AircraftTailnumberCreate', { aircraft_type: item.aircraft_type, fromAircraft: true })} />
   </SafeAreaView>;
 }

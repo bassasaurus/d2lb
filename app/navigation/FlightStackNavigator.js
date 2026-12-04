@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+import { usePlatformHeaderOptions } from '../components/PlatformChrome';
 import AppHeaderTitle from '../components/AppHeaderTitle';
 import NavigationMenuButton from '../components/NavigationMenuButton';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -18,6 +20,7 @@ const Stack = createStackNavigator();
 
 function FlightStackNavigator() {
   const { colors } = useAppTheme();
+  const platformHeader = usePlatformHeaderOptions();
 
 
   const forFade = ({ current }) => ({
@@ -27,16 +30,16 @@ function FlightStackNavigator() {
   });
 
   return (
-    <Stack.Navigator screenOptions={{ headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton mainPage={{ route: 'FlightList', label: 'Logbook' }} /> }}>
+    <Stack.Navigator screenOptions={{ ...platformHeader, headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton mainPage={{ route: 'FlightList', label: 'Logbook' }} /> }}>
       <Stack.Screen
         name='FlightList'
         component={FlightListScreen}
         options={{
           title: "Logbook",
-          cardStyleInterpolator: forFade,
+          // Keep glass ancestors opaque during iOS transitions.
+          cardStyleInterpolator: Platform.OS === 'ios' ? undefined : forFade,
           cardStyle: { backgroundColor: colors.background },
-          headerShown: true,
-          headerLeft: () => <NavigationMenuButton testID="logbook-menu" />,
+          headerShown: false,
         }}
       />
 
@@ -46,7 +49,8 @@ function FlightStackNavigator() {
         options={{
           title: "Detail",
           headerBackTestID: "flight-detail-back",
-          cardStyleInterpolator: forFade,
+          // Keep glass ancestors opaque during iOS transitions.
+          cardStyleInterpolator: Platform.OS === 'ios' ? undefined : forFade,
           cardStyle: { backgroundColor: colors.background },
         }}
       />
@@ -58,7 +62,8 @@ function FlightStackNavigator() {
         component={FlightCreateScreen}
         options={{
           title: "New Flight",
-          cardStyleInterpolator: forFade,
+          // Keep glass ancestors opaque during iOS transitions.
+          cardStyleInterpolator: Platform.OS === 'ios' ? undefined : forFade,
           cardStyle: { backgroundColor: colors.background },
         }}
       />
@@ -68,7 +73,8 @@ function FlightStackNavigator() {
         component={FlightUpdateScreen}
         options={{
           title: "Update",
-          cardStyleInterpolator: forFade,
+          // Keep glass ancestors opaque during iOS transitions.
+          cardStyleInterpolator: Platform.OS === 'ios' ? undefined : forFade,
           cardStyle: { backgroundColor: colors.background },
         }}
       />
@@ -84,7 +90,8 @@ function FlightStackNavigator() {
         component={TailnumberCreateScreen}
         options={{
           title: "New Tailnumber",
-          cardStyleInterpolator: forFade,
+          // Keep glass ancestors opaque during iOS transitions.
+          cardStyleInterpolator: Platform.OS === 'ios' ? undefined : forFade,
           cardStyle: { backgroundColor: colors.background },
         }}
       />

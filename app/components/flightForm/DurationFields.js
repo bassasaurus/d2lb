@@ -50,7 +50,7 @@ export default function DurationFields({ values, errors, handleBlur, setFieldVal
       accessibilityLabel={legEntryVisible ? 'Hide leg duration' : 'Show leg duration'}
       accessibilityState={{ expanded: legEntryVisible }}
       testID="flight-leg-plus"
-      style={{ minWidth: 44, minHeight: 44, alignItems: 'center', paddingTop: 15 }}
+      style={{ minWidth: 44, minHeight: 44, alignItems: 'center', paddingTop: 11 }}
       onPress={() => setLegEntryVisible(visible => !visible)}>
       <MaterialCommunityIcons name="plus" size={30}
         color={legEntryVisible && canAddLeg(values.duration) ? STYLES.black : STYLES.success} />
@@ -71,7 +71,7 @@ export default function DurationFields({ values, errors, handleBlur, setFieldVal
     {legEntryVisible && canAddLeg(values.duration) &&
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add leg time to duration"
         testID="flight-leg-equals"
-        style={{ minWidth: 44, minHeight: 44, alignItems: 'center', paddingTop: 15 }}
+        style={{ minWidth: 44, minHeight: 44, alignItems: 'center', paddingTop: 11 }}
         onPress={() => {
         if (!canAddLeg(values.duration)) return;
         const total = ((Math.round(Number(values.duration) * 10)
@@ -88,7 +88,7 @@ export default function DurationFields({ values, errors, handleBlur, setFieldVal
     {lastLegAddition && String(values.duration) === lastLegAddition.total &&
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Undo added leg time"
         testID="flight-leg-undo"
-        style={{ minWidth: 44, minHeight: 44, alignItems: 'center', paddingTop: 15, marginLeft: 'auto' }}
+        style={{ minWidth: 44, minHeight: 44, alignItems: 'center', paddingTop: 11, marginLeft: 'auto' }}
         onPress={() => {
           setFieldValue('duration', lastLegAddition.before);
           setLegAdditions(history => history.slice(0, -1));

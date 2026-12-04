@@ -58,6 +58,8 @@ for (const [name, colors] of Object.entries(PALETTES)) {
         assert.ok(contrast(colors[background], colors[foreground]) >= 4.5, `${foreground} on ${background}`);
       }
     }
+    assert.ok(contrast(colors.chromeSurface, colors.text) >= 4.5, 'Header title contrast');
+    assert.ok(contrast(colors.actionContainer, colors.onActionContainer) >= 4.5, 'Material action contrast');
     assert.equal(colors.selected, colors.drawerSelected);
     assert.equal(colors.selectedText, colors.drawerSelectedText);
     assert.ok(contrast(colors.selected, colors.selectedText) >= 4.5, 'Selected option contrast');

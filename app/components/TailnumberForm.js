@@ -1,3 +1,4 @@
+import { FORM_SPACING } from '../theme/layout.mjs';
 import { formFeedback } from '../forms/errorFeedback.mjs';
 import FormKeyboardAvoidingView from './FormKeyboardAvoidingView';
 import PrimaryActionButton from './PrimaryActionButton';
@@ -61,14 +62,14 @@ export default function TailnumberForm({ initialValues, method, onSaved, aircraf
             onChangeText={value => setFieldValue('registration', value.toUpperCase().replace(/\s/g, ''))}
             isValid={Boolean(values.registration) && !errors.registration} autoCorrect={false} autoCapitalize="characters" />
           {(errors.registration || !values.registration) && <Text style={styles.error}>{errors.registration || 'Required'}</Text>}
-          <Text style={{ color: STYLES.muted, marginTop: 12 }}>{initialValues.id ? 'A connection is required to update this tailnumber.' : 'Saved on this device first; uploads when connected.'}</Text>
+          <Text style={{ color: STYLES.muted, marginTop: 8 }}>{initialValues.id ? 'A connection is required to update this tailnumber.' : 'Saved on this device first; uploads when connected.'}</Text>
         </>}
       </DraftForm>
   </FormKeyboardAvoidingView>;
 }
 const createStyles = STYLES => StyleSheet.create({
   heading: { fontSize: 20, fontWeight: '600' },
-  label: { fontWeight: '600', marginTop: 16 }, rules: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  label: { fontWeight: '600', marginTop: FORM_SPACING.section }, rules: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   rule: { minHeight: 44, padding: 12, borderWidth: 1, borderColor: STYLES.grey, borderRadius: 5 },
-  selected: { borderColor: STYLES.blue, backgroundColor: STYLES.selected }, error: { color: STYLES.danger, marginTop: 8 },
+  selected: { borderColor: STYLES.blue, backgroundColor: STYLES.selected }, error: { color: STYLES.danger, marginTop: 4 },
 });

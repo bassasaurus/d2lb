@@ -1,3 +1,4 @@
+import { PlatformHeaderBar } from '../components/PlatformChrome';
 import PrimaryActionButton from '../components/PrimaryActionButton';
 import React, { useCallback, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -34,10 +35,8 @@ export default function SignatureScreen({ route, navigation }) {
       .catch(() => setOrientationError('Automatic rotation is unavailable. You can still sign below.'));
     return () => { rotating.then(() => ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)).catch(() => {}); };
   }, []));
-  return <SafeAreaView edges={['left', 'right', 'bottom', 'top']} style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: 8 }}>
-    <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-      <Text size={18} weight="600" style={{ textAlign: 'center' }}>Capture Signature</Text>
-    </View>
+  return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: 8 }}>
+    <PlatformHeaderBar title="Capture Signature" />
     <DraftForm contentStyle={{ flex: 1 }} kind="profile-signature" recordKey="signature" initialValues={{ strokes: [], showExisting: true, revision: route.params.revision }}
       draftHandle={draftHandle} savedNavigation={savedNavigation} onSubmit={async (values, helpers) => {
         if (!values.strokes.length) { helpers.setStatus('Draw your signature before saving.'); helpers.setSubmitting(false); return; }

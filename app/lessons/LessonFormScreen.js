@@ -26,7 +26,7 @@ export default function LessonFormScreen({route,navigation}) {
   const wide=width/fontScale>=768;
   const inputHeight=Math.max(48,Math.ceil(22*fontScale)+20);
   const {flightId,localId,kind,issuing:initialIssuing=false}=route.params;
-  const [issuing,setIssuing]=useState(initialIssuing);
+  const issuing=initialIssuing;
   const [keyboardShown,setKeyboardShown]=useState(false);
   useEffect(()=>{
     const show=Keyboard.addListener('keyboardDidShow',()=>setKeyboardShown(true));
@@ -37,7 +37,7 @@ export default function LessonFormScreen({route,navigation}) {
   const formal=Boolean(kind);
   const [signingMethod,setSigningMethod]=useState(issuing?'account':'email');
   const context=route.params.context || {};
-  const contextKey=JSON.stringify(context);
+  const contextKey=JSON.stringify(formal?context:{...context,issuing_instructor:issuing});
   const [schema,setSchema]=useState(null),[values,setValues]=useState(null),[preview,setPreview]=useState(null);
   const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0),[loadRetry,setLoadRetry]=useState(0);
   useEffect(()=>{if(focused && settingsVisited.current){settingsVisited.current=false;refreshSettings.current=true;setLoadRetry(v=>v+1);}},[focused]);
@@ -66,19 +66,25 @@ export default function LessonFormScreen({route,navigation}) {
     },350);
     return()=>{active=false;clearTimeout(timer);controller.abort();};
   },[flightId,kind,formal,issuing,contextKey,valuesKey,values,focused,retry]);
-  const fixedMode=Boolean(context.edit_invitation_id || context.replace_id);
-  const switchMode=()=>{if(busy || fixedMode)return;modeDrafts.current[String(issuing)]=values;setSigningMethod('email');setIssuing(value=>!value);};
   const edit=(name,value)=>{setValues(current=>({...current,[name]:value}));setPreview(null);setMessage('');};
   const send=async()=>{
     if(!lessonCanSend(values,preview,busy) || working.current)return;
     working.current=true;setBusy(true);setMessage('');
     try{
-      const result=await (formal?client.current.endorsementSend(kind,values,issuing,signingMethod,JSON.parse(contextKey)):client.current.send(flightId,JSON.parse(contextKey),values));
-      if(formal && issuing && signingMethod==='account'){
-        if(mounted.current && await client.current.current())navigation.replace('InstructorSign',{id:result.invitation_id,returnTab:kind==='GND'?'ground':'instructor'});
+      const result=await (formal?client.current.endorsementSend(kind,values,issuing,signingMethod,JSON.parse(contextKey)):client.current.send(flightId,JSON.parse(contextKey),values,signingMethod));
+      if(issuing && signingMethod==='account'){
+        if(mounted.current && await client.current.current()){
+          const params={id:result.invitation_id,returnTab:'instructor',returnSection:kind==='GND'?'ground':formal?'endorsements':'lessons'};
+          if(formal)navigation.replace('InstructorSign',params);
+          else {navigation.popTo('LessonDetails',{localId,flightId});navigation.navigate('Training',{screen:'InstructorSign',params});}
+        }
         return;
       }
-      if(mounted.current && await client.current.current())navigation.popTo(formal?'TrainingHome':'LessonDetails',formal?{invitationSent:true,activeTab:kind==='GND'?'ground':issuing?'instructor':'endorsements'}:{localId,flightId});
+      if(mounted.current && await client.current.current()){
+        const params={invitationSent:true,instructorSection:kind==='GND'?'ground':formal?'endorsements':'lessons',focusGround:kind==='GND' && issuing,activeTab:issuing?'instructor':kind==='GND'?'ground':formal?'endorsements':'lessons'};
+        if(navigation.getState().routeNames.includes('TrainingHome'))navigation.popTo('TrainingHome',params);
+        else {navigation.popTo('LessonDetails',{localId,flightId});navigation.navigate('Training',{screen:'TrainingHome',params});}
+      }
     }catch(error){if(mounted.current){
       if(error.response?.data?.fields)setPreview({...error.response.data,valuesKey});
       setMessage(typeof error.response?.data?.detail==='string'?error.response.data.detail:'Could Not Confirm the Request. Your Details Are Still Here. Retry When Connected.');
@@ -89,7 +95,7 @@ export default function LessonFormScreen({route,navigation}) {
   const renderField=field=>{
         const error=preview?.errors?.[field.name]?.map(item=>item.message).join(' ');
         const value=values[field.name] ?? '';
-        return <View key={field.name} style={{marginTop:14}}>
+        return <View key={field.name} style={{marginTop:8}}>
           <Text weight="600" style={{marginBottom:4}}>{field.label}</Text>
           {field.readonly ? <Text>{field.choices.find(([key])=>key===value)?.[1] || field.display_value || value}</Text>
             : field.type==='date' ? <EndorsementDateField label={field.label} value={value} disabled={busy} invalid={!!error || (field.required && !value)} maxToday={field.max_today} onChange={value=>edit(field.name,value)} />
@@ -115,29 +121,28 @@ export default function LessonFormScreen({route,navigation}) {
       {!schema && <><Text style={{marginTop:8}}>{message || 'Loading…'}</Text>{!!message && <PlatformActionButton title="Retry" onPress={()=>setLoadRetry(value=>value+1)} />}</>}
       {schema && <View style={{flexDirection:wide?'row':'column',gap:wide?20:0,alignItems:wide?'center':undefined}}>
         <View style={{flex:wide?1:undefined,minWidth:0}}>{sectionFields('training').filter(field=>field.name==='completed_date').map(renderField)}</View>
-        {formal && schema.instructor_features_enabled && <View style={{flex:wide?1:undefined,marginTop:14}}><Checkbox label="I Am the Issuing Instructor" multiline labelSize={18} isChecked={issuing} disabled={busy || fixedMode} onPress={switchMode} /></View>}
       </View>}
-      {schema && <View style={{flexDirection:wide?'row':'column',gap:wide?20:16}}>
+      {schema && <View style={{flexDirection:wide?'row':'column',gap:wide?20:8}}>
         <View style={{flex:wide?1:undefined,minWidth:0}}>
-          {!!sectionFields('pilot').length && <Text accessibilityRole="header" size={18} weight="600" style={{marginTop:20}}>Pilot / Student</Text>}
+          {!!sectionFields('pilot').length && <Text accessibilityRole="header" size={18} weight="600" style={{marginTop:10}}>Pilot / Student</Text>}
           {sectionFields('pilot').sort((a,b)=>{const order=['pilot_name','pilot_grade','pilot_certificate','pilot_email','aircraft_model'];return (order.includes(a.name)?order.indexOf(a.name):99)-(order.includes(b.name)?order.indexOf(b.name):99);}).map(renderField)}
           {sectionFields('training').filter(field=>field.name!=='completed_date').map(renderField)}
         </View>
         <View style={{flex:wide?1:undefined,minWidth:0}}>
-          {!!sectionFields('instructor').length && <Text accessibilityRole="header" size={18} weight="600" style={{marginTop:20}}>{schema.instructor_heading || 'Instructor'}</Text>}
+          {!!sectionFields('instructor').length && <Text accessibilityRole="header" size={18} weight="600" style={{marginTop:10}}>{schema.instructor_heading || 'Instructor'}</Text>}
           {sectionFields('details').map(renderField)}
           {sectionFields('instructor').map(renderField)}
         </View>
       </View>}
       {!!preview?.errors?.__all__ && <Text color={colors.danger}>{preview.errors.__all__.map(item=>item.message).join(' ')}</Text>}
-      {!!message && <Text color={colors.danger} accessibilityLiveRegion="polite" style={{marginTop:12}}>{message}</Text>}
+      {!!message && <Text color={colors.danger} accessibilityLiveRegion="polite" style={{marginTop:10}}>{message}</Text>}
       {!!message && schema && <PlatformActionButton title="Retry Validation" variant="text" onPress={()=>setRetry(value=>value+1)} />}
-      {formal && issuing && schema && <View style={{marginTop:12}}>
+      {issuing && schema?.instructor_features_enabled && <View style={{marginTop:10}}>
         <Text weight="600" style={{marginBottom:4}}>Signing Method</Text>
         <View style={{flexDirection:'row',gap:12,flexWrap:'wrap'}}>{[['account','Sign On This Device'],['email','Send a Signing Link']].map(([key,label])=><Checkbox key={key} role="radio" label={label} multiline disabled={busy} isChecked={signingMethod===key} onPress={()=>setSigningMethod(key)} />)}</View>
       </View>}
-      {formal && schema && signingMethod==='email' && <Text size={13} color={colors.muted} style={{marginTop:12}}>The Instructor Receives a Private Link to Review and Sign. The Link Expires in 24 Hours.</Text>}
-      {schema && <View style={{marginTop:16,borderTopWidth:1,borderTopColor:colors.border,paddingTop:12}}>
+      {formal && schema && signingMethod==='email' && <Text size={13} color={colors.muted} style={{marginTop:10}}>The Instructor Receives a Private Link to Review and Sign. The Link Expires in 24 Hours.</Text>}
+      {schema && <View style={{marginTop:10,borderTopWidth:1,borderTopColor:colors.border,paddingTop:8}}>
         <Text weight="600">{kind==='GND'?'Ground Training Preview':formal?'Endorsement Preview':'Lesson Preview'}</Text>
         <Text style={{marginTop:8}}>{preview?.preview_body || schema.preview_body}</Text>
         <Text size={13} color={colors.muted} style={{marginTop:8}}>{preview?.preview_credentials || schema.preview_credentials}</Text>

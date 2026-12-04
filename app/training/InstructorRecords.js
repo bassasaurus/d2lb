@@ -1,3 +1,5 @@
+import InstructorFlightLessons from './InstructorFlightLessons';
+import GroundTraining from './GroundTraining';
 import React from 'react';
 import {View,Pressable} from 'react-native';
 import Card from '../components/Card';
@@ -7,11 +9,16 @@ import {formatDate} from '../formatting/dates.mjs';
 import {useAppTheme} from '../theme/ThemeProvider';
 import EndorsementTitle from './EndorsementTitle';
 import PendingEndorsement from './PendingEndorsement';
+import TrainingTabs from './TrainingTabs';
 
-export default function InstructorRecords({data,navigation,onRefresh}) {
+export default function InstructorRecords({data,navigation,onRefresh,section,onSectionChange,refreshToken}) {
   const {colors}=useAppTheme();
-  const summary=data.test_result_summary,progress=data.gold_seal_progress;
+  const summary=data?.test_result_summary,progress=data?.gold_seal_progress;
   return <>
+    <TrainingTabs label="Instructor Record Types" value={section} onChange={onSectionChange}
+      tabs={[['endorsements','Endorsements Given'],['lessons','Flight Training','Flight Lessons Given'],['ground','Ground Training','Ground Training Given']]} />
+    {section==='lessons'?<InstructorFlightLessons navigation={navigation} refreshToken={refreshToken} />:section==='ground'?<GroundTraining navigation={navigation} refreshToken={refreshToken} issued />:!data?<Card><Text>Loading Endorsements Given…</Text></Card>:<>
+
     <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8,marginVertical:8}}>
       <Text weight="600" style={{flex:1}}>Endorsements You've Issued</Text>
       <View><Text style={{textAlign:'right'}}>Pass {summary.total?`${summary.passed_percent}%`:'—'}</Text>
@@ -35,5 +42,6 @@ export default function InstructorRecords({data,navigation,onRefresh}) {
       <Text size={12} color={colors.muted}>Retain Through {row.retain_until}</Text>
     </Card>)}
     {!data.endorsements.length && !data.invitations.length && <Card><Text>No Issued Endorsements Yet.</Text></Card>}
+    </>}
   </>;
 }

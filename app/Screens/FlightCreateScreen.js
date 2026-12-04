@@ -76,7 +76,7 @@ function FlightCreateScreen() {
     <FlightForm commitDateOnSelection method={create} initialValues={initialValues} noDefaultAircraft={!defaults.type}
       onEnterLessonDetails={item => navigation.replace('LessonDetails', {localId:item.local_id,startNew:true})}
       onDraftSaved={() => navigation.popTo("FlightList")}
-      onChooseDefault={() => navigation.navigate('Profile')} onSaved={() => navigation.popTo("FlightList")}></FlightForm>
+      onChooseDefault={() => navigation.navigate('Settings')} onSaved={() => navigation.popTo("FlightList")}></FlightForm>
   );
 }
 

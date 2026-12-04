@@ -1,3 +1,4 @@
+import { FORM_SPACING } from '../theme/layout.mjs';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import { useFormikContext } from 'formik';
@@ -65,7 +66,7 @@ export default function RouteInput({ onCheck }) {
         handleBlur('route')(event);
       }} maxLength={50} selectionColor={colors.primary}
       style={{ height: Platform.OS === 'android' ? undefined : textInputHeight(fontScale), minHeight: textInputHeight(fontScale),
-        paddingVertical: Platform.OS === 'android' ? 8 : undefined, textAlignVertical: 'center', marginTop: 10, borderWidth: 1, borderRadius: 5, paddingHorizontal: 10,
+        paddingVertical: Platform.OS === 'android' ? 8 : undefined, textAlignVertical: 'center', marginTop: FORM_SPACING.field, borderWidth: 1, borderRadius: 5, paddingHorizontal: 10,
         textAlign: 'left', backgroundColor: colors.surface, color: colors.text, borderColor: invalid.size || errors.route ? colors.danger : colors.border }}>
       <Text>{normalizeRoute(values.route, { editing: true }).split(/([^A-Z0-9]+)/).map((part, index) => <Text key={index} style={{ color: invalid.has(part) ? colors.danger : colors.text }}>{part}</Text>)}</Text>
     </TextInput>

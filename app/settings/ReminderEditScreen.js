@@ -283,7 +283,7 @@ export default function ReminderEditScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  heading: { marginTop: 16 },
+  heading: { marginTop: 10 },
   choice: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 12, paddingVertical: 10, marginTop: 8, borderRadius: 10, borderWidth: 1 },
 });

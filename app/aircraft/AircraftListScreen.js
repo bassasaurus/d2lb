@@ -14,11 +14,12 @@ import { selectedDefaultType, aircraftWithDefault } from '../storage/flightDefau
 import { flightScope, flightStore } from '../storage/flights';
 import syncFlightData from '../api/syncFlightData';
 import { useAppTheme } from '../theme/ThemeProvider';
-import BottomCreateButton from '../components/BottomCreateButton';
+import { FloatingCreateAction, useCreateActionClearance } from '../components/PlatformChrome';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AircraftListScreen({ navigation }) {
   const { styles: STYLES } = useAppTheme();
+  const actionClearance = useCreateActionClearance('New Aircraft');
   const [rows, setRows] = useState([]);
   const [tailnumberCounts, setTailnumberCounts] = useState({});
   const [deletions, setDeletions] = useState([]);
@@ -81,7 +82,7 @@ export default function AircraftListScreen({ navigation }) {
     });
     return () => { active = false; unsubscribe(); refresh.current = null; setDefaultScope(null); };
   }, []));
-  return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, paddingHorizontal: 12, paddingTop: 12, backgroundColor: STYLES.itemBackground }}>
+  return <SafeAreaView edges={['left', 'right']} style={{ flex: 1, paddingHorizontal: 12, paddingTop: 12, backgroundColor: STYLES.itemBackground }}>
     {status.trim() ? <Text style={{ paddingVertical: 12, textAlign: 'center' }} accessibilityLiveRegion="polite">{status}</Text> : null}
     {defaultIssue && <Card compact style={{ marginBottom: 6 }}>
       <Text weight="600">Default aircraft</Text>
@@ -91,12 +92,12 @@ export default function AircraftListScreen({ navigation }) {
       <Text>{item.aircraft_type} · Deletion requested</Text>
       <RecordIssue item={item} kind="aircraft" navigation={navigation} />
     </Card>)}
-    <FlatList data={aircraftWithDefault(rows, defaultType)} keyExtractor={item => item.local_id} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); refresh.current?.(); }} />}
+    <FlatList contentContainerStyle={{ paddingBottom: actionClearance }} overflowIndicatorInsets={{ after: actionClearance }} data={aircraftWithDefault(rows, defaultType)} keyExtractor={item => item.local_id} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); refresh.current?.(); }} />}
       ListEmptyComponent={<Text>No aircraft saved yet. Add an aircraft or pull down while connected.</Text>}
       extraData={[defaultType, defaultScope, tailnumberCounts]}
       renderItem={({ item }) => <AircraftListCard item={item} navigation={navigation}
         tailnumberCount={defaultScope ? tailnumberCounts[item.aircraft_type] || 0 : null}
         scope={defaultScope ? aircraftScope(defaultScope) : undefined} />} />
-    <BottomCreateButton title="New Aircraft" horizontalPadding={0} onPress={() => navigation.navigate('AircraftForm')} />
+    <FloatingCreateAction title="New Aircraft" testID="new-aircraft-action" onPress={() => navigation.navigate('AircraftForm')} />
   </SafeAreaView>;
 }
