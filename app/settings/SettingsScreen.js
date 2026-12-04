@@ -20,14 +20,18 @@ export default function SettingsScreen({ navigation }) {
     persistentScrollbar={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
     contentContainerStyle={{ padding: 12, paddingBottom: 12 + (Platform.OS === 'android' ? insets.bottom : 0), flexGrow: 1 }}>
     <Card style={{ marginBottom: 12 }}>
-    <Text accessibilityRole="header" size={18} weight="600" style={{ marginBottom: 12 }}>Appearance</Text>
-    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, marginBottom: 4 }}>
+      <Text accessibilityRole="header" size={18} weight="600">Appearance</Text>
+      <PlatformActionButton title="Theme Color" variant="text" onPress={() => navigation.navigate('ThemeColor')}
+        style={{ minHeight: 44, marginVertical: 0, paddingVertical: 6, paddingHorizontal: 8 }} />
+    </View>
+    <View style={{ flexDirection: 'row', gap: 8 }}>
       {choices.map(([key, label]) => {
         const selected = preference === key;
         return <Pressable key={key} accessibilityRole="radio"
           accessibilityState={{ checked: selected, disabled: saving }} disabled={saving}
           onPress={() => setPreference(key).catch(() => Alert.alert('Appearance not saved', 'Please try again. Your previous setting is unchanged.'))}
-          style={{ flex: 1, minHeight: 48, paddingHorizontal: 4, paddingVertical: 8, borderWidth: 1, borderRadius: 10,
+          style={{ flex: 1, minHeight: 44, paddingHorizontal: 4, paddingVertical: 6, borderWidth: 1, borderRadius: 10,
             alignItems: 'center', justifyContent: 'center', borderColor: selected ? colors.selectedBorder : colors.border,
             backgroundColor: selected ? colors.selected : colors.surface }}>
           <Text color={selected ? colors.selectedText : colors.text} size={17} weight="600" style={{ textAlign: 'center' }}>{label}</Text>
