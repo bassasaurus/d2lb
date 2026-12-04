@@ -8,7 +8,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Card from '../components/Card';
 import { ScrollView } from '../components/OverflowLists';
-import { routeFitCoordinates, routeMapPadding, detailMapHeight, validCoordinate } from '../maps/routeBounds.mjs';
+import { routeFitCoordinates, routeMapPadding, validCoordinate } from '../maps/routeBounds.mjs';
 import FlightHeader from '../components/FlightHeader';
 import { flightCrewLabel } from '../forms/flightRoles.mjs';
 import { sessionIdentifier } from '../forms/simulatorEntry.mjs';
@@ -38,7 +38,6 @@ function FlightDetailScreen({ route, navigation }) {
   const localId = route.params.item.local_id;
   const [scope, setScope] = useState(null);
   const [viewportHeight, setViewportHeight] = useState(0);
-  const [detailsHeight, setDetailsHeight] = useState(0);
   useFlightLessonStatus({ flightId: route.params.item.id, onChange: records => {
     const current = records.find(row => row.local_id === localId);
     if (current) navigation.setParams({ item: current });
@@ -105,8 +104,7 @@ function FlightDetailScreen({ route, navigation }) {
 
   return (
     <View testID="flight-detail" style={styles.container}>
-      <ScrollView onLayout={event => setViewportHeight(event.nativeEvent.layout.height)} style={{ flex: 1 }} contentContainerStyle={{ padding: 12, gap: 8 }}>
-        <View onLayout={event => setDetailsHeight(event.nativeEvent.layout.height)} style={{ gap: 8 }}>
+      <View onLayout={event => setViewportHeight(event.nativeEvent.layout.height)} style={{ flex: 1, padding: 12, gap: 8 }}>
         <Card>
           <RecordIssue item={route.params.item} kind="flight" navigation={navigation} />
           <FlightHeader wrapRoute index={flightIndex(route.params.item)} locked={flightHasSignedLesson(route.params.item)}
@@ -117,10 +115,11 @@ function FlightDetailScreen({ route, navigation }) {
             route={route.params.item.route} crew={flightCrewLabel(route.params.item)} />
           <RecordSyncIndicator item={route.params.item} scope={scope} />
         </Card>
-        <DetailsPanel route={route} />
-        </View>
+        <ScrollView testID="flight-details-scroll" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
+          <DetailsPanel route={route} style={{ flexGrow: 1 }} />
+        </ScrollView>
 
-      {hasMap && <View style={[styles.mapView, { height: detailMapHeight(viewportHeight, detailsHeight) }]}>
+      {hasMap && <View style={[styles.mapView, { height: viewportHeight ? Math.min(250, viewportHeight * 0.4) : 250, flexShrink: 0 }]}>
         <MapView
           style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
           customMapStyle={isDark ? DARK_MAP_STYLE : []}
@@ -164,7 +163,7 @@ function FlightDetailScreen({ route, navigation }) {
       </View>
 
       }
-      </ScrollView>
+      </View>
         <View style={{ paddingHorizontal: 12, paddingBottom: Math.max(insets.bottom, 8) }}>
           <Card style={{ paddingVertical: 4 }}>
           <PlatformActionButton title={lessonEntryTitle(route.params.item)} variant="text"

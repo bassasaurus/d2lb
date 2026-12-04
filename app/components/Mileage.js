@@ -51,14 +51,15 @@ export default function Mileage({ flight }) {
   };
   return <View style={{ marginBottom: 5 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-      <AppText size={16}>{flight.sync_state?.startsWith('pending_') ? 'Mileage available after sync' : formatMileage(flight.distance_nm, unit)}</AppText>
-      <View style={{ flexDirection: 'row', gap: 2, backgroundColor: colors.background, padding: 2, borderRadius: 8 }} accessibilityLabel="Distance units">
+      <AppText size={14}>{flight.sync_state?.startsWith('pending_') ? 'Mileage available after sync' : formatMileage(flight.distance_nm, unit)}</AppText>
+      <View style={{ flexDirection: 'row', gap: 2, paddingVertical: 0, borderRadius: 8 }} accessibilityLabel="Distance units">
         {Object.entries(distanceUnits).map(([key, value]) => <Pressable key={key} accessibilityRole="button"
           accessibilityLabel={`Distance in ${value.label}`} accessibilityState={{ selected: unit === key, disabled: busy }}
           disabled={busy} onPress={() => choose(key)}
-          style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderRadius: 6,
-            backgroundColor: unit === key ? colors.selected : 'transparent', opacity: busy ? 0.5 : 1 }}>
-          <AppText size={14} color={unit === key ? colors.selectedText : colors.text}>{value.label}</AppText>
+          style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 6, opacity: busy ? 0.5 : 1 }}>
+          <View style={{ minWidth: 38, minHeight: 28, paddingHorizontal: 6, justifyContent: 'center', alignItems: 'center', borderRadius: 6, backgroundColor: unit === key ? colors.selected : colors.background }}>
+            <AppText size={12} color={unit === key ? colors.selectedText : colors.text}>{value.label}</AppText>
+          </View>
         </Pressable>)}
       </View>
     </View>
