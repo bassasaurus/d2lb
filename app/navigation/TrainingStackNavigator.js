@@ -5,6 +5,7 @@ import AppHeaderTitle from '../components/AppHeaderTitle';
 import NavigationMenuButton from '../components/NavigationMenuButton';
 import {useAppTheme} from '../theme/ThemeProvider';
 import TrainingScreen from '../training/TrainingScreen';
+import FlightDetailScreen from '../Screens/FlightDetailScreen';
 import EndorsementChoicesScreen from '../training/EndorsementChoicesScreen';
 import InstructorResultScreen from '../training/InstructorResultScreen';
 import InstructorSignScreen from '../training/InstructorSignScreen';
@@ -20,6 +21,7 @@ export default function TrainingStackNavigator({route}){
   const platformHeader = usePlatformHeaderOptions();
   return <Stack.Navigator screenOptions={{...platformHeader,headerTitle:AppHeaderTitle,cardStyle:{backgroundColor:colors.background},headerLeft:()=> <NavigationMenuButton mainPage={{route:'TrainingHome',label:title}} />}}>
     <Stack.Screen name="TrainingHome" component={TrainingScreen} initialParams={{instructorDestination}} options={{title,headerLeft:()=> <NavigationMenuButton />}} />
+    <Stack.Screen name="ProgressFlightDetail" component={FlightDetailScreen} options={{title:'Flight Detail',headerLeft:()=> <NavigationMenuButton mainPage={{route:'TrainingHome',label:'Certificate Progress'}} />}} />
     <Stack.Screen name="EndorsementChoices" component={EndorsementChoicesScreen} options={{title:'New Endorsement'}} />
     <Stack.Screen name="InstructorResult" component={InstructorResultScreen} options={{title:'Student Test Result'}} />
     <Stack.Screen name="InstructorSign" component={InstructorSignScreen} options={{title:'Instructor Signature'}} />

@@ -166,12 +166,15 @@ function FlightDetailScreen({ route, navigation }) {
       </View>
         <View style={{ paddingHorizontal: 12, paddingBottom: Math.max(insets.bottom, 8) }}>
           <Card style={{ paddingVertical: 4 }}>
+          {route.params.progressPreview ? <PlatformActionButton title="Back to Certificate Progress" variant="text"
+            onPress={() => navigation.goBack()} /> : <>
           <PlatformActionButton title={lessonEntryTitle(route.params.item)} variant="text"
             style={{ marginVertical: 0, minHeight: 44, paddingVertical: 6 }}
             onPress={() => navigation.navigate('LessonDetails', { localId, startNew: lessonEntryTitle(route.params.item) === 'Add Lesson Details' })} />
           <RecordActions compact recordName="flight" locked={flightHasSignedLesson(route.params.item)} pending={flightLessonPending(route.params.item)}
             onDelete={showAlert}
             onUpdate={() => navigation.navigate("FlightUpdate", { item: route.params.item })} />
+          </>}
           </Card>
         </View>
     </View>
