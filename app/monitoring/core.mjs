@@ -14,14 +14,15 @@ export function createMonitoring({ sdk, enabled, now = () => Date.now() }) {
       recent.set(key, now());
       if (recent.size > 50) recent.delete(recent.keys().next().value);
       const diagnosticError = new Error(data.resource === 'draft' ? 'Local draft operation failed'
-        : data.resource === 'database' ? 'Local storage operation failed' : 'Mobile sync failed');
+        : data.resource === 'database' ? 'Local storage operation failed'
+        : data.resource === 'stats' ? 'Mobile totals refresh failed' : 'Mobile sync failed');
       // Keep original code locations without the original error message/payload.
       const frames = typeof error?.stack === 'string' ? error.stack.split('\n').slice(1)
         .filter(line => /^\s*at /.test(line) || /^[^\s]+@.+:\d+:\d+$/.test(line))
         .map(line => line.replace(/\?[^\s)]*/g, '')) : [];
       if (frames.length) diagnosticError.stack = `${diagnosticError.name}: ${diagnosticError.message}\n${frames.join('\n')}`;
       return safe(() => sdk.captureException(diagnosticError, {
-        tags: { feature: data.resource === 'database' || data.resource === 'draft' ? 'storage' : 'sync' },
+        tags: { feature: data.resource === 'database' || data.resource === 'draft' ? 'storage' : data.resource === 'stats' ? 'stats' : 'sync' },
         contexts: { diagnostic: data },
       }));
     },

@@ -12,7 +12,7 @@ export async function statsRecordState(store, scope, referenceScopes) {
   records.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
   return { fingerprint: JSON.stringify(records), pending };
 }
-export async function refreshStats({ store, scope, referenceScopes, cached, sync, fetchSnapshot, validate,
+async function refreshStatsSnapshot({ store, scope, referenceScopes, cached, sync, fetchSnapshot, validate,
   isCurrent, onPhase }) {
   const before = await statsRecordState(store, scope, referenceScopes);
   if (!await isCurrent()) return null;
@@ -33,4 +33,16 @@ export async function refreshStats({ store, scope, referenceScopes, cached, sync
   await store.cacheReference(scope, 'totals-stats', [result]);
   if (!await isCurrent()) return null;
   return { snapshot: result, pending: after.pending };
+}
+
+// Report handled summary failures without exposing API payloads or changing
+// offline/cache recovery. The monitoring policy excludes expected failures.
+export async function refreshStats(options) {
+  try {
+    return await refreshStatsSnapshot(options);
+  } catch (error) {
+    try { options.reportFailure?.(error, { resource: 'stats', action: 'sync', phase: 'failed' }); }
+    catch { /* Reporting must never interfere with recovery. */ }
+    throw error;
+  }
 }
