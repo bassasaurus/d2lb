@@ -1,3 +1,4 @@
+import { FORM_SPACING } from '../theme/layout.mjs';
 import { useMemo } from 'react';
 import React from "react";
 import { View, StyleSheet, TextInput, Platform, useWindowDimensions } from "react-native";
@@ -36,7 +37,7 @@ const createStyles = (STYLES,fontScale) => StyleSheet.create({
     minHeight: textInputHeight(fontScale),
     paddingVertical: Platform.OS === 'android' ? 8 : undefined,
     textAlignVertical: Platform.OS === 'android' ? 'center' : undefined,
-    marginTop: 10,
+    marginTop: FORM_SPACING.field,
     borderWidth: 1,
     borderRadius: STYLES.borderRadius,
   },

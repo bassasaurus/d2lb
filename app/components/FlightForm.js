@@ -44,6 +44,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { useAppTheme } from '../theme/ThemeProvider';
+import { FORM_SPACING, textInputHeight } from '../theme/layout.mjs';
 
 function RefreshReferenceValidation({ records }) {
   const { validateForm } = useFormikContext();
@@ -56,7 +57,7 @@ function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDr
   const styles = useMemo(() => createFlightFormStyles(STYLES), [STYLES]);
   const { width: windowWidth, fontScale } = useWindowDimensions();
   const [roleWidth, setRoleWidth] = useState(0);
-  const roleColumns = Math.max(1, Math.min(7, Math.floor((roleWidth || windowWidth - 52) / (100 * fontScale))));
+  const roleColumns = Math.max(1, Math.min(3, Math.floor((roleWidth || windowWidth - 52) / (80 * fontScale))));
   const ruleColumns = Math.max(1, Math.min(5, Math.floor((windowWidth - 52) / (54 * fontScale))));
   const savedNavigation = useRef(false);
   const lessonIntent = useRef(false);
@@ -207,7 +208,7 @@ function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDr
                 </Pressable>
 
                   </View>
-                  <View style={{ paddingTop: 10 }}><Checkbox label="Sim" isChecked={Boolean(values.simulator)}
+                  <View style={{ paddingTop: 6 }}><Checkbox label="Sim" isChecked={Boolean(values.simulator)}
                     onPress={() => setValues(prepareLaunchEntry(toggleFlightRole(values, 'simulator'), selectedAircraft(values)))} /></View>
                 </View>
                 <View>
@@ -237,7 +238,7 @@ function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDr
                   {!!(errors.registration || flightRelationErrors(values, referenceData.current).registration) && <Text style={styles.errors}>{errors.registration || flightRelationErrors(values, referenceData.current).registration}</Text>}
                 </View> : null}
                 </View>
-                {!values.simulator && <View style={{ marginTop: 12 }}>
+                {!values.simulator && <View style={{ marginTop: 8 }}>
                   <AppText>Operating Rule</AppText>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 }}>
                     {OPERATING_RULES.map(([code]) => <View key={code} style={{ width: `${100 / ruleColumns}%`, paddingRight: 6 }}>
@@ -247,7 +248,7 @@ function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDr
                   </View>
                   {!!errors.operating_rule && <Text style={styles.errors}>{errors.operating_rule}</Text>}
                 </View>}
-                {isGliderFlight(values, selectedAircraft(values)) && <View style={{marginTop: 16, marginBottom: 8}}>
+                {isGliderFlight(values, selectedAircraft(values)) && <View style={{marginTop: 10, marginBottom: 6}}>
                   <AppText weight="600">Launch Method</AppText>
                   <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6}}>
                     {launchChoices(selectedAircraft(values)).map(([key, label]) => <Pressable key={key} testID={`launch-${key.toLowerCase()}`}
@@ -263,7 +264,15 @@ function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDr
                 </View>}
                 <SimulatorFields values={values} errors={errors} handleChange={handleChange} handleBlur={handleBlur}
                   setFieldValue={setFieldValue} initialValues={initialValues} styles={styles} theme={STYLES} />
-                {!values.simulator && <RouteInput onCheck={result => { airportCheck.current = result; }} />}
+                {!values.simulator && <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <RouteInput onCheck={result => { airportCheck.current = result; }} />
+                  </View>
+                  <View style={{ marginTop: FORM_SPACING.field, height: textInputHeight(fontScale), justifyContent: 'center' }}>
+                    <Checkbox label="XC" isChecked={!!values.cross_country}
+                      onPress={() => setValues(current => toggleFlightRole(current, 'cross_country'))} />
+                  </View>
+                </View>}
                 <DurationFields values={values} errors={errors} handleBlur={handleBlur} setFieldValue={setFieldValue}
                   styles={styles} theme={STYLES} legs={legs} fontScale={fontScale} />
 

@@ -10,7 +10,7 @@ export default function NavigationMenuButton({ mainPage, testID = 'navigation-me
   return <Pressable testID={testID} accessibilityRole="button"
     accessibilityLabel={mainPage ? `Back to ${mainPage.label}` : 'Open navigation menu'}
     onPress={() => mainPage ? navigation.popTo(mainPage.route) : navigation.openDrawer()}
-    hitSlop={8} style={{ width: 48, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-    <MaterialCommunityIcons name={mainPage ? 'arrow-left' : 'menu-open'} size={30} color={colors.text} />
+    hitSlop={8} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+    <MaterialCommunityIcons name={mainPage ? 'arrow-left' : 'menu'} size={25} color={colors.text} />
   </Pressable>;
 }

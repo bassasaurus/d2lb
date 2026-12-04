@@ -1,0 +1,77 @@
+appId: host.exp.Exponent
+name: Review platform styling and navigation without saving records
+# Start signed in on a main drawer screen. No forms are submitted.
+---
+- runFlow:
+    when:
+      visible: Back to Logbook
+    commands:
+      - tapOn: Back to Logbook
+- tapOn: Open navigation menu
+- tapOn:
+    id: drawer-Logbook
+- tapOn:
+    id: new-flight-action
+- assertVisible:
+    id: flight-date
+- waitForAnimationToEnd
+- takeScreenshot: platform-flight-form
+- tapOn: Back to Logbook
+- tapOn:
+    id: logbook-menu
+- tapOn:
+    id: drawer-Aircraft
+- assertVisible: New Aircraft
+- waitForAnimationToEnd
+- takeScreenshot: platform-aircraft-list
+- tapOn: New Aircraft
+- assertVisible:
+    id: aircraft-save
+- waitForAnimationToEnd
+- takeScreenshot: platform-aircraft-form
+- tapOn: Back to Aircraft
+- tapOn: Open navigation menu
+- tapOn:
+    id: drawer-Settings
+- assertVisible: Appearance
+- waitForAnimationToEnd
+- takeScreenshot: platform-settings
+- tapOn: Open navigation menu
+- tapOn:
+    id: drawer-Training
+- assertVisible: Endorsements
+- waitForAnimationToEnd
+- takeScreenshot: platform-training
+- tapOn: Open navigation menu
+- tapOn:
+    id: drawer-Profile
+- assertVisible: Update Account
+- waitForAnimationToEnd
+- takeScreenshot: platform-profile
+- tapOn: Update Account
+- assertVisible: First name
+- waitForAnimationToEnd
+- takeScreenshot: platform-profile-form
+- tapOn: Back to Profile
+- tapOn: Open navigation menu
+- tapOn:
+    id: drawer-Recency
+- waitForAnimationToEnd
+- takeScreenshot: platform-recency
+- tapOn: Open navigation menu
+- tapOn:
+    id: drawer-Totals & Stats
+- waitForAnimationToEnd
+- takeScreenshot: platform-totals
+- tapOn: Open navigation menu
+- tapOn:
+    id: drawer-Logbook
+- assertVisible:
+    id: new-flight-action
+
+- tapOn:
+    id: new-flight-action
+- assertVisible:
+    id: flight-date
+- waitForAnimationToEnd
+- takeScreenshot: platform-tight-flight-form

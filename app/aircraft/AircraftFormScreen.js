@@ -1,3 +1,4 @@
+import { FORM_SPACING } from '../theme/layout.mjs';
 import { formFeedback } from '../forms/errorFeedback.mjs';
 import FormKeyboardAvoidingView from '../components/FormKeyboardAvoidingView';
 import PrimaryActionButton from '../components/PrimaryActionButton';
@@ -86,9 +87,9 @@ export default function AircraftFormScreen({ route, navigation }) {
 }
 const createStyles = STYLES => StyleSheet.create({
   label: { fontWeight: '600', marginBottom: 4 },
-  group: { marginTop: 16 }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  group: { marginTop: FORM_SPACING.section }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   option: { padding: 10, borderWidth: 1, borderColor: STYLES.grey, borderRadius: 5 },
   selected: { borderColor: STYLES.selectedBorder, backgroundColor: STYLES.selected },
-  flag: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 },
-  error: { color: STYLES.danger, marginTop: 4 }, help: { color: STYLES.muted, marginVertical: 8 },
+  flag: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 4 },
+  error: { color: STYLES.danger, marginTop: 4 }, help: { color: STYLES.muted, marginVertical: 4 },
 });

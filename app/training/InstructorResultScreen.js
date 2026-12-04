@@ -45,11 +45,11 @@ export default function InstructorResultScreen({route}) {
   return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:12}}>
     {!schema?<Card><Text>{message || 'Loading…'}</Text>{!!message && <PlatformActionButton title="Retry" onPress={()=>setLoadRetry(value=>value+1)} />}</Card>:<Card>
       <Text accessibilityRole="header" size={20} weight="600">{schema.title}</Text><Text>{schema.pilot_name}</Text>
-      <Text weight="600" style={{marginTop:14}}>Student Test Result</Text>
+      <Text weight="600" style={{marginTop:8}}>Student Test Result</Text>
       <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{schema.choices.map(([value,label])=><Checkbox key={value} multiline label={label} isChecked={values.outcome===value}
         disabled={locked || busy} onPress={()=>edit('outcome',value)} />)}</View>
       {!!errors.outcome && <Text color={colors.danger}>{errors.outcome.map(row=>row.message).join(' ')}</Text>}
-      <Text weight="600" style={{marginTop:14,marginBottom:4}}>Test Date</Text>
+      <Text weight="600" style={{marginTop:8,marginBottom:4}}>Test Date</Text>
       <EndorsementDateField label="Test Date" value={values.test_date} onChange={value=>edit('test_date',value)} disabled={locked || busy} invalid={!!errors.test_date} maxToday />
       {!!errors.test_date && <Text color={colors.danger}>{errors.test_date.map(row=>row.message).join(' ')}</Text>}
       {schema.show_first_attempt && <Checkbox multiline label="First Attempt" isChecked={values.first_attempt} disabled={locked || busy} onPress={()=>edit('first_attempt',!values.first_attempt)} />}

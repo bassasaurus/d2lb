@@ -22,7 +22,9 @@ import { useAppTheme } from '../theme/ThemeProvider';
 import syncFlightData from "../api/syncFlightData";
 import LogbookReminders from '../components/LogbookReminders';
 import FlightItem from "../components/FlightItem";
-import BottomCreateButton from "../components/BottomCreateButton";
+import { FloatingCreateAction, LogbookHeader, useCreateActionClearance } from '../components/PlatformChrome';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import AppContext from "../components/AppContext";
 import { Text, AppState } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
@@ -37,6 +39,9 @@ const LOGBOOK_INSET = 12;
 
 const FlightListScreen = ({ navigation, route }) => {
   const { styles: STYLES } = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const headerHeight = insets.top + 68;
+  const actionClearance = useCreateActionClearance();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
 
   // removeAsyncData('offlineFlights')
@@ -266,9 +271,11 @@ const FlightListScreen = ({ navigation, route }) => {
   ), [navigation, styles.touchable, recordScope, syncEvents, deletedFlightId, removalProgress]);
 
   return (
-    <SafeAreaView edges={["left", "right", "bottom"]} style={styles.container}>
+    <SafeAreaView edges={["left", "right"]} style={styles.container}>
+      {Platform.OS !== 'ios' && <LogbookHeader navigation={navigation} />}
       <FlatList
         testID="flight-list"
+        overflowIndicatorInsets={{ before: Platform.OS === 'ios' ? headerHeight + 4 : 4, after: actionClearance }}
         // The reminder header changes height as cards expand, hide and restore.
         // Android's native subview clipping can cut off its measured contents.
         removeClippedSubviews={false}
@@ -294,14 +301,22 @@ const FlightListScreen = ({ navigation, route }) => {
         extraData={syncEvents}
         renderItem={renderItem}
         keyExtractor={item => item.local_id}
-        contentContainerStyle={styles.flightListContent}
+        contentContainerStyle={[styles.flightListContent, {
+          paddingTop: Platform.OS === 'ios' ? headerHeight + LOGBOOK_INSET : LOGBOOK_INSET,
+          paddingBottom: actionClearance,
+        }]}
         refreshControl={
           <RefreshControl refreshing={manualRefreshing} onRefresh={onRefresh}
+            progressViewOffset={Platform.OS === 'ios' ? headerHeight : 0}
             tintColor={STYLES.blue} colors={[STYLES.blue]} progressBackgroundColor={STYLES.itemBackground} />
         }
       />
-      <ReminderFeedback feedback={reminderFeedback} onClose={setReminderFeedback} placement="inline" />
-      <BottomCreateButton title="New Flight" onPress={() => navigation.navigate("FlightCreate")} />
+      {Platform.OS === 'ios' && <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20 }}>
+        <LogbookHeader navigation={navigation} />
+      </View>}
+      <FloatingCreateAction title="New Flight" testID="new-flight-action" onPress={() => navigation.navigate("FlightCreate")}>
+        <ReminderFeedback feedback={reminderFeedback} onClose={setReminderFeedback} placement="inline" />
+      </FloatingCreateAction>
     </SafeAreaView>
   );
 };

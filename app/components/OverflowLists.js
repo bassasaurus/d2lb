@@ -7,7 +7,7 @@ import { scrollOverflow } from './scrollOverflow.mjs';
 export function withScrollOverflow(Component) {
   return forwardRef(function OverflowList({ style, horizontal = false, onLayout, onContentSizeChange, onScroll,
     onScrollBeginDrag, onScrollEndDrag, onMomentumScrollBegin, onMomentumScrollEnd,
-    scrollEventThrottle = 16, ...props }, ref) {
+    scrollEventThrottle = 16, overflowIndicatorInsets, ...props }, ref) {
     const { colors } = useAppTheme();
     const metrics = useRef({});
     const [scrolling, setScrolling] = useState(false);
@@ -34,7 +34,7 @@ export function withScrollOverflow(Component) {
       style={{ position: 'absolute', zIndex: 10, elevation: 4, borderRadius: 10,
         backgroundColor: `${colors.surface}E6`, borderWidth: 1, borderColor: colors.border,
         ...(horizontal ? { top: '50%', marginTop: -10, [before ? 'left' : 'right']: 4 }
-          : { left: '50%', marginLeft: -14, [before ? 'top' : 'bottom']: 4 }) }}>
+          : { left: '50%', marginLeft: -14, [before ? 'top' : 'bottom']: overflowIndicatorInsets?.[before ? 'before' : 'after'] ?? 4 }) }}>
       <MaterialCommunityIcons name={`chevron-${horizontal ? before ? 'left' : 'right' : before ? 'up' : 'down'}`}
         size={24} color={colors.muted} />
     </View>;

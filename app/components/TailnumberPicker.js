@@ -1,3 +1,4 @@
+import { FORM_SPACING } from '../theme/layout.mjs';
 import { listTailnumbers } from '../storage/tailnumbers';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
@@ -109,7 +110,7 @@ export default function TailnumberPicker({ initialValue, setFieldValue, aircraft
     else overlay.hide();
     return () => { active = false; };
   }, [visible, results, overlay, close]);
-  return <View ref={anchor} collapsable={false} style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', paddingTop: 10 }}>
+  return <View ref={anchor} collapsable={false} style={{ flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'wrap', paddingTop: FORM_SPACING.field }}>
     <View style={{ flex: 1 }}><AppTextInput style={{ marginTop: 0 }} testID="tailnumber-input" isValid={isValid} value={text} placeholder="Tailnumber" autoCapitalize="characters" autoCorrect={false}
       accessibilityLabel="Tailnumber" autoComplete="off" maxLength={10}
       onFocus={() => { clearTimeout(blurTimer.current); setVisible(true); }}

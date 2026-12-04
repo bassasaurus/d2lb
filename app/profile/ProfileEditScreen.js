@@ -57,23 +57,23 @@ export default function ProfileEditScreen({ route, navigation }) {
                 setShowDate(Platform.OS === 'ios');
                 if (date) setFieldValue('medical_issue_date', `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`);
               }} />}
-            <Text weight="600" style={{ marginTop: 12 }}>Class</Text>
+            <Text weight="600" style={{ marginTop: 8 }}>Class</Text>
             {[[null, 'Not recorded'], ['first_class', 'First Class'], ['second_class', 'Second Class'], ['third_class', 'Third Class']].map(([key, label]) => <Pressable key={label} accessibilityRole="radio"
               accessibilityState={{ checked: key ? values[key] : !values.first_class && !values.second_class && !values.third_class }}
               onPress={() => ['first_class', 'second_class', 'third_class'].forEach(field => setFieldValue(field, field === key))}
               style={{ paddingVertical: 12, paddingHorizontal: 6, borderRadius: 5, backgroundColor: (key ? values[key] : !values.first_class && !values.second_class && !values.third_class) ? colors.selected : colors.surface, flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text color={(key ? values[key] : !values.first_class && !values.second_class && !values.third_class) ? colors.selectedText : colors.text}>{label}</Text><Text color={colors.selectedText}>{(key ? values[key] : !values.first_class && !values.second_class && !values.third_class) ? '✓' : ''}</Text>
             </Pressable>)}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 }}>
               <Text>Age 40+ at exam</Text><Switch trackColor={{true:colors.selected}} accessibilityLabel="Age 40+ at exam" value={values.over_40} onValueChange={value => setFieldValue('over_40', value)} />
             </View>
-          </> : [['first_name', 'First name'], ['last_name', 'Last name'], ['company', 'Company']].map(([key, label]) => <View key={key} style={{ marginBottom: 12 }}>
+          </> : [['first_name', 'First name'], ['last_name', 'Last name'], ['company', 'Company']].map(([key, label]) => <View key={key} style={{ marginBottom: 8 }}>
             <Text>{label}</Text><AppTextInput accessibilityLabel={label} placeholder={label} value={values[key]} isValid={!errors[key]}
               maxLength={key === 'company' ? 50 : 150} autoCapitalize="words" onChangeText={value => setFieldValue(key, value)} />
           </View>)}
           {Object.values(errors).map((error, index) => <Text key={index} color={colors.danger}>{error}</Text>)}
-          {status && <Text color={colors.danger} accessibilityLiveRegion="polite" style={{ marginVertical: 12 }}>{status}</Text>}
-          <Text color={colors.muted} style={{ marginTop: 12 }}>{medical ? 'An internet connection is required to save medical changes.' : 'An internet connection is required to save profile changes.'}</Text>
+          {status && <Text color={colors.danger} accessibilityLiveRegion="polite" style={{ marginVertical: 8 }}>{status}</Text>}
+          <Text color={colors.muted} style={{ marginTop: 8 }}>{medical ? 'An internet connection is required to save medical changes.' : 'An internet connection is required to save profile changes.'}</Text>
         </>}
     </DraftForm>
   </FormKeyboardAvoidingView>;

@@ -17,7 +17,7 @@ export default function AircraftListCard({ item, tailnumberCount, scope, navigat
       onPress={() => item.needs_attention ? reviewRecord(navigation, 'aircraft', item) : navigation.navigate('AircraftDetail', { item })}
       style={{ minHeight: 64, paddingVertical: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Text weight="600" size={20} color={colors.text} style={{ flex: 1 }}>{item.aircraft_type}</Text>
+        <Text weight="600" size={20} color={colors.primary} style={{ flex: 1 }}>{item.aircraft_type}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
           <Text size={14} color={colors.muted} style={{ textAlign: 'right', flexShrink: 1 }}>
             {tailnumberCount == null ? 'Tailnumbers' : `${tailnumberCount} ${tailnumberCount === 1 ? 'Tailnumber' : 'Tailnumbers'}`}

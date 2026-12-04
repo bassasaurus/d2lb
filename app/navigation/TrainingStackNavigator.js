@@ -1,3 +1,4 @@
+import { usePlatformHeaderOptions } from '../components/PlatformChrome';
 import React from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
 import AppHeaderTitle from '../components/AppHeaderTitle';
@@ -12,10 +13,13 @@ import TrainingRecordScreen from '../training/TrainingRecordScreen';
 import LessonDetailsScreen from '../lessons/LessonDetailsScreen';
 import LessonFormScreen from '../lessons/LessonFormScreen';
 const Stack=createStackNavigator();
-export default function TrainingStackNavigator(){
+export default function TrainingStackNavigator({route}){
+  const instructorDestination=route.name==='Instructor Records';
+  const title=instructorDestination?'Instructor Records':'Training';
   const {colors}=useAppTheme();
-  return <Stack.Navigator screenOptions={{headerTitle:AppHeaderTitle,cardStyle:{backgroundColor:colors.background},headerLeft:()=> <NavigationMenuButton mainPage={{route:'TrainingHome',label:'Training'}} />}}>
-    <Stack.Screen name="TrainingHome" component={TrainingScreen} options={{title:'Training',headerLeft:()=> <NavigationMenuButton />}} />
+  const platformHeader = usePlatformHeaderOptions();
+  return <Stack.Navigator screenOptions={{...platformHeader,headerTitle:AppHeaderTitle,cardStyle:{backgroundColor:colors.background},headerLeft:()=> <NavigationMenuButton mainPage={{route:'TrainingHome',label:title}} />}}>
+    <Stack.Screen name="TrainingHome" component={TrainingScreen} initialParams={{instructorDestination}} options={{title,headerLeft:()=> <NavigationMenuButton />}} />
     <Stack.Screen name="EndorsementChoices" component={EndorsementChoicesScreen} options={{title:'New Endorsement'}} />
     <Stack.Screen name="InstructorResult" component={InstructorResultScreen} options={{title:'Student Test Result'}} />
     <Stack.Screen name="InstructorSign" component={InstructorSignScreen} options={{title:'Instructor Signature'}} />

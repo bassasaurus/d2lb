@@ -27,10 +27,13 @@ export async function lessonApi() {
       if(!local)throw new Error('Flight Is No Longer Available on This Device. Retry When Connected.');
       return {...server,...local,...flightLessonMetadata(server)};
     },
-    groundTraining:(page,signal)=>request('get','/api/mobile/ground-training/',undefined,{params:{page},signal}),
+    trainingUpdates:(section,signal)=>request('get','/api/mobile/training-updates/',undefined,{params:{section},signal}),
+    groundTraining:(page,signal,scope='received')=>request('get','/api/mobile/ground-training/',undefined,{params:{page,scope},signal}),
     groundRecord:(id)=>request('get',`/api/mobile/ground-training/${id}/`),
     signingReview:(id)=>request('get',`/api/mobile/instructor/invitations/${id}/sign/`),
+    completeInstructorDetails:(id,fields)=>request('post',`/api/mobile/instructor/invitations/${id}/sign/`,{action:'instructor_details',fields}),
     signHere:(id,fields)=>request('post',`/api/mobile/instructor/invitations/${id}/sign/`,fields),
+    instructorLessons:(page,signal)=>request('get','/api/mobile/instructor/',undefined,{params:{section:'lessons',page},signal}),
     instructorAvailability:()=>request('get','/api/mobile/instructor/',undefined,{params:{availability:1}}),
     instructorResult:(id)=>request('get',`/api/mobile/instructor/${id}/result/`),
     resultPreview:(id,fields,signal)=>request('post',`/api/mobile/instructor/${id}/result/`,{action:'preview',fields},{signal}),
@@ -39,12 +42,12 @@ export async function lessonApi() {
     endorsementForm:(kind,signal,issuing=false,context={})=>request('get','/api/mobile/endorsements/form/',undefined,{params:{kind,issuing_instructor:issuing?1:0,...context},signal}),
     endorsementPreview:(kind,fields,signal,issuing=false,context={})=>request('post','/api/mobile/endorsements/form/',{kind,action:'preview',fields,issuing_instructor:issuing,...context},{signal}),
     endorsementSend:(kind,fields,issuing=false,method='email',context={})=>request('post','/api/mobile/endorsements/form/',{kind,action:'invite',fields,issuing_instructor:issuing,signing_method:method,...context}),
-    training:(tab,page)=>request('get',tab==='instructor'?'/api/mobile/instructor/':tab==='lessons'?'/api/mobile/lessons/':'/api/mobile/endorsements/',undefined,{params:{page}}),
+    training:(tab,page,signal)=>request('get',tab==='instructor'?'/api/mobile/instructor/':tab==='lessons'?'/api/mobile/lessons/':'/api/mobile/endorsements/',undefined,{params:{page},signal}),
     lesson:(id)=>request('get',`/api/mobile/lessons/${id}/`),
     load:(id)=>request('get',`/api/mobile/flights/${id}/lessons/`),
     form:(id,context,signal)=>request('get',`/api/mobile/flights/${id}/lesson-form/`,undefined,{params:context,signal}),
     preview:(id,context,fields,signal)=>request('post',`/api/mobile/flights/${id}/lesson-form/`,{action:'preview',context,fields},{signal}),
-    send:(id,context,fields)=>request('post',`/api/mobile/flights/${id}/lesson-form/`,{action:'invite',context,fields}),
+    send:(id,context,fields,signing_method='email')=>request('post',`/api/mobile/flights/${id}/lesson-form/`,{action:'invite',context,fields,signing_method}),
     resend:(id)=>request('post',`/api/mobile/endorsements/invitations/${id}/resend/`,{}),
   };
 }

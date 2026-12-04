@@ -1,3 +1,4 @@
+import { FORM_SPACING } from '../../theme/layout.mjs';
 import { StyleSheet } from 'react-native';
 
 export const createFlightFormStyles = STYLES => StyleSheet.create({
@@ -21,7 +22,7 @@ export const createFlightFormStyles = STYLES => StyleSheet.create({
   container: {
     flexDirection: "column",
     justifyContent: "space-between",
-    padding: 14,
+    paddingHorizontal: 14, paddingVertical: 10,
   },
 
   modalView: {
@@ -67,10 +68,10 @@ export const createFlightFormStyles = STYLES => StyleSheet.create({
     borderColor: STYLES.grey,
     borderRadius: 10,
     padding: 10,
-    marginTop: 14,
+    marginTop: FORM_SPACING.section,
     marginBottom: 4,
   },
-  legendSection: { marginTop: 18 },
+  legendSection: { marginTop: 12 },
   sectionLegend: {
     position: 'absolute',
     left: 12,

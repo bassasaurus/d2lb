@@ -10,6 +10,8 @@ import { FLIGHT_ROLES, PRIMARY_FLIGHT_ROLES, hasRequiredFlightRole, toggleFlight
 import { hasRequiredSoloLandings } from '../../forms/landingRequirements.mjs';
 import { nightPairWarnings } from '../../forms/nightWarning.mjs';
 
+const ROLE_GRID_ORDER = ['pilot_in_command', 'second_in_command', 'instructor', 'solo', 'dual'];
+
 function NightPairWarning({ values }) {
   const { colors } = useAppTheme();
   const message = nightPairWarnings(values).night;
@@ -18,30 +20,24 @@ function NightPairWarning({ values }) {
 
 export default function ExperienceFields({ values, errors, setValues, setFieldValue, styles, theme: STYLES, fontScale, roleColumns, onRoleLayout }) {
   const setRoleWidth = onRoleLayout;
-  return <><View style={[styles.approachesSection, styles.legendSection, { paddingTop: 14 * fontScale }, !hasRequiredFlightRole(values) && { borderColor: STYLES.danger }]}>
+  return <><View style={[styles.approachesSection, styles.legendSection, { marginTop: 6, paddingTop: 10 * fontScale }, !hasRequiredFlightRole(values) && { borderColor: STYLES.danger }]}>
   <AppText size={14} weight="600" style={[styles.sectionLegend, { top: -10 * fontScale }]}>Role</AppText>
-  <View style={[styles.roleGrid, { marginTop: 0 }]}
+  <View style={[styles.roleGrid, { marginTop: 0, rowGap: 0 }]}
     onLayout={event => setRoleWidth(event.nativeEvent.layout.width)}>
-    {FLIGHT_ROLES.filter(([field]) => PRIMARY_FLIGHT_ROLES.includes(field)).map(([field, label]) => <View key={field}
-      style={[styles.checkboxContainer, { width: `${100 / (roleColumns >= 4 ? 4 : Math.min(2, roleColumns))}%` }]}>
+    {FLIGHT_ROLES.filter(([field]) => PRIMARY_FLIGHT_ROLES.includes(field))
+      .sort(([left], [right]) => ROLE_GRID_ORDER.indexOf(left) - ROLE_GRID_ORDER.indexOf(right)).map(([field, label]) => <View key={field}
+      style={[styles.checkboxContainer, { width: `${100 / Math.min(3, roleColumns)}%` }]}>
       <Checkbox label={label} multiline={field === 'dual'} isChecked={!isFlightRoleDisabled(values, field) && values[field]} disabled={isFlightRoleDisabled(values, field)}
         onPress={() => setValues(current => toggleFlightRole(current, field))} />
     </View>)}
   </View>
   {!hasRequiredFlightRole(values) && <Text style={styles.errors}>Required</Text>}
 </View>
-<View style={styles.roleGrid}>
-  {FLIGHT_ROLES.filter(([field]) => field !== 'simulator' && !PRIMARY_FLIGHT_ROLES.includes(field)).map(([field, label]) => <View key={field}
-    style={[styles.checkboxContainer, { width: `${100 / Math.min(3, roleColumns)}%` }]}>
-    <Checkbox label={label} isChecked={!isFlightRoleDisabled(values, field) && values[field]} disabled={isFlightRoleDisabled(values, field)}
-      onPress={() => setValues(current => toggleFlightRole(current, field))} />
-  </View>)}
-</View>
 {!hasRequiredSoloLandings(values) && <Text style={styles.errors} accessibilityLiveRegion="polite">
   Enter Day or Night landings for Solo.
 </Text>}
-<View testID="flight-landings-row" style={{flexDirection:'row',alignItems:'flex-start',gap:10,marginTop:18}}>
-  <View style={{flex:1,minWidth:0,paddingTop:14 * fontScale}}>
+<View testID="flight-landings-row" style={{flexDirection:'row',alignItems:'flex-start',gap:10,marginTop:8}}>
+  <View style={{flex:1,minWidth:0,paddingTop:0}}>
     <AppTextInput testID="flight-landings-day" accessibilityLabel="Day Landings" placeholder="#" keyboardType="number-pad"
       value={String(values.landings_day ?? '')} isValid={!errors.landings_day && hasRequiredSoloLandings(values)}
       onChangeText={value => setFieldValue('landings_day',value)} />
@@ -93,7 +89,7 @@ export default function ExperienceFields({ values, errors, setValues, setFieldVa
       )}
     </View>
   </View>
-  <View testID="flight-night-landings-section" style={[styles.approachesSection,{flex:1,minWidth:0,marginTop:0,marginBottom:0,paddingTop:14 * fontScale}]}>
+  <View testID="flight-night-landings-section" style={[styles.approachesSection,{flex:1,minWidth:0,marginTop:0,marginBottom:0,paddingTop:6}]}>
     <AppText size={14} weight="600" style={[styles.sectionLegend,{top:-10 * fontScale}]}>Night</AppText>
     <AppTextInput testID="flight-night" accessibilityLabel="Night" placeholder="##.#" keyboardType="decimal-pad"
       value={String(values.night ?? '')} isValid={!errors.night && !nightPairWarnings(values).night}

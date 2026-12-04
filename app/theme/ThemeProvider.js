@@ -1,6 +1,7 @@
 import StartupArtwork from '../components/StartupArtwork';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Appearance, useColorScheme, View } from 'react-native';
+import { AccessibilityInfo, Appearance, Platform, useColorScheme, View } from 'react-native';
+import { isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SystemUI from 'expo-system-ui';
 import { DarkTheme, DefaultTheme } from '@react-navigation/native';
@@ -15,6 +16,18 @@ export function ThemeProvider({ children }) {
   const [preference, setPreference] = useState('system');
   const [ready, setReady] = useState(false);
   const [writes, setWrites] = useState(0);
+  const [reduceTransparency, setReduceTransparency] = useState(true);
+  const glassAvailable = useMemo(() => Platform.OS === 'ios'
+    && isGlassEffectAPIAvailable() && isLiquidGlassAvailable(), []);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return undefined;
+    let active = true;
+    AccessibilityInfo.isReduceTransparencyEnabled()
+      .then(value => { if (active) setReduceTransparency(value); }).catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setReduceTransparency);
+    return () => { active = false; subscription.remove(); };
+  }, []);
+  const glassEnabled = glassAvailable && !reduceTransparency;
   const scheme = effectiveScheme(preference, systemScheme);
   useEffect(() => {
     let active = true;
@@ -32,7 +45,7 @@ export function ThemeProvider({ children }) {
     const colors = PALETTES[scheme];
     const navigationBase = scheme === 'dark' ? DarkTheme : DefaultTheme;
     return {
-      preference, scheme, isDark: scheme === 'dark', colors, saving: writes > 0,
+      preference, scheme, glassEnabled, isDark: scheme === 'dark', colors, saving: writes > 0,
       styles: { ...baseStyles, ...colors, blue: colors.primary, black: colors.text,
         white: colors.surface, grey: colors.border, red: colors.danger, green: colors.actionGreen,
         lightblue: colors.selected, itemBackground: colors.background, elementBackground: colors.surface,
@@ -46,7 +59,7 @@ export function ThemeProvider({ children }) {
         finally { setWrites(count => count - 1); }
       },
     };
-  }, [scheme, preference, writes]);
+  }, [scheme, preference, writes, glassEnabled]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: PALETTES[scheme].background, alignItems: 'center', justifyContent: 'center' }}>
     <StartupArtwork colors={PALETTES[scheme]} />
   </View>;
