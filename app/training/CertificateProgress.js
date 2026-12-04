@@ -13,12 +13,14 @@ export default function CertificateProgress({navigation,refreshToken}) {
   const {colors}=useAppTheme();const focused=useIsFocused();
   const [selection,setSelection]=useState({category:'A',aircraft_class:'',pathway:''});
   const [data,setData]=useState(null),[open,setOpen]=useState({}),[showNotes,setShowNotes]=useState(false),[busy,setBusy]=useState(''),[error,setError]=useState(''),[retry,setRetry]=useState(0);
-  const active=useRef(false),generation=useRef(0),working=useRef(false);
+  const active=useRef(false),generation=useRef(0),working=useRef(false),loadedSelection=useRef(null);
   const category=selection.category,aircraftClass=selection.aircraft_class,pathway=selection.pathway;
   useEffect(()=>{
     if(!focused)return;
     active.current=true;const version=++generation.current,controller=new AbortController();
-    setData(null);setError('');setBusy('');
+    const selectionKey=JSON.stringify([category,aircraftClass,pathway]);
+    if(loadedSelection.current!==selectionKey){setData(null);loadedSelection.current=selectionKey;}
+    setError('');setBusy('');
     (async()=>{const client=await lessonApi(),result=await client.certificateProgress({category,aircraft_class:aircraftClass,pathway},controller.signal);
       if(active.current && generation.current===version && await client.current())setData(result);
     })().catch(failure=>{if(active.current && generation.current===version && failure.code!=='ERR_CANCELED')setError('Could Not Load Certificate Progress. Retry When Connected.');});
@@ -35,7 +37,7 @@ export default function CertificateProgress({navigation,refreshToken}) {
   const openFlight=async(flight)=>{
     if(working.current)return;working.current=true;setBusy(`flight:${flight.pk}`);setError('');
     try{const client=await lessonApi(),item=await client.progressFlight(flight.pk);
-      if(active.current && await client.current())navigation.navigate('Logbook',{screen:'FlightDetail',params:{item}});
+      if(active.current && await client.current())navigation.navigate('ProgressFlightDetail',{item,progressPreview:true});
     }catch{if(active.current)setError('Could Not Open This Flight. Retry When Connected.');}
     finally{working.current=false;if(active.current)setBusy('');}
   };
