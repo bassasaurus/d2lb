@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.25.1](https://github.com/bassasaurus/d2lb/compare/v0.25.0...v0.25.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* polish flight detail layout and login feedback ([#162](https://github.com/bassasaurus/d2lb/issues/162)) ([650e255](https://github.com/bassasaurus/d2lb/commit/650e255cd1f35aed1df48f227ee412af0af563bf))
+
 ## [0.25.0](https://github.com/bassasaurus/d2lb/compare/v0.24.0...v0.25.0) (2026-12-04)
 
 
