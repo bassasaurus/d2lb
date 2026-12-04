@@ -1,8 +1,8 @@
-const resources = new Set(['flight', 'aircraft', 'tailnumber', 'default aircraft', 'draft', 'database', 'session', 'support']);
+const resources = new Set(['flight', 'aircraft', 'tailnumber', 'default aircraft', 'draft', 'database', 'session', 'support', 'stats']);
 const phases = new Set(['started', 'saved', 'synced', 'failed', 'offline', 'validation', 'conflict', 'auth_required', 'opened', 'screen', 'connected']);
 const actions = new Set(['create', 'update', 'delete', 'sync', 'read', 'write', 'remove', 'open', 'support']);
 const codes = new Set(['Error', 'TypeError', 'RangeError', 'ReferenceError', 'SyntaxError']);
-const messages = new Set(['Local storage operation failed', 'Mobile sync failed', 'Local draft operation failed', 'Support requested', 'Sentry verification exception']);
+const messages = new Set(['Local storage operation failed', 'Mobile sync failed', 'Mobile totals refresh failed', 'Local draft operation failed', 'Support requested', 'Sentry verification exception']);
 const expected = /^(?:Network Error|Network request failed|Failed to fetch|Offline|Account changed during sync\.|Sign in before accessing local flights\.|Aircraft changes must sync before this flight\.|Tailnumber must upload before this flight\.|Aircraft must upload before this tailnumber\.|Server sync upgrade is required\.|Airport validation requires the server update\.|Default aircraft sync requires the server update\.)/i;
 export function expectedFailure(error) {
   const status = error?.response?.status;
