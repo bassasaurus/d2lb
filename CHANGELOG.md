@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.27.0](https://github.com/bassasaurus/d2lb/compare/v0.26.0...v0.27.0) (2026-12-04)
+
+
+### Features
+
+* add custom theme colors and align Stats cards ([#170](https://github.com/bassasaurus/d2lb/issues/170)) ([7e592a3](https://github.com/bassasaurus/d2lb/commit/7e592a3bf97c7200986b09e6b26cec80acee0472))
+
 ## [0.26.0](https://github.com/bassasaurus/d2lb/compare/v0.25.3...v0.26.0) (2026-12-04)
 
 
