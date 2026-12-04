@@ -28,7 +28,7 @@ import { NavigationContainer, CommonActions, DrawerActions } from "@react-naviga
 import { PlatformPressable } from '@react-navigation/elements';
 import { createStackNavigator } from "@react-navigation/stack";
 import RecencyScreen from '../stats/RecencyScreen';
-import StatsScreen from '../stats/StatsScreen';
+import StatsStackNavigator from './StatsStackNavigator';
 import ManageRemindersScreen from "../settings/ManageRemindersScreen";
 import ReminderEditScreen from "../settings/ReminderEditScreen";
 import SettingsScreen from "../settings/SettingsScreen";
@@ -206,7 +206,7 @@ function DrawerNavigator({ navigation }) {
             {() => <Drawer.Navigator screenOptions={{ ...platformHeader, headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton /> }} drawerContent={(props) => <LogoutContent {...props} />}>
               <Drawer.Screen name="Logbook" component={FlightStackNavigator} options={{ headerShown: false }} />
               <Drawer.Screen name="Aircraft" component={AircraftStackNavigator} options={{ headerShown: false }} />
-              <Drawer.Screen name="Totals & Stats" component={StatsScreen} />
+              <Drawer.Screen name="Totals & Stats" component={StatsStackNavigator} options={{headerShown:false}} />
               <Drawer.Screen name="Recency" component={RecencyScreen} />
               <Drawer.Screen name="Training" component={TrainingStackNavigator} options={{headerShown:false}} />
               <Drawer.Screen name="Instructor Records" component={TrainingStackNavigator} options={{headerShown:false}} />

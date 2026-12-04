@@ -7,7 +7,7 @@ import { launchLabel } from '../forms/launchMethods.mjs';
 import { approachLabel } from '../forms/approachChoices.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-export default function DetailsPanel({ route, style }) {
+export default function DetailsPanel({ route, style, showMileage = true }) {
   const { colors } = useAppTheme();
   const { width, fontScale } = useWindowDimensions();
   const flight = route.params.item;
@@ -48,7 +48,7 @@ export default function DetailsPanel({ route, style }) {
     </View>
     <View style={section}>
       <AppText size={14} weight="600">Remarks</AppText><AppText size={14} style={{ marginTop: 3 }}>{flight.remarks || '—'}</AppText>
-      {!flight.simulator && <View style={{ marginTop: 6 }}><Mileage flight={flight} /></View>}
+      {!flight.simulator && showMileage && <View style={{ marginTop: 6 }}><Mileage flight={flight} /></View>}
     </View>
   </Card>;
 }

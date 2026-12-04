@@ -22,6 +22,7 @@ import { useAppTheme } from '../theme/ThemeProvider';
 import { flightStore, flightScope } from "../storage/flights";
 import AppText from "../components/AppText";
 import DetailsPanel from "../components/DetailsPanel";
+import MapDistanceOverlay from "../components/MapDistanceOverlay";
 import { DARK_MAP_STYLE } from "../theme/mapStyle";
 import RecordActions from "../components/RecordActions";
 
@@ -116,7 +117,7 @@ function FlightDetailScreen({ route, navigation }) {
           <RecordSyncIndicator item={route.params.item} scope={scope} />
         </Card>
         <ScrollView testID="flight-details-scroll" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
-          <DetailsPanel route={route} style={{ flexGrow: 1 }} />
+          <DetailsPanel route={route} style={{ flexGrow: 1 }} showMileage={!hasMap} />
         </ScrollView>
 
       {hasMap && <View style={[styles.mapView, { height: viewportHeight ? Math.min(250, viewportHeight * 0.4) : 250, flexShrink: 0 }]}>
@@ -160,13 +161,14 @@ function FlightDetailScreen({ route, navigation }) {
             coordinates={polylines}
           />
         </MapView>
+        <MapDistanceOverlay flight={route.params.item} width={mapSize.width} />
       </View>
 
       }
       </View>
         <View style={{ paddingHorizontal: 12, paddingBottom: Math.max(insets.bottom, 8) }}>
           <Card style={{ paddingVertical: 4 }}>
-          {route.params.progressPreview ? <PlatformActionButton title="Back to Certificate Progress" variant="text"
+          {(route.params.progressPreview || route.params.statsPreview) ? <PlatformActionButton title={route.params.statsPreview ? 'Back to Stats' : 'Back to Certificate Progress'} variant="text"
             onPress={() => navigation.goBack()} /> : <>
           <PlatformActionButton title={lessonEntryTitle(route.params.item)} variant="text"
             style={{ marginVertical: 0, minHeight: 44, paddingVertical: 6 }}

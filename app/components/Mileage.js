@@ -7,7 +7,7 @@ import api from '../api/axiosConfig';
 import { flightScope, flightStore } from '../storage/flights';
 import { distanceUnits, formatMileage } from '../maps/mileage.mjs';
 
-export default function Mileage({ flight }) {
+export default function Mileage({ flight, overlay = false }) {
   const { colors } = useAppTheme();
   const [unit, setUnit] = useState('nm');
   const [busy, setBusy] = useState(true);
@@ -49,15 +49,15 @@ export default function Mileage({ flight }) {
       setBusy(false);
     }
   };
-  return <View style={{ marginBottom: 5 }}>
+  return <View style={{ marginBottom: overlay ? 0 : 5 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-      <AppText size={14}>{flight.sync_state?.startsWith('pending_') ? 'Mileage available after sync' : formatMileage(flight.distance_nm, unit)}</AppText>
+      <AppText size={14} style={overlay ? { textShadowColor: colors.surface, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } } : undefined}>{flight.sync_state?.startsWith('pending_') ? 'Mileage available after sync' : formatMileage(flight.distance_nm, unit)}</AppText>
       <View style={{ flexDirection: 'row', gap: 2, paddingVertical: 0, borderRadius: 8 }} accessibilityLabel="Distance units">
         {Object.entries(distanceUnits).map(([key, value]) => <Pressable key={key} accessibilityRole="button"
           accessibilityLabel={`Distance in ${value.label}`} accessibilityState={{ selected: unit === key, disabled: busy }}
-          disabled={busy} onPress={() => choose(key)}
+          disabled={busy} onPress={() => choose(key)} android_ripple={{ color: `${colors.primary}24` }}
           style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 6, opacity: busy ? 0.5 : 1 }}>
-          <View style={{ minWidth: 38, minHeight: 28, paddingHorizontal: 6, justifyContent: 'center', alignItems: 'center', borderRadius: 6, backgroundColor: unit === key ? colors.selected : colors.background }}>
+          <View style={{ minWidth: 38, minHeight: 28, paddingHorizontal: 6, justifyContent: 'center', alignItems: 'center', borderRadius: 6, backgroundColor: overlay ? unit === key ? `${colors.selected}CC` : 'transparent' : unit === key ? colors.selected : colors.background }}>
             <AppText size={12} color={unit === key ? colors.selectedText : colors.text}>{value.label}</AppText>
           </View>
         </Pressable>)}
