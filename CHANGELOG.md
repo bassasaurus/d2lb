@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.25.0](https://github.com/bassasaurus/d2lb/compare/v0.24.0...v0.25.0) (2026-12-04)
+
+
+### Features
+
+* align mobile training workflows and platform controls ([d4277a7](https://github.com/bassasaurus/d2lb/commit/d4277a7e3daf25640e5297b2f7a25ca8f5b7f41c))
+* align mobile training workflows and platform controls ([#160](https://github.com/bassasaurus/d2lb/issues/160)) ([2bb033c](https://github.com/bassasaurus/d2lb/commit/2bb033c08414a4b349aa9f529d9bcfc5e38f8d9e))
+
 ## [0.24.0](https://github.com/bassasaurus/d2lb/compare/v0.23.0...v0.24.0) (2026-12-03)
 
 
