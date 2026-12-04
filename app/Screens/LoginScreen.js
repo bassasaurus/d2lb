@@ -37,7 +37,7 @@ function LoginScreen() {
   const required = "Required";
 
   let schema = yup.object().shape({
-    username: yup.string().email("Valid email required").required(required),
+    username: yup.string().email("Valid Email Required").required("Valid Email Required"),
     password: yup.string().required(required),
   });
 

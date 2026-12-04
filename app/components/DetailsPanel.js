@@ -7,7 +7,7 @@ import { launchLabel } from '../forms/launchMethods.mjs';
 import { approachLabel } from '../forms/approachChoices.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-export default function DetailsPanel({ route }) {
+export default function DetailsPanel({ route, style }) {
   const { colors } = useAppTheme();
   const { width, fontScale } = useWindowDimensions();
   const flight = route.params.item;
@@ -23,7 +23,7 @@ export default function DetailsPanel({ route }) {
     </View>)}
   </View>;
   const section = { borderTopWidth: 1, borderTopColor: colors.border, marginTop: 8, paddingTop: 8 };
-  return <Card>
+  return <Card style={style}>
     {flight.simulator && <View style={{ gap: 3, marginBottom: 8 }}>
       <AppText size={14}>Aircraft Represented: {flight.aircraft_type}</AppText>
       <AppText size={14}>{flight.device_type || 'Sim (Device Type Not Recorded)'}{flight.device_id ? ` · ${flight.device_id}` : ''}</AppText>
