@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.26.0](https://github.com/bassasaurus/d2lb/compare/v0.25.3...v0.26.0) (2026-12-04)
+
+
+### Features
+
+* add statistics cards and map distance overlay ([#168](https://github.com/bassasaurus/d2lb/issues/168)) ([0b629f7](https://github.com/bassasaurus/d2lb/commit/0b629f757099224ad9c973dcca489a9e0c28964f))
+
 ## [0.25.3](https://github.com/bassasaurus/d2lb/compare/v0.25.2...v0.25.3) (2026-12-04)
 
 
