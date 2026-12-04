@@ -32,6 +32,7 @@ import StatsStackNavigator from './StatsStackNavigator';
 import ManageRemindersScreen from "../settings/ManageRemindersScreen";
 import ReminderEditScreen from "../settings/ReminderEditScreen";
 import SettingsScreen from "../settings/SettingsScreen";
+import ThemeColorScreen from '../settings/ThemeColorScreen';
 import PrivacyPolicyScreen from "../settings/PrivacyPolicyScreen";
 import LoginScreen from "../Screens/LoginScreen";
 import SyncReviewStackNavigator from "./SyncReviewStackNavigator";
@@ -224,6 +225,8 @@ function DrawerNavigator({ navigation }) {
             options={{ headerShown: true, title: 'Update Medical', headerBackButtonDisplayMode: 'minimal' }} />
           <Root.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen}
             options={{ headerShown: true, title: 'Privacy Policy', headerBackButtonDisplayMode: 'minimal' }} />
+          <Root.Screen name="ThemeColor" component={ThemeColorScreen}
+            options={{ headerShown: true, title: 'Theme Color', headerBackButtonDisplayMode: 'minimal' }} />
         </Root.Navigator>
       </NavigationContainer>
     );

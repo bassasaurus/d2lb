@@ -5,15 +5,17 @@ import { isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-ef
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SystemUI from 'expo-system-ui';
 import { DarkTheme, DefaultTheme } from '@react-navigation/native';
-import { PALETTES, effectiveScheme } from './palettes.mjs';
-import { createPreferenceStore } from './preferenceStore.mjs';
+import { PALETTES, effectiveScheme, paletteFor } from './palettes.mjs';
+import { createPreferenceStore, createAccentPreferenceStore } from './preferenceStore.mjs';
 import { STYLES as baseStyles } from '../styles/styles';
 
 const ThemeContext = createContext(null);
 export function ThemeProvider({ children }) {
   const systemScheme = useColorScheme();
   const storage = useRef(createPreferenceStore(AsyncStorage));
+  const accentStorage = useRef(createAccentPreferenceStore(AsyncStorage));
   const [preference, setPreference] = useState('system');
+  const [accent, setAccent] = useState('default');
   const [ready, setReady] = useState(false);
   const [writes, setWrites] = useState(0);
   const [reduceTransparency, setReduceTransparency] = useState(true);
@@ -31,7 +33,8 @@ export function ThemeProvider({ children }) {
   const scheme = effectiveScheme(preference, systemScheme);
   useEffect(() => {
     let active = true;
-    storage.current.load().then(value => { if (active) setPreference(value); }).catch(() => {})
+    Promise.all([storage.current.load().catch(() => 'system'), accentStorage.current.load().catch(() => 'default')])
+      .then(([mode, color]) => { if (active) { setPreference(mode); setAccent(color); } })
       .finally(() => { if (active) setReady(true); });
     return () => { active = false; };
   }, []);
@@ -42,10 +45,10 @@ export function ThemeProvider({ children }) {
     SystemUI.setBackgroundColorAsync(PALETTES[scheme].background).catch(() => {});
   }, [scheme]);
   const value = useMemo(() => {
-    const colors = PALETTES[scheme];
+    const colors = paletteFor(scheme, accent);
     const navigationBase = scheme === 'dark' ? DarkTheme : DefaultTheme;
     return {
-      preference, scheme, glassEnabled, isDark: scheme === 'dark', colors, saving: writes > 0,
+      preference, accent, scheme, glassEnabled, isDark: scheme === 'dark', colors, saving: writes > 0,
       styles: { ...baseStyles, ...colors, blue: colors.primary, black: colors.text,
         white: colors.surface, grey: colors.border, red: colors.danger, green: colors.actionGreen,
         lightblue: colors.selected, itemBackground: colors.background, elementBackground: colors.surface,
@@ -58,8 +61,13 @@ export function ThemeProvider({ children }) {
         try { setPreference(await storage.current.save(next)); }
         finally { setWrites(count => count - 1); }
       },
+      async setAccent(next) {
+        setWrites(count => count + 1);
+        try { setAccent(await accentStorage.current.save(next)); }
+        finally { setWrites(count => count - 1); }
+      },
     };
-  }, [scheme, preference, writes, glassEnabled]);
+  }, [scheme, preference, accent, writes, glassEnabled]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: PALETTES[scheme].background, alignItems: 'center', justifyContent: 'center' }}>
     <StartupArtwork colors={PALETTES[scheme]} />
   </View>;

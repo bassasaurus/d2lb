@@ -15,14 +15,15 @@ import {fetchFlightStatistics} from './flightStatistics.mjs';
 
 const hours = value => value == null ? '—' : `${Number(value).toFixed(1)} hr`;
 const integer = value => Number(value).toLocaleString('en-US', {maximumFractionDigits:0});
-const monthLabel = value => {const [month,,year] = formatDate(value).split(' ');return `${month} ${year}`;};
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthLabel = value => {const [year,month] = value.split('-');return `${monthNames[Number(month)-1]} ${year}`;};
 const signed = value => `${Number(value)>0?'+':''}${Number(value).toFixed(1)}`;
-function StatCard({title,children,action}) { return <Card style={{marginBottom:12}}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:10}}><Text size={18} weight="600" style={{flexShrink:1}}>{title}</Text>{action}</View>{children}</Card>; }
-function Bars({rows,aircraft=false}) {
+function StatCard({title,children,action}) { return <Card style={{marginBottom:12}}>{(title || action) && <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:10}}><Text accessibilityRole="header" size={18} weight="600" style={{flexShrink:1}}>{title}</Text>{action}</View>}{children}</Card>; }
+function Bars({rows,aircraft=false,onSelect}) {
   const {colors}=useAppTheme();
   const max=Math.max(1,...rows.map(row=>Number(row.hours)));
-  return rows.map(row=><View key={row.label} style={{marginBottom:10}}>
-    <View style={{flexDirection:'row',justifyContent:'space-between',gap:12,marginBottom:4}}><Text weight="600" style={{flexShrink:1}}>{row.label}</Text><Text>{hours(row.hours)}{aircraft?` · ${Number(row.percent).toFixed(1)}%`:''}</Text></View>
+  return rows.map((row,index)=><View key={row.label} style={{marginBottom:10}}>
+    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:4}}>{onSelect ? <Pressable accessibilityRole="link" accessibilityLabel={`${row.label} Routes`} accessibilityHint="Opens monthly Routes on the website" onPress={()=>onSelect(index)} style={{minHeight:44,justifyContent:'center',flexShrink:1}}><Text weight="600" color={colors.primary}>{row.label}</Text></Pressable> : <Text weight="600" style={{flexShrink:1}}>{row.label}</Text>}<Text>{hours(row.hours)}{aircraft?` · ${Number(row.percent).toFixed(1)}%`:''}</Text></View>
     <View accessible={false} style={{height:8,backgroundColor:colors.border,borderRadius:4,overflow:'hidden'}}><View style={{height:8,width:`${Number(row.hours)/max*100}%`,backgroundColor:colors.primary,borderRadius:4}} /></View>
   </View>);
 }
@@ -64,7 +65,7 @@ export default function FlightStatistics({navigation,refreshToken}) {
     {busy && <ActivityIndicator color={colors.primary} accessibilityLabel="Updating Stats" style={{marginVertical:8}} />}
     {report && <>
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:12}}>
-        <View style={{flex:1}}><Text size={18} weight="600">Your Flying Activity</Text><Text color={colors.muted}>{report.summary.flights} Flights · {hours(report.summary.hours)}</Text></View>
+        <Text size={18} weight="700" accessibilityRole="header" style={{flex:1}}>{report.summary.flights} Flights · {hours(report.summary.hours)} · {report.year}</Text>
         <Pressable testID="statistics-year-picker" accessibilityRole="button" accessibilityLabel={`Select Statistics Year, ${report.year}`} onPress={()=>setPicker(true)} style={{minHeight:44,paddingHorizontal:12,borderWidth:1,borderColor:colors.border,borderRadius:8,flexDirection:'row',alignItems:'center',gap:8}}><Text>{report.year}</Text><MaterialCommunityIcons name="chevron-down" size={20} color={colors.muted}/></Pressable>
       </View>
       <StatCard title="Year-over-Year Flying">
@@ -76,24 +77,22 @@ export default function FlightStatistics({navigation,refreshToken}) {
             <View><Text size={12} color={colors.muted}>Change</Text><Text>{row.unit?`${signed(row.difference)} hr`:`${Number(row.difference)>0?'+':''}${row.difference}`}</Text><Text size={12} color={colors.muted}>{row.percent==null?'No Prior-Year Baseline':`${signed(row.percent)}%`}</Text></View>
           </View></View>)}
       </StatCard>
-      <StatCard title="Career Milestones">
-        <Text color={colors.muted}>Highest-Hour Month</Text><Text size={26} weight="600">{hours(report.career.highest_month?.hours)}</Text>
+      <StatCard>
+        <Text accessibilityRole="header" size={18} weight="600">Highest-Hour Month</Text><Text size={26} weight="600">{hours(report.career.highest_month?.hours)}</Text>
         {report.career.highest_month && <>{link(monthLabel(report.career.highest_month.month),()=>webRoutes(`${report.career.highest_month.month.slice(0,4)}/${['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][Number(report.career.highest_month.month.slice(5,7))-1]}/`),'Opens monthly Routes on the website')}<Text size={12} color={colors.muted}>{report.career.highest_month.flights} Flights</Text></>}
-        <Text color={colors.muted} style={{marginTop:12}}>Busiest Year</Text><Text size={26} weight="600">{hours(report.career.busiest_year?.hours)}</Text>
+        <Text accessibilityRole="header" size={18} weight="600" style={{marginTop:12}}>Busiest Year</Text><Text size={26} weight="600">{hours(report.career.busiest_year?.hours)}</Text>
         {report.career.busiest_year && <>{link(String(report.career.busiest_year.year),()=>webRoutes(`${report.career.busiest_year.year}/`),'Opens yearly Routes on the website')}<Text size={12} color={colors.muted}>{report.career.busiest_year.flights} Flights</Text></>}
-        <Text color={colors.muted} style={{marginTop:12}}>Unique Airports Visited</Text><Text size={26} weight="600">{report.career.airport_count}</Text>
+        <Text accessibilityRole="header" size={18} weight="600" style={{marginTop:12}}>Unique Airports Visited</Text><Text size={26} weight="600">{report.career.airport_count}</Text>
       </StatCard>
-      <StatCard title="Monthly Hours"><Bars rows={report.months}/></StatCard>
+      <StatCard title="Monthly Hours" action={<Text size={12} color={colors.muted} style={{flexShrink:1}}>{hours(report.summary.hours)} in {report.year}</Text>}><Bars rows={report.months} onSelect={index=>webRoutes(`${report.year}/${monthNames[index].slice(0,3).toLowerCase()}/`)}/></StatCard>
       <StatCard title="Average Flight Duration"><Text size={26} weight="600">{hours(report.summary.average)}</Text><Text size={12} color={colors.muted}>Across {report.summary.flights} Dated Flights in {report.year}.</Text>
         {report.longest && <><Text weight="600" style={{marginTop:10}}>Longest</Text>{link(`${hours(report.longest.duration)} - ${report.longest.route}`,()=>openFlight(report.longest.pk))}<Text weight="600">Shortest</Text>{link(`${hours(report.shortest.duration)} - ${report.shortest.route}`,()=>openFlight(report.shortest.pk))}</>}
       </StatCard>
       <StatCard title="Airport Activity"><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start',gap:12}}><View style={{flex:1}}><Text size={26} weight="600">{report.airport_count}</Text><Text color={colors.muted}>Airports Visited</Text><Text size={26} weight="600" style={{marginTop:12}}>{report.new_airports}</Text><Text color={colors.muted}>First Visits in {report.year}</Text></View>
-        {!!report.new_airport_list.length && <View style={{alignItems:'flex-end'}}><Text size={12} color={colors.muted}>New Airports</Text>{report.new_airport_list.map(airport=><View key={airport.id}>{link(airport.code,()=>openFlight(airport.first_flight_pk),`${airport.name}, first-visit flight`)}</View>)}</View>}
+        {!!report.new_airport_list.length && <View style={{width:'55%',alignItems:'flex-end'}}><Text size={12} color={colors.muted}>New Airports</Text><View style={{alignSelf:'stretch',flexDirection:'row',flexWrap:'wrap',justifyContent:'flex-end',columnGap:8}}>{report.new_airport_list.map(airport=><Pressable key={airport.id} accessibilityRole="link" accessibilityLabel={airport.code} accessibilityHint={`${airport.name}, first-visit flight`} disabled={opening} onPress={()=>openFlight(airport.first_flight_pk)} style={{minWidth:44,minHeight:44,paddingHorizontal:4,alignItems:'center',justifyContent:'center'}}><Text color={colors.primary}>{airport.code}</Text></Pressable>)}</View></View>}
       </View></StatCard>
       <StatCard title="Top 10 Most-Visited Airports">{report.top_airports.map((airport,index)=><View key={airport.id} style={{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:10,borderBottomWidth:1,borderBottomColor:colors.border}}><Text color={colors.muted}>{index+1}</Text><View style={{flex:1}}><Text weight="600">{airport.code}</Text><Text size={12} color={colors.muted}>{airport.name}</Text></View><Text>{airport.visits} Visits</Text></View>)}
         {!report.top_airports.length && <Text color={colors.muted}>No Resolved Airport Visits for This Year.</Text>}
-        <Text size={12} color={colors.muted} style={{marginTop:10}}>Connected arrivals and departures count as one visit, including overnight stays. Repeated intermediate stops count separately. A stay belongs to the year it began.</Text>
-        <Text size={12} color={colors.muted} style={{marginTop:8}}>Based on dated flights. Simulator sessions and imported opening balances are excluded. Airport history uses resolved route identifiers.</Text>
         {!!report.unresolved_routes && <Text size={12} color={colors.muted} style={{marginTop:8}}>{report.unresolved_routes} Flights Contain Unresolved Route Identifiers; Only Resolved Airports Are Counted.</Text>}
       </StatCard>
       <StatCard title="Aircraft Mix">{report.aircraft.length?<Bars rows={report.aircraft} aircraft/>:<Text color={colors.muted}>No Aircraft Flights Logged for This Year.</Text>}</StatCard>
