@@ -1,3 +1,5 @@
+import TrainingTabs from '../training/TrainingTabs';
+import FlightStatistics from './FlightStatistics';
 import IacraSummary, {LaunchCounts} from './IacraSummary';
 import { formatDateTime } from '../formatting/dates.mjs';
 import React, { useCallback, useRef, useState } from 'react';
@@ -77,8 +79,9 @@ function InstrumentCredit({ report }) {
     </View>}
   </Card>;
 }
-export default function StatsScreen() {
+export default function StatsScreen({navigation}) {
   const { colors } = useAppTheme();
+  const [tab, setTab] = useState('totals');
   const [snapshot, setSnapshot] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState({ visible: true, message: 'Checking totals…', error: false });
@@ -133,18 +136,23 @@ export default function StatsScreen() {
   return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
     <ScrollView contentContainerStyle={{ padding: 16 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { if (!refreshing) refreshRef.current?.(); }} />}>
-      {refreshing && !snapshot && <ActivityIndicator color={colors.primary} />}
+      <TrainingTabs tabs={[["totals","All Totals"],["aircraft","Aircraft Totals"],["statistics","Stats"]]} value={tab} label="Totals and Statistics Sections" onChange={setTab} />
       <SyncStatusNotice visible={notice.visible} message={notice.message} error={notice.error} />
+      {tab === 'statistics' ? <FlightStatistics navigation={navigation} refreshToken={`${refreshKey}:${snapshot?.downloaded_at || ''}`} /> : <>
+      {refreshing && !snapshot && <ActivityIndicator color={colors.primary} />}
       {snapshot && <>
         {note ? <Text style={{ color: colors.muted, marginBottom: 6, textAlign: 'center' }}>{note}</Text> : null}
         <Text style={{ color: colors.muted, marginBottom: 16, textAlign: 'center' }}>Downloaded {formatDateTime(snapshot.downloaded_at)}</Text>
 
-        {all ? <Breakdown row={all} title="Total" primary previewFields={METRICS.slice(1, 4)} />
+        {tab === 'totals' && <>
+        {all ? <Breakdown row={all} title="All Totals" primary previewFields={METRICS.slice(1, 4)} />
           : <Text style={{ marginBottom: 16 }}>No overall total available yet.</Text>}
         {categories.length > 0 && <Text size={18} weight="600" style={{ marginBottom: 10 }}>By Category and Class</Text>}
         {categories.map((row, index) => <Breakdown key={`${row.total}:${index}`} row={row} title={row.display_name || row.total} launches={row.total === 'GL' ? snapshot.iacra?.launches.find(item => item.code === 'GL') : undefined} previewFields={METRICS.slice(1, 4).filter(([key]) => Number(row[key]) > 0)} />)}
-        {snapshot.aircraft.length > 0 && <Text size={18} weight="600" style={{ marginTop: 16, marginBottom: 10 }}>By Type</Text>}
-        {snapshot.aircraft.map((row, index) => <Breakdown key={`${row.aircraft_type}:${index}`} row={row} title={row.aircraft_type} />)}
+        </>}
+        {tab === 'aircraft' && <>{!snapshot.aircraft.length && <Text>No Aircraft Totals Available Yet.</Text>}
+        {snapshot.aircraft.map((row, index) => <Breakdown key={`${row.aircraft_type}:${index}`} row={row} title={row.aircraft_type} />)}</>}
+        {tab === 'totals' && <>
         {snapshot.iacra && <IacraSummary report={snapshot.iacra} />}
         {!!snapshot.simulator_program_totals?.length && <Card>
           <Text size={18} weight="600" style={{ marginBottom: 8 }}>Simulator Training Programs</Text>
@@ -155,8 +163,10 @@ export default function StatsScreen() {
           <Text color={colors.muted} size={12}>Logged hours, separate from aircraft flight totals. Course-specific credit is not calculated.</Text>
         </Card>}
         {snapshot.instrument_device_credit && <InstrumentCredit report={snapshot.instrument_device_credit} />}
+        </>}
       </>}
       {!snapshot && !refreshing && !notice.error && <Text>No summary available yet.</Text>}
+      </>}
     </ScrollView>
   </SafeAreaView>;
 }
