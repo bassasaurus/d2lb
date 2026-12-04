@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.25.3](https://github.com/bassasaurus/d2lb/compare/v0.25.2...v0.25.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* return certificate flight previews to the checklist ([#166](https://github.com/bassasaurus/d2lb/issues/166)) ([c4db4ef](https://github.com/bassasaurus/d2lb/commit/c4db4ef5ed22e002d42d66ff9dc32f018081ba1c))
+
+## [0.25.2](https://github.com/bassasaurus/d2lb/compare/v0.25.1...v0.25.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* restore totals refresh and report summary failures ([#164](https://github.com/bassasaurus/d2lb/issues/164)) ([381e643](https://github.com/bassasaurus/d2lb/commit/381e6435225d2aeed5a21f77f72856c179c738e4))
+
 ## [0.25.1](https://github.com/bassasaurus/d2lb/compare/v0.25.0...v0.25.1) (2026-12-04)
 
 
