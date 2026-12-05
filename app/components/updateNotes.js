@@ -1,10 +1,10 @@
 // Give each user-facing release a new ID and replace these highlights.
 export const updateNotes = {
-  id: 'aircraft-flight-defaults',
+  id: 'training-notifications-and-approach-details-2026-12',
   highlights: [
-    'Set PIC, SIC, and XC defaults on Aircraft Detail.',
-    'New flights prefill the selected aircraft’s defaults.',
-    'Save defaults offline and sync when connected.',
-    'Existing flights and saved drafts keep their selections.',
+    'Enable notifications in Settings for signature requests and signed training records. Tap an alert to open the request or record.',
+    'Record approach airports and runways, with airport choices taken from your route.',
+    'A clearer flight form groups night flying, approaches, and instrument time.',
+    'Find lesson sign-offs by flight index with consistent Training Record titles.',
   ],
 };

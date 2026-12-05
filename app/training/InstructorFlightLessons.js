@@ -1,3 +1,4 @@
+import {trainingRecordTitle} from '../lessons/trainingRecordTitle.mjs';
 import PendingEndorsement from './PendingEndorsement';
 import React,{useState} from 'react';
 import {Pressable,View} from 'react-native';
@@ -19,7 +20,7 @@ export default function InstructorFlightLessons({navigation,refreshToken}) {
     {data?.enabled && <>
       {(data.invitations || []).map(row=><PendingEndorsement key={`pending-${row.id}`} row={row} navigation={navigation} issuing onRefresh={()=>setRetry(v=>v+1)} />)}
       {data.lessons.map(row=><Pressable key={row.id} accessibilityRole="button" onPress={()=>navigation.navigate('LessonRecord',{id:row.id})}>
-        <Card style={{marginBottom:8}}><Text weight="600">Lesson {row.lesson_number} · Index {row.flight_number}</Text>
+        <Card style={{marginBottom:8}}><Text weight="600">{trainingRecordTitle(row)}</Text>
           <Text>{formatDate(row.date)} · {row.student}</Text><Text color={colors.muted}>{row.status}</Text></Card>
       </Pressable>)}
       {!data.lessons.length && !data.invitations?.length && <Card><Text>No Flight Lessons Given Yet.</Text></Card>}

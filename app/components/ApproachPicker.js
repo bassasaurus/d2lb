@@ -19,6 +19,8 @@ function ApproachPicker({
   numberValue,
   typeError,
   countError,
+  airportInput,
+  runwayInput,
 }) {
   const { styles: STYLES } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
@@ -46,9 +48,13 @@ function ApproachPicker({
 
   return (
     <>
-      <View style={{ flexDirection: "row", flex: 1, minWidth: 0 }}>
-        <View style={{ paddingRight: 8, flex: 1, minWidth: 0 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 }}>
+        {airportInput}
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Pressable
+            testID={approachKey}
+            accessibilityRole="button"
+            accessibilityLabel="Approach Type"
             onPress={() => {
               fetchData();
               setVisible(true);
@@ -56,19 +62,23 @@ function ApproachPicker({
           >
             <View pointerEvents={"none"}>
               <AppTextInput
+                accessibilityLabel="Approach Type"
                 isValid={!typeError}
-                value={approachLabel(approachValue)}
-                placeholder={"Approach Type"}
+                value={airportInput ? approachValue : approachLabel(approachValue)}
+                placeholder={airportInput ? "Type" : "Approach Type"}
               ></AppTextInput>
             </View>
           </Pressable>
         </View>
 
-        <View style={{ width: 52 }}><AppTextInput
+        {runwayInput}
+        <View style={{ width: 44 }}><AppTextInput
+          testID={numberKey}
+          accessibilityLabel="Number of Approaches"
           isValid={!countError}
           placeholder='#'
           keyboardType='numeric'
-          clearButtonMode={"always"}
+          clearButtonMode={"never"}
           value={String(numberValue ?? '')}
           onChangeText={(val) => setFieldValue(numberKey, val)}
         ></AppTextInput>
@@ -83,7 +93,6 @@ function ApproachPicker({
           ></View>
         </View>
       </View>
-      {!!(typeError || countError) && <Text color={STYLES.danger}>{typeError || countError}</Text>}
       <View style={styles.centeredView}>
         <Modal animationType='slide' transparent={true} visible={visible} onRequestClose={() => setVisible(false)}>
           <View style={styles.modalView}>

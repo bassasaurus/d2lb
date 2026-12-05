@@ -6,6 +6,7 @@ import { createFlightFormStyles } from './flightForm/styles';
 import SimulatorFields from './flightForm/SimulatorFields';
 import DurationFields from './flightForm/DurationFields';
 import ExperienceFields from './flightForm/ExperienceFields';
+import NightFields from './flightForm/NightFields';
 import ApproachFields from './flightForm/ApproachFields';
 import { applyAircraftFlightDefaults } from '../forms/aircraftFlightDefaults.mjs';
 import { simulatorEntryErrors, prepareFlightEntry } from '../forms/simulatorEntry.mjs';
@@ -278,20 +279,11 @@ function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDr
 
                 <ExperienceFields values={values} errors={errors} setValues={setValues} setFieldValue={setFieldValue}
                   styles={styles} theme={STYLES} fontScale={fontScale} roleColumns={roleColumns} onRoleLayout={setRoleWidth} />
+                <NightFields values={values} errors={errors} setFieldValue={setFieldValue}
+                  styles={styles} theme={STYLES} fontScale={fontScale} />
                 <ApproachFields values={values} errors={errors} setFieldValue={setFieldValue} formCount={formCount}
                   setFormCount={setFormCount} styles={styles} theme={STYLES} fontScale={fontScale} />
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 10 }}>
-                  <Checkbox
-                    label="Holding"
-                    onPress={() => setFieldValue("hold", !values.hold)}
-                    isChecked={values.hold}
-                  />
-                  <Checkbox
-                    label="Intercepting and Tracking"
-                    onPress={() => setFieldValue("intercepting_tracking", !values.intercepting_tracking)}
-                    isChecked={!!values.intercepting_tracking}
-                  />
-                </View>
+
                 <AppTextInput
                   isValid={!errors.remarks}
                   style={{

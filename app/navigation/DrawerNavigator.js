@@ -1,4 +1,5 @@
 import { usePlatformHeaderOptions } from '../components/PlatformChrome';
+import { trainingPushNavigation } from '../notifications/useTrainingPush';
 import AppHeaderTitle from '../components/AppHeaderTitle';
 import ProfileEditScreen from '../profile/ProfileEditScreen';
 import { recordScreen } from '../monitoring';
@@ -201,7 +202,7 @@ function DrawerNavigator({ navigation }) {
 
   if (Context.isSignedInValue) {
     return (
-      <NavigationContainer theme={navigationTheme} onStateChange={recordScreen}>
+      <NavigationContainer ref={trainingPushNavigation} onReady={Context.trainingPush.onNavigationReady} theme={navigationTheme} onStateChange={recordScreen}>
         <Root.Navigator screenOptions={{ ...platformHeader, headerShown: false, headerTitle: AppHeaderTitle }}>
           <Root.Screen name="MainDrawer">
             {() => <Drawer.Navigator screenOptions={{ ...platformHeader, headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton /> }} drawerContent={(props) => <LogoutContent {...props} />}>

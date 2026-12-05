@@ -33,6 +33,7 @@
     },
     "web": {},
     "plugins": [
+      ["expo-notifications", {"defaultChannel": "training"}],
       [
         "@sentry/react-native/expo",
         {

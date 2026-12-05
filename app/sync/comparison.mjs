@@ -1,3 +1,4 @@
+import {approachDescription} from '../forms/approachLocations.mjs';
 import { formatDate } from '../formatting/dates.mjs';
 import { launchLabel } from '../forms/launchMethods.mjs';
 const flightFields = [
@@ -29,7 +30,7 @@ function format(value, key) {
   if (key === 'date') return formatDate(value, '—');
   if (key === 'approaches') return (Array.isArray(value) ? value : [])
     .filter(row => row.approach_type && row.number !== '' && row.number != null)
-    .map(row => `${row.approach_type} × ${row.number}`).join(', ') || 'None';
+    .map(row => `${approachDescription(row)} × ${row.number}`).join(', ') || 'None';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (value == null || value === '') return '—';
   return String(value);

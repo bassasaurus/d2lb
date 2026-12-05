@@ -1,4 +1,5 @@
 import useDeviceSessions from './app/auth/useDeviceSessions';
+import useTrainingPush from './app/notifications/useTrainingPush';
 import { revocations } from './app/auth/session';
 import { initializeMonitoring, monitoring } from './app/monitoring';
 import { KeyboardProvider } from './app/components/keyboardController';
@@ -34,6 +35,7 @@ function App() {
   const isSignedIn = Boolean(auth.token);
   useAutoSync(auth);
   useDeviceSessions(auth);
+  const trainingPush = useTrainingPush(auth);
   const restoreSession = () => {
     setSessionError(false);
     session.restore().catch(() => setSessionError(true));
@@ -44,6 +46,7 @@ function App() {
   const [offlineFlights, setOfflineFlights] = useState([])
 
   const appSettings = {
+    trainingPush,
     formGuards,
     isSignedInValue: isSignedIn,
     signOut: async () => {

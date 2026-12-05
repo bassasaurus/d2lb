@@ -1,3 +1,4 @@
+import {trainingRecordTitle} from '../lessons/trainingRecordTitle.mjs';
 import React,{useCallback,useEffect,useState} from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import PlatformActionButton from '../components/PlatformActionButton';
@@ -37,8 +38,8 @@ export default function TrainingRecordScreen({route,navigation}) {
   const item=record || lesson;
   return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:12}}>
     <Card>{!item?<Text>{error || 'Loading…'}</Text>:<>
-      <EndorsementTitle size={20}>{record?record.kind_label:`Lesson ${lesson.lesson_number}`}</EndorsementTitle>
-      <Text color={colors.muted}>{record?`${formatDate(record.completed_date)} · ${record.status_label}`:`Index ${lesson.flight_number} · ${lesson.status}`}</Text>
+      <EndorsementTitle size={20}>{record?record.kind_label:trainingRecordTitle(lesson)}</EndorsementTitle>
+      <Text color={colors.muted}>{record?`${formatDate(record.completed_date)} · ${record.status_label}`:lesson.status}</Text>
       <Text style={{marginVertical:12}}>{item.body}</Text>
       {record?<Text>Instructor: {record.document.instructor_name} · {record.document.instructor_certificate}</Text>:<Text>{lesson.credentials}</Text>}
       <Sentry.Mask><Image source={{uri:item.signature}} accessibilityLabel="Instructor Signature" resizeMode="contain"
