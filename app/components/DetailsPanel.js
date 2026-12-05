@@ -1,3 +1,4 @@
+import {approachDescription} from '../forms/approachLocations.mjs';
 import React from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import AppText from './AppText';
@@ -42,7 +43,7 @@ export default function DetailsPanel({ route, style, showMileage = true }) {
         <AppText size={14} weight="600">Approaches</AppText>
         {!flight.approaches?.length && <AppText size={14} color={colors.muted}>—</AppText>}
       </View>
-      {flight.approaches?.map((item, index) => <AppText size={14} key={index} style={{ marginTop: 3 }}>{approachLabel(item.approach_type)} × {item.number}</AppText>)}
+      {flight.approaches?.map((item, index) => <AppText size={14} key={index} style={{ marginTop: 3 }}>{approachDescription({...item,approach_type:approachLabel(item.approach_type)})} × {item.number}</AppText>)}
       {!!flight.hold && <AppText size={14} style={{ marginTop: 3 }}>Holding</AppText>}
       {!!flight.intercepting_tracking && <AppText size={14} style={{ marginTop: 3 }}>Intercepting and Tracking</AppText>}
     </View>

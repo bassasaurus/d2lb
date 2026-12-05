@@ -1,3 +1,4 @@
+import {approachLocationErrors} from './approachLocations.mjs';
 import { futureFlightDate, FUTURE_FLIGHT_DATE } from './flightDate.mjs';
 import * as yup from 'yup';
 import { flightRelationErrors } from './flightRelations.mjs';
@@ -62,7 +63,7 @@ export function createFlightSchema({ initialValues, airportCheck, selectedAircra
     approaches: yup.array().of(yup.object().test('approach-row', function(row) {
       const kind = row?.approach_type || '';
       const count = row?.number;
-      if (!kind && (count === undefined || count === null || count === '')) return true;
+      if (!kind && !row?.airport && !row?.runway && (count === undefined || count === null || count === '')) return true;
       const errors = [];
       const historicalUntyped = !kind && initialValues.approaches?.some(item => !item.approach_type
         && Number(item.number) === Number(count) && Number(count) > 0);
@@ -75,7 +76,16 @@ export function createFlightSchema({ initialValues, airportCheck, selectedAircra
         errors.push(this.createError({path:`${this.path}.number`,message:'Use a positive whole number.'}));
       return errors.length ? new yup.ValidationError(errors) : true;
     })),
-  }).test('flight-relations', function(values) {
+  }).test('approach-instrument', function(values) {
+    if (!(values.approaches || []).some(row => ['approach_type', 'airport', 'runway', 'number']
+        .some(field => String(row?.[field] ?? '').trim() !== ''))
+        || Number(values.instrument) > 0 || Number(values.simulated_instrument) > 0) return true;
+    return new yup.ValidationError(['instrument', 'simulated_instrument'].map(path =>
+      this.createError({path, message:'Actual or Simulated Instrument time required for approaches.'})));
+  }).test('approach-locations', function(values) {
+    const entries=Object.entries(approachLocationErrors(values));
+    return entries.length?new yup.ValidationError(entries.map(([path,message])=>this.createError({path,message}))):true;
+}).test('flight-relations', function(values) {
     const entries = Object.entries(flightRelationErrors(values, references()));
     return entries.length ? new yup.ValidationError(entries.map(([path,message]) => this.createError({path,message}))) : true;
   }).test('combined-instrument', function(values) {

@@ -8,6 +8,7 @@ const ApproachFields=section('ApproachFields');
 const DurationFields=section('DurationFields');
 const SimulatorFields=section('SimulatorFields');
 const ExperienceFields=section('ExperienceFields');
+const NightFields=section('NightFields');
 const styles=new Proxy({}, {get:(_target,name) => String(name)});
 const theme={danger:'red',success:'green',black:'black',blue:'blue',grey:'gray'};
 const base={styles,theme,fontScale:1};
@@ -29,13 +30,13 @@ test('approaches retain their field paths, saved values, last-row removal and fo
       assert.equal(picker.props.numberValue,String(index+1));
     });
     const remove=button(tree,'Remove');
-    if (formCount > 3) assert.equal(remove,undefined);
-    else {
+    {
+      const lastRow=Math.min(3,formCount);
       remove.props.onPress();
-      assert.deepEqual(writes,[[`approaches[${formCount}].approach_type`,''],[`approaches[${formCount}].number`,'']]);
-      assert.equal(nextCount,Math.max(0,formCount-1));
+      assert.deepEqual(writes,[[`approaches[${lastRow}].approach_type`,''],[`approaches[${lastRow}].number`,''],[`approaches[${lastRow}].airport`,''],[`approaches[${lastRow}].runway`,'']]);
+      assert.equal(nextCount,Math.max(0,lastRow-1));
     }
-    const add=button(tree,'Add approach');
+    const add=button(tree,'Add Approach');
     assert.equal(Boolean(add),formCount<3);
     if (add) {add.props.onPress();assert.equal(nextCount,formCount+1);}
   }
@@ -119,7 +120,8 @@ test('role shortcuts and recorded night full-stop counts keep their existing fie
     setValues:change => {values=change(values);},setFieldValue:(...args)=>writes.push(args)});
   find(tree,node => node.type==='Checkbox' && node.props.label==='Solo').props.onPress();
   assert.equal(values.solo,true);assert.equal(values.pilot_in_command,true);assert.equal(values.second_in_command,false);
-  const fullStops=find(tree,node => node.props?.accessibilityLabel==='Night Full Stops');
+  const night=NightFields({...base,values,errors:{},setFieldValue:(...args)=>writes.push(args)});
+  const fullStops=find(night,node => node.props?.accessibilityLabel==='Night Full Stops');
   assert.equal(fullStops.props.value,'1');
   fullStops.props.onChangeText('2');
   assert.deepEqual(writes,[['night_full_stop_count','2']]);
@@ -140,18 +142,19 @@ test('mobile groups Night landings full stops and Duration while keeping Day out
   const values={pilot_in_command:true,landings_day:'0',landings_night:'4',night_full_stop_count:'3',night:'0.5',instrument:'',simulated_instrument:''};
   const writes=[];
   const tree=ExperienceFields({...base,values,errors:{},roleColumns:4,onRoleLayout:()=>{},setValues:()=>{},setFieldValue:(...args)=>writes.push(args)});
-  const group=control(tree,'flight-night-landings-section');
+  const night=NightFields({...base,values,errors:{},setFieldValue:(...args)=>writes.push(args)});
+  const group=control(night,'flight-night-landings-section');
   assert.ok(group);
   assert.ok(group.props.style.includes('approachesSection'));
   const row=control(tree,'flight-landings-row');
   assert.equal(row.props.style.flexDirection,'row');
   assert.ok(control(row,'flight-landings-day'));
-  assert.ok(control(row,'flight-landings-night'));
+  assert.equal(control(row,'flight-landings-night'),undefined);
   assert.equal(control(group,'flight-landings-day'),undefined);
   assert.ok(control(group,'flight-landings-night'));
   assert.ok(control(group,'flight-night-full-stops'));
   assert.ok(control(group,'flight-night'));
-  assert.equal(nodes(tree).filter(node => node.props?.testID === 'flight-night').length,1);
+  assert.equal(nodes(night).filter(node => node.props?.testID === 'flight-night').length,1);
   control(group,'flight-night-full-stops').props.onChangeText('2');
   assert.deepEqual(writes,[['night_full_stop_count','2']]);
 });

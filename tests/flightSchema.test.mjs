@@ -114,17 +114,17 @@ test('landing counts allow blank zero and more than twenty while requiring whole
 });
 
 test('each approach row requires a supported type and positive whole count before completed offline save', async () => {
-  assert.deepEqual(await errors(base({approaches:[{approach_type:'',number:''}]})),{});
+  assert.deepEqual(await errors(base({instrument:'0.1',approaches:[{approach_type:'',number:''}]})),{});
   for (const number of ['',null,'0','-1','1.5','abc','2147483648']) {
-    const result=await errors(base({approaches:[{approach_type:'ILS',number:'1'},{approach_type:'LPV',number}]}));
+    const result=await errors(base({instrument:'0.1',approaches:[{approach_type:'ILS',number:'1'},{approach_type:'LPV',number}]}));
     assert.ok(result['approaches[1].number'],String(number));
   }
   for (const approach_type of ['','MADE UP'])
-    assert.ok((await errors(base({approaches:[{approach_type,number:'2'}]})))['approaches[0].approach_type']);
-  assert.deepEqual(await errors(base({approaches:[{approach_type:'ILS',number:'2'},{approach_type:'LPV',number:'1'}],hold:true,intercepting_tracking:true})),{});
+    assert.ok((await errors(base({instrument:'0.1',approaches:[{approach_type,number:'2'}]})))['approaches[0].approach_type']);
+  assert.deepEqual(await errors(base({instrument:'0.1',approaches:[{approach_type:'ILS',number:'2'},{approach_type:'LPV',number:'1'}],hold:true,intercepting_tracking:true})),{});
   const approaches=[{approach_type:'',number:3}];
-  assert.deepEqual(await errors(base({approaches}),{initialValues:{id:1,approaches}}),{});
-  assert.ok((await errors(base({approaches:[{approach_type:'',number:4}]}),{initialValues:{id:1,approaches}}))['approaches[0].approach_type']);
+  assert.deepEqual(await errors(base({instrument:'0.1',approaches}),{initialValues:{id:1,approaches}}),{});
+  assert.ok((await errors(base({instrument:'0.1',approaches:[{approach_type:'',number:4}]}),{initialValues:{id:1,approaches}}))['approaches[0].approach_type']);
 });
 
 test('completed entries validate aircraft and tailnumber references while accepting pending offline records', async () => {
@@ -147,4 +147,27 @@ test('completed entries validate aircraft and tailnumber references while accept
 
 test('CFI alone satisfies required role without adding PIC', async () => {
   assert.deepEqual(await errors(base({pilot_in_command:false,instructor:true})), {});
+});
+
+test('approaches require nonzero Actual or Simulated Instrument before completed save', async () => {
+  const values=base({approaches:[{approach_type:'ILS',number:1}]});
+  const missing=await errors(values);
+  assert.ok(missing.instrument);
+  assert.ok(missing.simulated_instrument);
+  for (const field of ['instrument','simulated_instrument'])
+    assert.deepEqual(await errors({...values,[field]:'0.1'}),{});
+  assert.deepEqual(await errors(base({approaches:[{approach_type:'',number:''}]})),{});
+});
+
+test('partially filled approach rows immediately require instrument time', async () => {
+  for (const row of [{approach_type:'ILS'}, {airport:'IAH'}, {runway:'18R'}, {number:'1'}]) {
+    const result=await errors(base({approaches:[row]}));
+    assert.ok(result.instrument,JSON.stringify(row));
+    assert.ok(result.simulated_instrument,JSON.stringify(row));
+    for (const field of ['instrument','simulated_instrument']) {
+      const corrected=await errors(base({approaches:[row],[field]:'0.1'}));
+      assert.equal(corrected.instrument,undefined);
+      assert.equal(corrected.simulated_instrument,undefined);
+    }
+  }
 });

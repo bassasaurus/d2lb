@@ -1,4 +1,5 @@
 import { verificationAvailable, verifySentryException } from '../monitoring';
+import TrainingNotificationsCard from './TrainingNotificationsCard';
 import React from 'react';
 import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -42,6 +43,7 @@ export default function SettingsScreen({ navigation }) {
     <InstructorFeaturesCard />
     <DefaultsCard />
     <PilotCertificateCard />
+    <TrainingNotificationsCard />
     <SyncSettings navigation={navigation} />
     {verificationAvailable && <Card compact style={{ marginBottom: 4 }}>
       <PlatformActionButton title="Send Test Exception" variant="text" onPress={() =>

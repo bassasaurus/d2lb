@@ -1,3 +1,4 @@
+import {trainingRecordTitle} from '../lessons/trainingRecordTitle.mjs';
 import CertificateProgress from './CertificateProgress';
 import GroundTraining from './GroundTraining';
 import OfflineSigningRequests from './OfflineSigningRequests';
@@ -68,7 +69,7 @@ export default function TrainingScreen({navigation,route}) {
     : navigation.navigate('LessonRecord',{id:row.id});
   const lessonRow=row=><Card key={`lesson-${row.id}`} style={{marginBottom:8}}>
     <Pressable accessibilityRole="button" onPress={()=>openLesson(row)}>
-      <Text weight="600">Lesson {row.lesson_number} · Index {row.flight_number}</Text>
+      <Text weight="600">{trainingRecordTitle(row)}</Text>
       <Text>{row.date}</Text><Text color={colors.muted}>{row.status}</Text>
     </Pressable>
     <PreviousLessonSignoffs lessons={row.previous_lessons} renderLesson={lessonRow} />
@@ -85,7 +86,7 @@ export default function TrainingScreen({navigation,route}) {
       {tab==='instructor' && instructorEnabled && <InstructorRecords data={data} refreshToken={retry} navigation={navigation} section={instructorSection} onSectionChange={setInstructorSection} onRefresh={()=>setRetry(value=>value+1)} />}
       {data && tab==='lessons' && <>
         {data.invitations.map(row=><Pressable key={`invitation-${row.id}`} accessibilityRole="button" disabled={!row.flight_id} accessibilityState={{disabled:!row.flight_id}} onPress={()=>openLesson(row)}>
-          <Card style={{marginBottom:8}}><Text weight="600">Index {row.flight_number} · {row.date}</Text><Text color={colors.muted}>{row.status}</Text></Card>
+          <Card style={{marginBottom:8}}><Text weight="600">{trainingRecordTitle(row)} · {row.date}</Text><Text color={colors.muted}>{row.status}</Text></Card>
         </Pressable>)}
         {data.lessons.map(lessonRow)}
         {!data.lessons.length && !data.invitations.length && <Card><Text>No Lesson Sign-offs Yet.</Text></Card>}

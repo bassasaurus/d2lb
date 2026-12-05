@@ -10,7 +10,7 @@ const { transformSync } = require('@babel/core');
 // starting a native renderer. Native leaf controls are represented by names.
 export function loadJsxModule(url) {
   const filename = fileURLToPath(url);
-  const native = {View:'View',Pressable:'Pressable',TouchableOpacity:'TouchableOpacity'};
+  const native = {View:'View',Pressable:'Pressable',TouchableOpacity:'TouchableOpacity',Modal:'Modal'};
   const module = {exports:{}};
   const source = transformSync(readFileSync(url,'utf8'), {
     filename, configFile:false, babelrc:false,
@@ -19,9 +19,10 @@ export function loadJsxModule(url) {
   const local = createRequire(url);
   vm.runInNewContext(source, {module,exports:module.exports,require(name) {
     if (name === 'react-native') return native;
+    if (name === 'react') return {...local(name),useEffect:()=>{},useState:initial=>[initial,()=>{}]};
     if (name === '@expo/vector-icons') return {MaterialCommunityIcons:'Icon'};
     if (/\/ThemeProvider$/.test(name)) return {useAppTheme:() => ({colors:{danger:'red'}})};
-    if (/^\.\.\/(AppText|AppTextInput|Checkbox|ApproachPicker)$/.test(name)) return name.split('/').at(-1);
+    if (/^\.\.\/(AppText|AppTextInput|Checkbox|ApproachPicker|PlatformActionButton)$/.test(name)) return name.split('/').at(-1);
     return local(name);
   }}, {filename});
   return module.exports.default;

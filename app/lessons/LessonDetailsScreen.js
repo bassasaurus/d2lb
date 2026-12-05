@@ -1,3 +1,4 @@
+import {trainingRecordTitle} from './trainingRecordTitle.mjs';
 import React,{useCallback,useRef,useState} from 'react';
 import { Image } from 'react-native';
 import * as Sentry from '@sentry/react-native';
@@ -76,7 +77,7 @@ export default function LessonDetailsScreen({route,navigation}) {
     }}
   };
   const renderLesson=item=><Card key={item.id} style={{marginBottom:12}}>
-        <EndorsementTitle>Lesson {item.lesson_number}</EndorsementTitle><Text color={colors.muted}>{item.status}</Text>
+        <EndorsementTitle>{trainingRecordTitle(item)}</EndorsementTitle><Text color={colors.muted}>{item.status}</Text>
         <Text style={{marginVertical:10}}>{item.body}</Text><Text>{item.credentials}</Text>
         <Sentry.Mask><Image source={{uri:item.signature}} accessibilityLabel="Instructor Signature" resizeMode="contain" style={{height:85,width:'100%',marginVertical:8,tintColor:colors.text}} /></Sentry.Mask>
         <Text size={12} color={colors.muted}>Signed {item.signed_at}</Text>
