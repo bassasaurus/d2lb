@@ -66,12 +66,12 @@ export default function ApproachFields({ values, errors, setFieldValue, formCoun
         <AppText color={theme.success}>Add Approach</AppText>
       </TouchableOpacity> : <View />}
       <TouchableOpacity onPress={() => {
-        const index = formCount;
+        const index = Math.min(3, formCount);
         setFieldValue(`approaches[${index}].approach_type`, '');
         setFieldValue(`approaches[${index}].number`, '');
         setFieldValue(`approaches[${index}].airport`, '');
         setFieldValue(`approaches[${index}].runway`, '');
-        setFormCount(Math.max(0, formCount - 1));
+        setFormCount(Math.max(0, index - 1));
       }}><AppText color={theme.danger}>Remove</AppText></TouchableOpacity>
     </View>
     <View style={{flexDirection: fontScale > 1.3 ? 'column' : 'row', gap: 10, marginTop: 8}}>

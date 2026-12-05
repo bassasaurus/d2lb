@@ -35,3 +35,20 @@ test('dynamic Expo configuration preserves settings and overrides any stale vers
   assert.deepEqual(configure({ config }), { ...config, version: pkg.version });
   assert.equal(config.version, '99.0.0');
 });
+
+test('private Android messaging configuration preserves the existing package and does not mutate its input', () => {
+  const require = createRequire(import.meta.url);
+  const configure = require('../app.config.js');
+  const config = { android: { package: 'example.app', permissions: ['CAMERA'] } };
+  const previous = process.env.GOOGLE_SERVICES_JSON;
+  try {
+    process.env.GOOGLE_SERVICES_JSON = '/private/test-only/google-services.json';
+    assert.deepEqual(configure({ config }).android, {
+      ...config.android, googleServicesFile: '/private/test-only/google-services.json',
+    });
+    assert.equal(config.android.googleServicesFile, undefined);
+  } finally {
+    if (previous === undefined) delete process.env.GOOGLE_SERVICES_JSON;
+    else process.env.GOOGLE_SERVICES_JSON = previous;
+  }
+});
