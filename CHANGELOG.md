@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.28.0](https://github.com/bassasaurus/d2lb/compare/v0.27.0...v0.28.0) (2026-12-05)
+
+
+### Features
+
+* add training notifications and improve approach logging ([#172](https://github.com/bassasaurus/d2lb/issues/172)) ([4a3e525](https://github.com/bassasaurus/d2lb/commit/4a3e52596297a99fd32d4d4e261148954c976f94))
+
 ## [0.27.0](https://github.com/bassasaurus/d2lb/compare/v0.26.0...v0.27.0) (2026-12-04)
 
 
