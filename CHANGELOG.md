@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.29.0](https://github.com/bassasaurus/d2lb/compare/v0.28.0...v0.29.0) (2026-12-06)
+
+
+### Features
+
+* support offline lesson requests and clarify device signing ([#174](https://github.com/bassasaurus/d2lb/issues/174)) ([15b2f28](https://github.com/bassasaurus/d2lb/commit/15b2f2856022ff684835071d4bb8a41c87eb519b))
+
 ## [0.28.0](https://github.com/bassasaurus/d2lb/compare/v0.27.0...v0.28.0) (2026-12-05)
 
 
