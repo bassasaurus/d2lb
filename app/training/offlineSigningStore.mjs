@@ -30,7 +30,31 @@ export function createOfflineSigningStore({read,write,seal,open,now=Date.now}) {
   });serial=job.catch(()=>{});return job;};
   return {
     review:id=>edit(state=>({value:state.requests[id] || null})),
-    list:()=>edit(state=>({value:Object.entries(state.requests).map(([id,row])=>({id:Number(id),title:row.review.title,state:row.signature?row.state:'ready',message:row.message || ''}))})),
+    list:()=>edit(state=>({value:Object.entries(state.requests).map(([id,row])=>({id:Number(id),title:row.review.display_title || row.review.title,state:row.signature?row.state:'ready',message:row.message || ''}))})),
+    async reconcile(fetchReview,current=async()=>true){
+      const ready=await edit(state=>({value:Object.keys(state.requests).filter(id=>!state.requests[id].signature)}));
+      let offline=false;
+      for(let start=0;start<ready.length;start+=4)await Promise.all(ready.slice(start,start+4).map(async id=>{
+        if(!await current())return;
+        let review,remove=false;
+        try{review=await fetchReview(Number(id));remove=review.signed || review.needs_instructor_details;}
+        catch(error){
+          const status=error.response?.status;
+          if([400,403,404,410].includes(status))remove=true;
+          else {if(!status || status>=500 || status===408 || status===429)offline=true;return;}
+        }
+        if(!await current())return;
+        await edit(state=>{
+          const row=state.requests[id];
+          // A signature captured while this check was in flight must survive.
+          if(!row || row.signature)return {};
+          if(remove)delete state.requests[id];
+          else if(review?.body && review?.consent)state.requests[id]={review,loaded:now()};
+          return {save:true};
+        });
+      }));
+      return {offline};
+    },
     cache:(id,review)=>edit(state=>{
       if(!Number.isSafeInteger(id)||id<1||review.signed || !review.body || !review.consent)throw new Error('Invalid Signing Request.');
       if(!state.requests[id]?.signature)state.requests[id]={review,loaded:now()};

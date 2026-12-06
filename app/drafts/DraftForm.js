@@ -129,7 +129,7 @@ function DraftBoundary({ kind, recordKey, draftHandle, savedNavigation, onResume
   const content = <>
     <UnsavedFormGuard savedNavigation={savedNavigation} draftHandle={draftHandle} />
     {state.loading ? <Text style={{ color: colors.muted, marginVertical: 8 }}>Checking for an unfinished draft…</Text>
-      : pending || state.blocked ? <View style={{ padding: 12, marginVertical: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 6, backgroundColor: colors.selected }}>
+      : pending || state.blocked ? <View style={{ padding: 12, marginVertical: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 6, backgroundColor: colors.surface }}>
         <Text style={{ fontWeight: '600' }}>{pending ? `Unfinished ${kind} saved · ${formatDateTime(pending.updatedAt)}` : 'Draft recovery unavailable'}</Text>
         {stale && <Text>This record changed since the draft was saved. Discard this older draft to edit the current record.</Text>}
         {state.error && <Text style={{ color: colors.danger }}>{state.error}</Text>}

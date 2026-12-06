@@ -15,6 +15,8 @@ import MonthYearPicker from '../settings/MonthYearPicker';
 import {useAppTheme} from '../theme/ThemeProvider';
 import {lessonApi} from './lessonApi';
 import {lessonCanSend,lessonError} from './lessonWorkflow.mjs';
+import {offlineLessons} from './offlineLessons';
+import {flightStore} from '../storage/flights';
 
 function loadError(error, formal) {
   return typeof error.response?.data?.detail === 'string' ? error.response.data.detail : formal ? 'Could Not Load Endorsement Details. Check Your Connection and Retry.' : lessonError(error);
@@ -67,6 +69,18 @@ export default function LessonFormScreen({route,navigation}) {
     return()=>{active=false;clearTimeout(timer);controller.abort();};
   },[flightId,kind,formal,issuing,contextKey,valuesKey,values,focused,retry]);
   const edit=(name,value)=>{setValues(current=>({...current,[name]:value}));setPreview(null);setMessage('');};
+  const saveOffline=async()=>{
+    if(working.current || !values || !localId)return;
+    working.current=true;setBusy(true);
+    try{
+      const {store,client}=await offlineLessons();
+      const flight=(await (await flightStore()).list(client.scope)).find(item=>item.local_id===localId);
+      if(!flight || !await client.current())throw new Error('Reopen the Flight Before Saving Lesson Details.');
+      await store.save(localId,flight,values,issuing);
+      if(mounted.current && await client.current())navigation.replace('OfflineLesson',{localId});
+    }catch(error){if(mounted.current)setMessage(error.message || 'Could Not Save Lesson Details on This Device.');}
+    finally{working.current=false;if(mounted.current)setBusy(false);}
+  };
   const send=async()=>{
     if(!lessonCanSend(values,preview,busy) || working.current)return;
     working.current=true;setBusy(true);setMessage('');
@@ -115,7 +129,9 @@ export default function LessonFormScreen({route,navigation}) {
         </View>;
   };
   return <FormKeyboardAvoidingView style={{flex:1,backgroundColor:colors.background}}>
-    <ScrollableFormCard keyboardDismissMode="on-drag" footer={<>{keyboardShown && <PlatformActionButton title="Done" accessibilityLabel="Done Editing" testID="training-keyboard-done" variant="text" style={{alignSelf:'flex-end',marginVertical:0,minHeight:44}} onPress={()=>Keyboard.dismiss()} />}<PrimaryActionButton title={busy?'Saving…':issuing && signingMethod==='account'?'Review and Sign':'Send to Instructor'} disabled={!lessonCanSend(values,preview,busy)} onPress={send} /></>}>
+    <ScrollableFormCard keyboardDismissMode="on-drag" footer={<>{keyboardShown && <PlatformActionButton title="Done" accessibilityLabel="Done Editing" testID="training-keyboard-done" variant="text" style={{alignSelf:'flex-end',marginVertical:0,minHeight:44}} onPress={()=>Keyboard.dismiss()} />}<PrimaryActionButton title={busy?'Saving…':issuing && signingMethod==='account'?'Review and Sign':'Send to Instructor'} disabled={!lessonCanSend(values,preview,busy)} onPress={send} />
+      {!formal && !context.edit_invitation_id && !context.replace_id && !!localId && <PlatformActionButton title="Save Lesson Draft on This Device" variant="text" disabled={busy || !values} onPress={saveOffline} />}
+    </>}>
       <EndorsementTitle size={20}>{schema?.title || (formal?'Endorsement':'Lesson Details')}</EndorsementTitle>
       {!!schema?.designator && <Text color={colors.muted}>{schema.designator}</Text>}
       {!schema && <><Text style={{marginTop:8}}>{message || 'Loading…'}</Text>{!!message && <PlatformActionButton title="Retry" onPress={()=>setLoadRetry(value=>value+1)} />}</>}

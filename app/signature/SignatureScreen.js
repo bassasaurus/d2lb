@@ -51,7 +51,7 @@ export default function SignatureScreen({ route, navigation }) {
         } catch (error) {
           helpers.setStatus(error.response?.status === 409 ? error.response.data.detail
             : error.response?.status === 400 ? 'Drawing could not be accepted. Clear it and sign again.'
-            : error.response?.status === 404 ? 'Signature saving needs the matching Django API update.'
+            : error.response?.status === 404 ? 'Signature Saving Is Temporarily Unavailable. Please Try Again.'
             : 'Signature could not be saved. Check your connection and retry. Your drawing is kept as a draft.');
         } finally { busy.current = false; helpers.setSubmitting(false); }
       }}>

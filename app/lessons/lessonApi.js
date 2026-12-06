@@ -34,7 +34,11 @@ export async function lessonApi() {
     completeInstructorDetails:(id,fields)=>request('post',`/api/mobile/instructor/invitations/${id}/sign/`,{action:'instructor_details',fields}),
     signHere:(id,fields)=>request('post',`/api/mobile/instructor/invitations/${id}/sign/`,fields),
     instructorLessons:(page,signal)=>request('get','/api/mobile/instructor/',undefined,{params:{section:'lessons',page},signal}),
-    instructorAvailability:()=>request('get','/api/mobile/instructor/',undefined,{params:{availability:1}}),
+    instructorAvailability:async()=>{
+      const result=await request('get','/api/mobile/instructor/',undefined,{params:{availability:1}});
+      if(await current())await (await flightStore()).cacheReference(scope,'instructor-availability',[{enabled:result.enabled===true}]);
+      return result;
+    },
     instructorResult:(id)=>request('get',`/api/mobile/instructor/${id}/result/`),
     resultPreview:(id,fields,signal)=>request('post',`/api/mobile/instructor/${id}/result/`,{action:'preview',fields},{signal}),
     resultSave:(id,fields)=>request('post',`/api/mobile/instructor/${id}/result/`,{action:'save',fields}),

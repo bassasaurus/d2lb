@@ -106,14 +106,14 @@ function FlightDetailScreen({ route, navigation }) {
   return (
     <View testID="flight-detail" style={styles.container}>
       <View onLayout={event => setViewportHeight(event.nativeEvent.layout.height)} style={{ flex: 1, padding: 12, gap: 8 }}>
-        <Card>
-          <RecordIssue item={route.params.item} kind="flight" navigation={navigation} />
-          <FlightHeader wrapRoute index={flightIndex(route.params.item)} locked={flightHasSignedLesson(route.params.item)}
+        <Card compact>
+          <FlightHeader accentText wrapRoute index={flightIndex(route.params.item)} locked={flightHasSignedLesson(route.params.item)}
             lessonRequired={flightLessonRequired(route.params.item)}
             pendingSignoff={flightLessonPending(route.params.item) && !flightHasSignedLesson(route.params.item)}
             date={route.params.item.date} type={route.params.item.aircraft_type}
             reg={sessionIdentifier(route.params.item)} dur={route.params.item.duration}
             route={route.params.item.route} crew={flightCrewLabel(route.params.item)} />
+          <RecordIssue item={route.params.item} kind="flight" navigation={navigation} />
           <RecordSyncIndicator item={route.params.item} scope={scope} />
         </Card>
         <ScrollView testID="flight-details-scroll" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>

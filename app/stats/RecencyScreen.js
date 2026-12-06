@@ -15,12 +15,13 @@ import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import ReorderableSections from '../components/ReorderableSections';
 import { normalizeSectionOrder } from './sectionOrder.mjs';
 import { validateRecency } from './recency.mjs';
+import { currencyPresentation } from './currencyPresentation.mjs';
 
 function Status({ label, value, message }) {
   const { colors } = useAppTheme();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
     <Text style={{ flex: 1 }}>{label}</Text>
-    <Text style={{ flex: 2, textAlign: 'right', color: value.current ? colors.success : colors.danger }}>
+    <Text style={{ flex: 2, textAlign: 'right', color: colors[currencyPresentation(value.current).tone] }}>
       {message || `${value.count} / ${value.required}`}
     </Text>
   </View>;
@@ -44,6 +45,7 @@ function RecencySection({ title, handle, children }) {
 }
 function InstrumentDetails({ instrument }) {
   const { colors } = useAppTheme();
+  const currency = currencyPresentation(instrument.current);
   const display = instrument.display || {
     status: instrument.status_message, tone: instrument.current ? 'success' : 'danger',
     basis: instrument.source === 'ipc' ? 'IPC' : instrument.source === 'recency' ? 'Logged approaches and holding' : '',
@@ -54,7 +56,8 @@ function InstrumentDetails({ instrument }) {
     next_action: instrument.next_requirement?.message || 'Review logged experience.',
   };
   return <View style={{ gap: 8 }}>
-    <Text weight="600" color={colors[display.tone] || colors.text}>{display.status}</Text>
+    <Text weight="600" color={colors[currency.tone]}>{currency.label}</Text>
+    {!!display.status && <Text color={colors.muted}>{display.status}</Text>}
     {!!display.basis && <Text color={colors.muted}>Based on {display.basis}</Text>}
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
       <Text>Approaches</Text><Text color={colors[display.approach_tone] || colors.text}>{display.approaches}</Text>
@@ -98,7 +101,7 @@ function LandingSection({ title, rows, handle }) {
       <LandingStatus label="Night full-stop" value={row.night} />
       <Text weight="600" style={{ marginTop: 8 }}>Currency</Text>
       {['day', 'night'].map(period => <Status key={period} label={period === 'day' ? 'Day' : 'Night'} value={row[period]}
-        message={row[period].valid_through ? `${row[period].current ? 'Until' : 'Expired'} ${formatDate(row[period].valid_through)}` : 'Not current'} />)}
+        message={`${currencyPresentation(row[period].current).label}${row[period].valid_through ? ` · ${row[period].current ? 'Until' : 'Expired'} ${formatDate(row[period].valid_through)}` : ''}`} />)}
     </View>)}
     <Text color={colors.muted} style={{ fontSize: 12, marginTop: 8 }}>Based on logged landings. Verify takeoffs and applicable requirements. Simulator sessions excluded.</Text>
   </RecencySection>;
@@ -157,7 +160,7 @@ export default function RecencyScreen() {
         if (await current()) setSnapshot(fresh);
       } catch (failure) {
         if (active) setError(failure.response?.status === 404
-          ? 'Recency needs the matching Django API update. Pull down to retry after deployment.'
+          ? 'Recency Is Temporarily Unavailable. Pull Down to Retry.'
           : 'Could not refresh Recency. Any saved snapshot remains available. Pull down to retry.');
       } finally { if (active) setRefreshing(false); }
     };

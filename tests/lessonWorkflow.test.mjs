@@ -36,3 +36,13 @@ test('offline Dual flights retain the lesson requirement until Django confirms a
   assert.equal(flightLessonRequired({dual:false}),false);
   assert.equal(flightLessonRequired({dual:true,sync_state:'synced',lesson_required:false}),false);
 });
+
+test('changing to instructor mode clears the account owner from the student fields and preserves lesson text',async()=>{
+  const {lessonRoleValues}=await import('../app/lessons/lessonWorkflow.mjs');
+  const original={pilot_name:'Account Owner',pilot_email:'owner@example.test',detail_1:'Stalls',instructor_email:'cfi@example.test'};
+  const next=lessonRoleValues(original,true,{});
+  assert.equal(next.pilot_name,'');assert.equal(next.pilot_email,'');assert.equal(next.detail_1,'Stalls');
+  assert.equal(original.pilot_name,'Account Owner');
+  assert.equal(lessonRoleValues(next,true,{'true':{pilot_name:'Student',pilot_email:'student@example.test'}}).pilot_name,'Student');
+  assert.equal(lessonRoleValues(next,false,{'false':original}).pilot_name,'Account Owner');
+});

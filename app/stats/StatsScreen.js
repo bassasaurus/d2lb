@@ -123,7 +123,7 @@ export default function StatsScreen({navigation}) {
         }
       } catch (failure) {
         if (active) setNotice({ visible: true, error: true, message: failure.response?.status === 404
-          ? 'Totals & Stats needs the matching Django API update.\nPull down to retry after deployment.'
+          ? 'Totals & Stats Are Temporarily Unavailable.\nPull Down to Retry.'
           : 'Sync could not finish. Showing saved totals.\nPull down to retry.' });
       } finally { if (active) setRefreshing(false); }
     };

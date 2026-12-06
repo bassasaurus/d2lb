@@ -8,7 +8,7 @@ import Checkbox from '../components/Checkbox';
 import AppTextInput from '../components/AppTextInput';
 import PlatformActionButton from '../components/PlatformActionButton';
 import { useAppTheme } from '../theme/ThemeProvider';
-import { flightScope } from '../storage/flights';
+import { flightScope, flightStore } from '../storage/flights';
 import { session } from '../auth/session';
 import api from '../api/axiosConfig';
 import { instructorCertificateError, instructorAttestationRequired, instructorSettingsPayload, INSTRUCTOR_SETTINGS_CONFIG, INSTRUCTOR_ATTESTATION, certificateInput } from './instructorSettings.mjs';
@@ -39,6 +39,8 @@ export default function InstructorFeaturesCard() {
       try {
         const { data } = await api.get('/api/mobile/instructor-settings/', { ...INSTRUCTOR_SETTINGS_CONFIG, pinnedToken: token });
         if (!active || await flightScope() !== scope) return;
+        await (await flightStore()).cacheReference(scope,'instructor-availability',[{enabled:data.cfi_features_enabled===true}]);
+        if (!active || await flightScope() !== scope) return;
         setValues(data);setSaved(data);
       } catch { if (active) setMessage('Could Not Load Instructor Settings. Check Your Connection and Retry.'); }
     })().catch(() => { if (active) setMessage('Could Not Load Instructor Settings.'); });
@@ -57,6 +59,8 @@ export default function InstructorFeaturesCard() {
       const token = await session.getToken();
       if (await flightScope() !== scope) return;
       const { data } = await api.patch('/api/mobile/instructor-settings/', instructorSettingsPayload(values, attested), { ...INSTRUCTOR_SETTINGS_CONFIG, pinnedToken: token });
+      if (generation.current !== version || account.current !== scope || await flightScope() !== scope) return;
+      await (await flightStore()).cacheReference(scope,'instructor-availability',[{enabled:data.cfi_features_enabled===true}]);
       if (generation.current !== version || account.current !== scope || await flightScope() !== scope) return;
       setValues(data);setSaved(data);setAttested(false);DeviceEventEmitter.emit('instructor-settings-updated');
     } catch (failure) {

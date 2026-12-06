@@ -12,6 +12,7 @@ import InstructorSignScreen from '../training/InstructorSignScreen';
 import EndorsementPdfScreen from '../training/EndorsementPdfScreen';
 import TrainingRecordScreen from '../training/TrainingRecordScreen';
 import LessonDetailsScreen from '../lessons/LessonDetailsScreen';
+import OfflineLessonScreen from '../lessons/OfflineLessonScreen';
 import LessonFormScreen from '../lessons/LessonFormScreen';
 const Stack=createStackNavigator();
 export default function TrainingStackNavigator({route}){
@@ -28,6 +29,7 @@ export default function TrainingStackNavigator({route}){
     <Stack.Screen name="EndorsementPDF" component={EndorsementPdfScreen} options={{title:'Endorsement PDF'}} />
     <Stack.Screen name="EndorsementForm" component={LessonFormScreen} options={{title:'Endorsement'}} />
     <Stack.Screen name="LessonDetails" component={LessonDetailsScreen} options={{title:'Lesson Details'}} />
+    <Stack.Screen name="OfflineLesson" component={OfflineLessonScreen} options={{title:'Lesson Details'}} />
     <Stack.Screen name="LessonForm" component={LessonFormScreen} options={{title:'Lesson Details'}} />
     <Stack.Screen name="GroundRecord" component={TrainingRecordScreen} options={{title:'Ground Training'}} />
     <Stack.Screen name="LessonRecord" component={TrainingRecordScreen} options={{title:'Lesson Details'}} />
