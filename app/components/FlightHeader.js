@@ -6,11 +6,11 @@ import LessonLock from './LessonLock';
 import { useAppTheme } from '../theme/ThemeProvider';
 
 // Compact at ordinary text sizes; stack the same details for larger accessibility text.
-export default function FlightHeader({ index, locked = false, pendingSignoff = false, lessonRequired = false, wrapRoute = false, date, type, reg, dur, route, crew }) {
+export default function FlightHeader({ accentText = false, index, locked = false, pendingSignoff = false, lessonRequired = false, wrapRoute = false, date, type, reg, dur, route, crew }) {
   const { colors } = useAppTheme();
+  const secondaryColor = accentText ? colors.primary : colors.muted;
   const {fontScale}=useWindowDimensions();
   const expanded=fontScale>1.3;
-  const dualReceived=crew?.split(' ').includes('Dual');
   const displayDate = formatDate(date, '');
   const split = displayDate.lastIndexOf(', ');
   const day = split >= 0 ? displayDate.slice(0, split) : displayDate;
@@ -18,7 +18,8 @@ export default function FlightHeader({ index, locked = false, pendingSignoff = f
   return <View style={[styles.row,expanded && {flexDirection:'column',alignItems:'stretch'}]}>
     <View style={[styles.date,expanded && {width:undefined}]} accessible accessibilityLabel={index ? `Index ${index}, ${displayDate}${locked ? ", signed lesson, locked against editing" : ""}` : displayDate}>
       {!!index && <View style={styles.index}>
-        <AppText size={11} color={colors.muted} style={styles.indexText} numberOfLines={1}>Index {index}</AppText>
+        <AppText size={11} color={secondaryColor} style={styles.indexText} numberOfLines={1}>{index}</AppText>
+        {locked && <LessonLock size={11*fontScale} />}
       </View>}
       {expanded?<AppText size={16} color={colors.primary} weight="bold">{displayDate}</AppText>:<>
         <AppText size={16} color={colors.primary} weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{day}</AppText>
@@ -28,16 +29,15 @@ export default function FlightHeader({ index, locked = false, pendingSignoff = f
     <View style={[styles.aircraft,expanded && {flex:undefined}]}>
       <AppText size={16} color={colors.primary} weight="bold" numberOfLines={expanded?undefined:1}
         adjustsFontSizeToFit={!expanded} minimumFontScale={0.75} style={expanded?undefined:styles.center}>{type}{' '}{reg}</AppText>
-      {!!route && <AppText size={16} color={colors.text} numberOfLines={expanded || wrapRoute?undefined:1} ellipsizeMode="middle"
+      {!!route && <AppText size={16} color={accentText ? colors.primary : colors.text} numberOfLines={expanded || wrapRoute?undefined:1} ellipsizeMode="middle"
         adjustsFontSizeToFit={!expanded && !wrapRoute} minimumFontScale={0.8} style={expanded?undefined:styles.center}>{route}</AppText>}
-      {(pendingSignoff || lessonRequired) && <AppText size={12} color={colors.muted} style={[styles.center,{marginTop:4}]}>{pendingSignoff ? 'Pending Signoff' : 'Lesson Details Required'}</AppText>}
+      {(pendingSignoff || lessonRequired) && <AppText size={12} color={secondaryColor} style={[styles.center,{marginTop:4}]}>{pendingSignoff ? 'Pending Signoff' : 'Lesson Details Required'}</AppText>}
     </View>
     <View style={[styles.duration,expanded && {width:undefined,flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8}]}>
       <AppText size={16} color={colors.primary} weight="bold" numberOfLines={expanded?undefined:1}
         adjustsFontSizeToFit={!expanded} minimumFontScale={0.8} style={styles.right}>{dur}</AppText>
       {!!crew && <View style={{flexDirection:'row',alignItems:'center',justifyContent:'flex-end',gap:4}}>
-        <AppText size={14} style={[styles.right,{flexShrink:1}]}>{crew}</AppText>
-        {dualReceived && locked && <LessonLock size={14*fontScale} />}
+        <AppText size={14} color={accentText ? colors.primary : undefined} style={[styles.right,{flexShrink:1}]}>{crew}</AppText>
       </View>}
     </View>
   </View>;

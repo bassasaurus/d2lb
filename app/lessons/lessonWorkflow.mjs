@@ -16,6 +16,12 @@ export function lessonError(error) {
   return typeof data?.detail === 'string' ? data.detail : 'Could Not Load Lesson Details. Check Your Connection and Retry.';
 }
 
+// Keep each person's entries separate when changing the draft's direction.
+export function lessonRoleValues(values, nextIssuing, drafts) {
+  const saved=drafts[String(nextIssuing)];
+  return {...values,pilot_name:saved?.pilot_name || '',pilot_email:saved?.pilot_email || ''};
+}
+
 
 export function flightLessonRequired(record) {
   if (record?.has_signed_lesson === true) return false;

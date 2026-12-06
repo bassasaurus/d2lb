@@ -28,7 +28,7 @@ export default function useProfile() {
         if (await current()) { setProfile(data); setMessage(''); }
       } catch (error) {
         if (active) setMessage(error.response?.status === 404
-          ? 'Profile needs the matching Django API update.'
+          ? 'Your Profile Is Temporarily Unavailable. Please Try Again.'
           : 'Could not refresh saved information. Check your connection and try again.');
       } finally { if (active) setRefreshing(false); }
     })();

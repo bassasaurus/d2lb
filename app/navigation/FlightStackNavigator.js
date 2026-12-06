@@ -12,6 +12,7 @@ import FlightUpdateScreen from "../Screens/FlightUpdateScreen";
 import ProfileEditScreen from '../profile/ProfileEditScreen';
 import LessonDetailsScreen from '../lessons/LessonDetailsScreen';
 import LessonFormScreen from '../lessons/LessonFormScreen';
+import OfflineLessonScreen from '../lessons/OfflineLessonScreen';
 
 import TailnumberCreateScreen from "../Screens/TailnumberCreateScreen";
 
@@ -57,6 +58,7 @@ function FlightStackNavigator() {
 
       <Stack.Screen name="LessonDetails" component={LessonDetailsScreen} options={{title:'Lesson Details',cardStyle:{backgroundColor:colors.background}}} />
       <Stack.Screen name="LessonForm" component={LessonFormScreen} options={{title:'Lesson Details',cardStyle:{backgroundColor:colors.background}}} />
+      <Stack.Screen name="OfflineLesson" component={OfflineLessonScreen} options={{title:'Lesson Details',cardStyle:{backgroundColor:colors.background}}} />
       <Stack.Screen
         name='FlightCreate'
         component={FlightCreateScreen}

@@ -1,8 +1,8 @@
 // Account-scoped persistence adapter. Platform crypto and key storage are injected
 // so recovery failures exercise the same code used on the device.
-export function encryptedSigningStorage({scope,storage,secure,crypto}) {
+export function encryptedSigningStorage({scope,storage,secure,crypto,namespace='offline-signing'}) {
   if(typeof scope!=='string' || !scope)throw new Error('Sign in before accessing saved signatures.');
-  const storageKey=`offline-signing:${scope}`,keyName=`offline-signing-key-${scope}`;
+  const storageKey=`${namespace}:${scope}`,keyName=`${namespace}-key-${scope}`;
   let keyPromise;
   const key=()=>keyPromise || (keyPromise=(async()=>{
     let encoded=await secure.get(keyName);

@@ -83,3 +83,36 @@ test('server rejection reason is retained with the encrypted queued signature',a
  await store.drain(async()=>{throw {response:{status:400,data:{detail:'Draw your signature and confirm before signing.'}}};});
  assert.equal((await store.review(7)).message,'Draw your signature and confirm before signing.');
 });
+
+test('reconciliation removes revoked cached reviews and refreshes the one current request',async()=>{
+ const store=fixture().store();await store.cache(54,review);await store.cache(55,review);
+ const result=await store.reconcile(async id=>{if(id===54)throw {response:{status:400}};return {...review,display_title:'Training Record — Flight 3224'};});
+ assert.equal(result.offline,false);const rows=await store.list();assert.equal(rows.length,1);assert.equal(rows[0].id,55);assert.equal(rows[0].title,'Training Record — Flight 3224');
+});
+test('reconciliation keeps ready requests usable during a connection interruption',async()=>{
+ const store=fixture().store();await store.cache(7,review);
+ const result=await store.reconcile(async()=>{throw new Error('Offline');});
+ assert.equal(result.offline,true);assert.equal((await store.list())[0].state,'ready');
+});
+test('reconciliation never deletes a queued signature or its captured consent',async()=>{
+ const store=fixture().store();await store.cache(7,review);await store.enqueue(7,drawing);
+ let checked=false;await store.reconcile(async()=>{checked=true;throw {response:{status:400}};});
+ assert.equal(checked,false);assert.deepEqual((await store.review(7)).signature,drawing);
+});
+test('signature capture during reconciliation survives a late revocation response',async()=>{
+ const store=fixture().store();await store.cache(7,review);
+ await store.reconcile(async()=>{await store.enqueue(7,drawing);throw {response:{status:400}};});
+ assert.deepEqual((await store.review(7)).signature,drawing);
+});
+test('completed and inaccessible unsigned reviews are removed only after server confirmation',async()=>{
+ for(const response of [{signed:true},{needs_instructor_details:true},403,404,410]){
+  const store=fixture().store();await store.cache(7,review);
+  await store.reconcile(async()=>{if(typeof response==='number')throw {response:{status:response}};return response;});
+  assert.deepEqual(await store.list(),[]);
+ }
+});
+test('account change prevents a stale reconciliation from removing cached reviews',async()=>{
+ const store=fixture().store();await store.cache(7,review);let active=true;
+ await store.reconcile(async()=>{active=false;return {signed:true};},async()=>active);
+ assert.equal((await store.list()).length,1);
+});

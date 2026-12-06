@@ -45,7 +45,7 @@ export default function FlightStatistics({navigation,refreshToken}) {
       if(data && await current())setReport(data);
     })().catch(failure=>{
       if(active.current && loadVersion.current===version && failure.code!=='ERR_CANCELED') {
-        setError(failure.response?.status===404?'Statistics Need the Matching Django Update.':'Could Not Update Stats. Saved Results May Be Out of Date.');
+        setError(failure.response?.status===404?'Statistics Are Temporarily Unavailable. Please Try Again.':'Could Not Update Stats. Saved Results May Be Out of Date.');
         monitoring.report(failure,{resource:'flight-statistics',action:'download',phase:'failed'});
       }
     }).finally(()=>{if(active.current && loadVersion.current===version)setBusy(false);});

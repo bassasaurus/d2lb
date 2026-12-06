@@ -2,6 +2,7 @@ import {trainingRecordTitle} from '../lessons/trainingRecordTitle.mjs';
 import CertificateProgress from './CertificateProgress';
 import GroundTraining from './GroundTraining';
 import OfflineSigningRequests from './OfflineSigningRequests';
+import OfflineLessonRequests from '../lessons/OfflineLessonRequests';
 import React,{useEffect,useState} from 'react';
 import {Pressable,RefreshControl,View,DeviceEventEmitter} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
@@ -79,7 +80,8 @@ export default function TrainingScreen({navigation,route}) {
     {!instructorDestination && <PrimaryActionButton title="New Endorsement" onPress={()=>navigation.navigate('EndorsementChoices')} />}
     {!instructorDestination && <TrainingTabs tabs={tabs} value={tab} label="Training Sections" onChange={key=>{setTab(key);setPage(1);}} />}
     {instructorDestination && !instructorEnabled && <Card><Text>Enable Instructor Features in Settings to View Instructor Records.</Text></Card>}
-    <OfflineSigningRequests navigation={navigation} showReady={!data} />
+    <OfflineSigningRequests navigation={navigation} />
+    {(tab==='lessons' || (tab==='instructor' && instructorEnabled && instructorSection==='lessons')) && <OfflineLessonRequests navigation={navigation} issued={tab==='instructor'} />}
     {tab==='certificates'?<CertificateProgress refreshToken={retry} navigation={navigation} />:tab==='ground'?<GroundTraining refreshToken={retry} navigation={navigation} />:<>
       {!!message && <Card><Text color={colors.danger}>{message}</Text><PlatformActionButton title="Retry" onPress={()=>setRetry(value=>value+1)} /></Card>}
       {['endorsements','lessons'].includes(tab) && !data && !message && <Card><Text>Loading…</Text></Card>}
