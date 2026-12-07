@@ -3,6 +3,7 @@ import { Modal, Pressable, View, ScrollView, useWindowDimensions } from 'react-n
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Card from '../components/Card';
+import FieldValueButton from '../components/FieldValueButton';
 import Text from '../components/AppText';
 import PlatformActionButton from '../components/PlatformActionButton';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -15,7 +16,7 @@ export default function MonthYearPicker({value, onChange, disabled, invalid = fa
   const [year,setYear] = useState(new Date().getFullYear());
   const match = /^(\d{4})-(\d{2})/.exec(value || '');
   return <>
-    <PlatformActionButton accessibilityLabel={`${label}, ${match ? `${months[Number(match[2])-1]} ${match[1]}` : 'Select Month / Year'}`} title={match ? `${months[Number(match[2])-1]} ${match[1]}` : 'Select Month / Year'} variant="outlined" disabled={disabled}
+    <FieldValueButton accessibilityLabel={`${label}, ${match ? `${months[Number(match[2])-1]} ${match[1]}` : 'Select Month / Year'}`} title={match ? `${months[Number(match[2])-1]} ${match[1]}` : 'Select Month / Year'} invalid={invalid} disabled={disabled}
       style={{marginVertical:0,...(invalid ? {borderColor:colors.danger} : {})}}
       onPress={() => {setYear(match ? Number(match[1]) : new Date().getFullYear());setOpen(true);}} />
     <Modal transparent visible={open} onRequestClose={() => setOpen(false)} animationType="fade">

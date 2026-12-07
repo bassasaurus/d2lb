@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Modal, Pressable} from 'react-native';
 import AppTextInput from '../AppTextInput';
 import PlatformActionButton from '../PlatformActionButton';
+import FieldValueButton from '../FieldValueButton';
 import {approachAirports} from '../../forms/approachLocations.mjs';
 import { View, TouchableOpacity } from 'react-native';
 import AppText from '../AppText';
@@ -56,7 +57,7 @@ export default function ApproachFields({ values, errors, setFieldValue, formCoun
     <Modal transparent visible={airportRow!==null} animationType="fade" onRequestClose={()=>setAirportRow(null)}>
       <View style={{flex:1,justifyContent:'center',padding:24,backgroundColor:'rgba(0,0,0,0.35)'}}><View style={{backgroundColor:theme.surface,padding:16,borderRadius:12}}>
         <AppText size={18} weight="600">Approach Airport</AppText>
-        {airports.map(code=><PlatformActionButton key={code} title={code} variant="text" onPress={()=>{setFieldValue(`approaches[${airportRow}].airport`,code);setAirportRow(null);}} />)}
+        {airports.map(code=><FieldValueButton key={code} title={code} outlined={false} onPress={()=>{setFieldValue(`approaches[${airportRow}].airport`,code);setAirportRow(null);}} />)}
         <PlatformActionButton title="Clear" variant="text" onPress={()=>{setFieldValue(`approaches[${airportRow}].airport`,'');setAirportRow(null);}} />
         <PlatformActionButton title="Cancel" variant="text" onPress={()=>setAirportRow(null)} />
       </View></View>

@@ -11,14 +11,14 @@ export default function AppButton({
 }) {
   const { colors } = useAppTheme();
   const ios = Platform.OS === 'ios';
-  const accent = tone === 'danger' ? colors.danger : colors.primary;
+  const accent = tone === 'danger' ? colors.danger : tone === 'positive' ? colors.success : variant === 'link' ? colors.text : colors.actionText;
   const filled = variant === 'filled';
   const fill = tone === 'positive' ? colors.actionGreen : tone === 'danger' ? colors.actionDanger
     : ios ? colors.actionBlue : colors.actionContainer;
-  const labelColor = disabled ? colors.muted : filled
+  const labelColor = disabled ? colors.actionDisabled : filled
     ? (!ios && tone === 'default' ? colors.onActionContainer : colors.onAction) : accent;
 
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel || title} accessibilityHint={accessibilityHint}
+  return <Pressable testID={testID} accessibilityRole={variant === 'link' ? 'link' : 'button'} accessibilityLabel={accessibilityLabel || title} accessibilityHint={accessibilityHint}
     accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     android_ripple={{ color: `${labelColor}30` }}
     style={({ pressed }) => [styles.button, {

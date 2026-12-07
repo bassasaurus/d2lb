@@ -5,7 +5,7 @@ import { isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-ef
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SystemUI from 'expo-system-ui';
 import { DarkTheme, DefaultTheme } from '@react-navigation/native';
-import { PALETTES, effectiveScheme, paletteFor } from './palettes.mjs';
+import { PALETTES, effectiveScheme, paletteFor, appearanceOnlyPalette } from './palettes.mjs';
 import { createPreferenceStore, createAccentPreferenceStore } from './preferenceStore.mjs';
 import { STYLES as baseStyles } from '../styles/styles';
 
@@ -49,7 +49,7 @@ export function ThemeProvider({ children }) {
     const navigationBase = scheme === 'dark' ? DarkTheme : DefaultTheme;
     return {
       preference, accent, scheme, glassEnabled, isDark: scheme === 'dark', colors, saving: writes > 0,
-      styles: { ...baseStyles, ...colors, blue: colors.primary, black: colors.text,
+      styles: { ...baseStyles, ...colors, blue: colors.accentText, black: colors.text,
         white: colors.surface, grey: colors.border, red: colors.danger, green: colors.actionGreen,
         lightblue: colors.selected, itemBackground: colors.background, elementBackground: colors.surface,
         inputBorderColor: colors.border },
@@ -77,4 +77,17 @@ export function useAppTheme() {
   const value = useContext(ThemeContext);
   if (!value) throw new Error('App theme must be used inside ThemeProvider.');
   return value;
+}
+
+// Flight Detail's middle card uses ordinary Light/Dark text, not the user's accent.
+export function AppearanceTextScope({ children }) {
+  const theme = useAppTheme();
+  const value = useMemo(() => {
+    const colors = appearanceOnlyPalette(theme.scheme);
+    return { ...theme, colors, styles: { ...theme.styles, ...colors, blue: colors.accentText,
+      black: colors.text, white: colors.surface, grey: colors.border, red: colors.danger,
+      green: colors.actionGreen, lightblue: colors.selected, itemBackground: colors.background,
+      elementBackground: colors.surface, inputBorderColor: colors.border } };
+  }, [theme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

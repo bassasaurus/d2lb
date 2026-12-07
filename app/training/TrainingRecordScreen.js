@@ -43,10 +43,10 @@ export default function TrainingRecordScreen({route,navigation}) {
       <Text style={{marginVertical:12}}>{item.body}</Text>
       {record?<Text>Instructor: {record.document.instructor_name} · {record.document.instructor_certificate}</Text>:<Text>{lesson.credentials}</Text>}
       <Sentry.Mask><Image source={{uri:item.signature}} accessibilityLabel="Instructor Signature" resizeMode="contain"
-        style={{height:100,width:'100%',marginVertical:8,tintColor:colors.text}} /></Sentry.Mask>
+        style={{height:100,width:'100%',marginVertical:8,tintColor:colors.appearanceText}} /></Sentry.Mask>
       {!!record && <EndorsementPdfActions record={record} />}
       {ground && item.can_replace && <PlatformActionButton title="Replace Ground Training" variant="text" onPress={()=>navigation.navigate('EndorsementForm',{kind:'GND',issuing:item.issuing,context:{replace_id:item.id}})} />}
-      {ground && item.previous?.map(previous=><PlatformActionButton key={previous.id} title={`Previous Version · ${formatDate(previous.completed_date)}`} variant="text" onPress={()=>navigation.push('GroundRecord',{id:previous.id})} />)}
+      {ground && item.previous?.map(previous=><PlatformActionButton key={previous.id} title={`Previous Version · ${formatDate(previous.completed_date)}`} variant="link" onPress={()=>navigation.push('GroundRecord',{id:previous.id})} />)}
     </>}</Card>
   </ScrollView>;
 }

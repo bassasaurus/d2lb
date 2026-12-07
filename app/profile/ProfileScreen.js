@@ -38,7 +38,7 @@ export default function ProfileScreen({ navigation }) {
           <Detail label="Email" value={account.email} />
           <Detail label="Company" value={account.company} />
           <Detail label="Joined" value={profileDate(account.joined)} />
-          <PlatformActionButton title="Update Account" variant="text" onPress={() => navigation.navigate('ProfileEdit', { section: 'account', values: {
+          <PlatformActionButton title="Update Account" variant="link" onPress={() => navigation.navigate('ProfileEdit', { section: 'account', values: {
             first_name: account.first_name, last_name: account.last_name, company: account.company } })} />
         </Card>
         <Card style={{ marginBottom: 12 }}>
@@ -62,13 +62,13 @@ export default function ProfileScreen({ navigation }) {
             </Svg> : <Image accessibilityLabel="Your signature" source={{ uri: profile.signature }}
               resizeMode="contain" style={{ height: 120, width: '100%' }} />}
           </Sentry.Mask> : <Text color={colors.muted} style={{ marginTop: 8 }}>{profile.signature ? 'Signature saved.' : 'No signature saved.'}</Text>}
-          <PlatformActionButton title="Update Signature" variant="text"
+          <PlatformActionButton title="Update Signature" variant="link"
             onPress={() => navigation.navigate('SignatureEdit', { revision: profile.signature_revision, signature: profile.signature })} />
         </Card>
       </>}
       <Card style={{ marginBottom: 12 }}>
         <Text size={18} weight="600">Support</Text>
-        <PlatformActionButton title="Contact Support" variant="text" onPress={() => openContactEmail()} />
+        <PlatformActionButton title="Contact Support" variant="link" onPress={() => openContactEmail()} />
       </Card>
     </ScrollView>
   </SafeAreaView>;

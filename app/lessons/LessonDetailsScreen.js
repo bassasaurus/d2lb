@@ -91,7 +91,7 @@ export default function LessonDetailsScreen({route,navigation}) {
   const renderLesson=item=><Card key={item.id} style={{marginBottom:12}}>
         <EndorsementTitle>{trainingRecordTitle(item)}</EndorsementTitle><Text color={colors.muted}>{item.status}</Text>
         <Text style={{marginVertical:10}}>{item.body}</Text><Text>{item.credentials}</Text>
-        <Sentry.Mask><Image source={{uri:item.signature}} accessibilityLabel="Instructor Signature" resizeMode="contain" style={{height:85,width:'100%',marginVertical:8,tintColor:colors.text}} /></Sentry.Mask>
+        <Sentry.Mask><Image source={{uri:item.signature}} accessibilityLabel="Instructor Signature" resizeMode="contain" style={{height:85,width:'100%',marginVertical:8,tintColor:colors.appearanceText}} /></Sentry.Mask>
         <Text size={12} color={colors.muted}>Signed {item.signed_at}</Text>
         {!!item.correction_reason && <Text style={{marginTop:8}}>{item.correction_reason}</Text>}
         {item.can_replace && <PlatformActionButton title="Replace Lesson Details" variant="text" onPress={()=>edit({replace_id:item.id})} />}

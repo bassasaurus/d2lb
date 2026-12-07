@@ -125,7 +125,7 @@ export default function LessonFormScreen({route,navigation}) {
               keyboardType={field.type==='email'?'email-address':field.type==='number'?'decimal-pad':'default'}
               onChangeText={text=>edit(field.name,field.name.includes('certificate')?text.toUpperCase():text)} />}
           {!!error && <Text size={13} color={colors.danger} accessibilityLiveRegion="polite">{error}</Text>}
-          {formal && issuing && field.name==='instructor_end_date' && <PlatformActionButton title="Update in Settings" variant="text" onPress={()=>{modeDrafts.current[String(issuing)]=values;settingsVisited.current=true;navigation.navigate('Settings');}} />}
+          {formal && issuing && field.name==='instructor_end_date' && <PlatformActionButton title="Update in Settings" variant="link" onPress={()=>{modeDrafts.current[String(issuing)]=values;settingsVisited.current=true;navigation.navigate('Settings');}} />}
         </View>;
   };
   return <FormKeyboardAvoidingView style={{flex:1,backgroundColor:colors.background}}>

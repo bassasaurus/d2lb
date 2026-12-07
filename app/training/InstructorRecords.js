@@ -37,7 +37,7 @@ export default function InstructorRecords({data,navigation,onRefresh,section,onS
       {!!row.test_result && <>
         <Text style={{marginTop:8}}>Test Result: {row.test_result.choices.find(([key])=>key===row.test_result.values.outcome)?.[1]}</Text>
         {!!row.test_result.values.test_date && <Text>{formatDate(row.test_result.values.test_date)}</Text>}
-        <PlatformActionButton title="Test Result" variant="text" onPress={()=>navigation.navigate('InstructorResult',{id:row.id})} />
+        <PlatformActionButton title="Test Result" variant="link" onPress={()=>navigation.navigate('InstructorResult',{id:row.id})} />
       </>}
       <Text size={12} color={colors.muted}>Retain Through {row.retain_until}</Text>
     </Card>)}

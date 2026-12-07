@@ -18,7 +18,7 @@ import React, { useRef, useState, useEffect } from "react";
 import MapView, { Callout, Marker, Polyline } from "react-native-maps";
 import { StyleSheet, View, Alert } from "react-native";
 
-import { useAppTheme } from '../theme/ThemeProvider';
+import { AppearanceTextScope, useAppTheme } from '../theme/ThemeProvider';
 import { flightStore, flightScope } from "../storage/flights";
 import AppText from "../components/AppText";
 import DetailsPanel from "../components/DetailsPanel";
@@ -117,7 +117,7 @@ function FlightDetailScreen({ route, navigation }) {
           <RecordSyncIndicator item={route.params.item} scope={scope} />
         </Card>
         <ScrollView testID="flight-details-scroll" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
-          <DetailsPanel route={route} style={{ flexGrow: 1 }} showMileage={!hasMap} />
+          <AppearanceTextScope><DetailsPanel route={route} style={{ flexGrow: 1 }} showMileage={!hasMap} /></AppearanceTextScope>
         </ScrollView>
 
       {hasMap && <View style={[styles.mapView, { height: viewportHeight ? Math.min(250, viewportHeight * 0.4) : 250, flexShrink: 0 }]}>
