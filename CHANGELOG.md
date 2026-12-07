@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.31.0](https://github.com/bassasaurus/d2lb/compare/v0.30.0...v0.31.0) (2026-12-07)
+
+
+### Features
+
+* add launch guidance and legal links ([#179](https://github.com/bassasaurus/d2lb/issues/179)) ([e112afd](https://github.com/bassasaurus/d2lb/commit/e112afd0e0beb4c5a3e79c691c34790067380261))
+
 ## [0.30.0](https://github.com/bassasaurus/d2lb/compare/v0.29.0...v0.30.0) (2026-12-07)
 
 
