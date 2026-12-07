@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.30.0](https://github.com/bassasaurus/d2lb/compare/v0.29.0...v0.30.0) (2026-12-07)
+
+
+### Features
+
+* simplify theme controls and preserve action colors ([#176](https://github.com/bassasaurus/d2lb/issues/176)) ([5862e6d](https://github.com/bassasaurus/d2lb/commit/5862e6d6549e6d76f4763bcc949641e29b720654))
+
 ## [0.29.0](https://github.com/bassasaurus/d2lb/compare/v0.28.0...v0.29.0) (2026-12-06)
 
 
