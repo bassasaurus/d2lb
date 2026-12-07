@@ -34,6 +34,8 @@ import ManageRemindersScreen from "../settings/ManageRemindersScreen";
 import ReminderEditScreen from "../settings/ReminderEditScreen";
 import SettingsScreen from "../settings/SettingsScreen";
 import ThemeColorScreen from '../settings/ThemeColorScreen';
+import GettingStartedScreen from '../settings/GettingStartedScreen';
+import TermsOfServiceScreen from '../settings/TermsOfServiceScreen';
 import PrivacyPolicyScreen from "../settings/PrivacyPolicyScreen";
 import LoginScreen from "../Screens/LoginScreen";
 import SyncReviewStackNavigator from "./SyncReviewStackNavigator";
@@ -144,7 +146,7 @@ function DrawerNavigator({ navigation }) {
         </OverflowDrawerContentScrollView>
         <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 12 }}>
           <DrawerItem
-            label={({color})=><Text maxFontSizeMultiplier={1.6} numberOfLines={1} weight="500" color={color}>Logout</Text>}
+            label={({color})=><Text maxFontSizeMultiplier={1.6} numberOfLines={1} weight="500" color={color} style={{ textAlign: 'center' }}>Logout</Text>}
             accessibilityLabel="Logout"
             onPress={async () => {
               const logout = async () => {
@@ -180,19 +182,26 @@ function DrawerNavigator({ navigation }) {
               }
             }}
           />
-          <View style={{ borderTopWidth: 1, borderTopColor: colors.border }}>
-          <DrawerItem label={({color})=><Text maxFontSizeMultiplier={1.6} numberOfLines={1} weight="500" color={color}>Privacy Policy</Text>} accessibilityLabel="Privacy Policy" testID="drawer-privacy-policy"
-            onPress={() => {
-              props.navigation.closeDrawer();
-              props.navigation.navigate('PrivacyPolicy');
-            }} />
-          </View>
         </View>
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.footer, { borderTopColor: colors.border }]}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.footer, { borderTopColor: colors.border, paddingVertical: 0 }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+            <Pressable accessibilityRole="link" accessibilityLabel="Terms of Service" testID="drawer-terms-of-service"
+              onPress={() => { props.navigation.closeDrawer(); props.navigation.navigate('TermsOfService'); }}
+              style={{ minHeight: 44, paddingHorizontal: 8, justifyContent: 'center' }}>
+              <Text size={14} color={colors.muted}>Terms</Text>
+            </Pressable>
+            <Text size={14} color={colors.muted} accessible={false}>|</Text>
+            <Pressable accessibilityRole="link" accessibilityLabel="Privacy Policy" testID="drawer-privacy-policy"
+              onPress={() => { props.navigation.closeDrawer(); props.navigation.navigate('PrivacyPolicy'); }}
+              style={{ minHeight: 44, paddingHorizontal: 8, justifyContent: 'center' }}>
+              <Text size={14} color={colors.muted}>Privacy</Text>
+            </Pressable>
+          </View>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ borderTopWidth: 1, borderTopColor: colors.border, marginTop: 0 }} />
           <Pressable testID="drawer-release-notes" accessibilityRole="button"
             accessibilityLabel={`View release notes for version ${version}`}
             onPress={() => setShowReleaseNotes(true)} style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text size={14} color={colors.muted} style={{ textAlign: 'center', marginVertical: 8 }}>Version {version}</Text>
+            <Text size={14} color={colors.muted} style={{ textAlign: 'center', marginVertical: 0 }}>Version {version}</Text>
           </Pressable>
         </SafeAreaView>
         <WhatsNew visible={showReleaseNotes} onDismiss={() => setShowReleaseNotes(false)} />
@@ -224,6 +233,10 @@ function DrawerNavigator({ navigation }) {
               headerBackButtonDisplayMode: 'minimal' })} />
           <Root.Screen name="MedicalEdit" component={ProfileEditScreen}
             options={{ headerShown: true, title: 'Update Medical', headerBackButtonDisplayMode: 'minimal' }} />
+          <Root.Screen name="GettingStarted" component={GettingStartedScreen}
+            options={{ headerShown: true, title: 'Getting Started', headerBackButtonDisplayMode: 'minimal' }} />
+          <Root.Screen name="TermsOfService" component={TermsOfServiceScreen}
+            options={{ headerShown: true, title: 'Terms of Service', headerBackButtonDisplayMode: 'minimal' }} />
           <Root.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen}
             options={{ headerShown: true, title: 'Privacy Policy', headerBackButtonDisplayMode: 'minimal' }} />
           <Root.Screen name="ThemeColor" component={ThemeColorScreen}

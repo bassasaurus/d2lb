@@ -1,10 +1,10 @@
 // Give each user-facing release a new ID and replace these highlights.
 export const updateNotes = {
-  id: 'consistent-theme-colors-2026-12-07',
+  id: 'launch-help-and-terms-2026-12-07',
   highlights: [
-    'Choose a theme color with simple Color and Alpha sliders. Alpha changes tinted backgrounds while text keeps its color.',
-    'Custom themes keep the same neutral text and fixed action colors as Default.',
-    'More consistent links and date fields, with softer sync indicators in Dark mode.',
-    'Preset colors apply immediately. Save a custom color only after changing it.',
+    'Getting Started in Settings explains imports, offline drafts, syncing, training, and exports. The guide is readable offline.',
+    'Terms and Privacy are together at the bottom of the app drawer.',
+    'Saved buttons use neutral gray in every theme. Action colors stay consistent.',
+    'Subscription status now reflects inactive or expired access more accurately.',
   ],
 };
