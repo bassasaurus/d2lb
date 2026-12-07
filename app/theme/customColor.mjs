@@ -2,9 +2,23 @@ export function normalizeHex(value) {
   if (typeof value !== 'string') return null;
   let hex = value.trim().replace(/^#/, '');
   if (/^[\da-f]{3}$/i.test(hex)) hex = [...hex].map(channel => channel + channel).join('');
-  return /^[\da-f]{6}$/i.test(hex) ? `#${hex.toUpperCase()}` : null;
+  return /^(?:[\da-f]{6}|[\da-f]{8})$/i.test(hex) ? `#${hex.toUpperCase()}` : null;
 }
-export const isCustomAccent = value => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value);
+export function hasCustomColorChanges(initial, candidate) {
+  const comparable = value => {
+    const hex = normalizeHex(value);
+    return hex?.length === 9 && hex.endsWith('FF') ? hex.slice(0, 7) : hex;
+  };
+  return comparable(initial) !== comparable(candidate);
+}
+export const isCustomAccent = value => typeof value === 'string' && /^#(?:[\da-f]{6}|[\da-f]{8})$/i.test(value);
+export const alphaPercent = hex => hex?.length === 9 ? Math.round(parseInt(hex.slice(7), 16) / 255 * 100) : 100;
+export function withAlpha(hex, percent) {
+  const rgb = normalizeHex(hex)?.slice(0, 7);
+  if (!rgb) return null;
+  const alpha = Math.round(Math.max(0, Math.min(100, percent)) / 100 * 255);
+  return alpha === 255 ? rgb : rgb + alpha.toString(16).padStart(2, '0').toUpperCase();
+}
 export const rgbChannels = hex => [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16));
 export const rgbHex = channels => `#${channels.map(value => Math.round(Math.max(0, Math.min(255, value))).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 export function hexToHsv(hex) {
@@ -44,12 +58,14 @@ function readableTone(hex, backgrounds, toward) {
   }
   return toward;
 }
-export function customAccent(hex) {
-  const container = mix(hex, '#FFFFFF', .82);
+export function customAccent(hex, scheme = 'light') {
+  const alpha = hex.length === 9 ? parseInt(hex.slice(7), 16) / 255 : 1;
+  const isDark = scheme === 'dark';
+  const container = mix(hex, isDark ? '#191f29' : '#FFFFFF', 1 - (isDark ? .22 : .18) * alpha);
   return {
-    light: readableTone(hex, ['#FFFFFF', '#f5f6f8'], '#000000'),
-    dark: readableTone(hex, ['#191f29', '#0f131a'], '#FFFFFF'),
+    light: readableTone(hex, ['#FFFFFF', '#f5f6f8', '#edf1f7'], '#000000'),
+    dark: readableTone(hex, ['#191f29', '#0f131a', '#1d2634'], '#FFFFFF'),
     action: readableTone(hex, ['#FFFFFF'], '#000000'),
-    container, onContainer: readableTone(hex, [container], '#000000'),
+    alpha, container, onContainer: readableTone(hex, [container], isDark ? '#FFFFFF' : '#000000'),
   };
 }

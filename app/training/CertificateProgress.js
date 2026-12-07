@@ -62,13 +62,13 @@ export default function CertificateProgress({navigation,refreshToken}) {
           <MaterialCommunityIcons accessible={false} name={open[section.key]?'chevron-up':'chevron-down'} color={colors.text} size={22} />
         </Pressable>
         {open[section.key] && <>
-          <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:12,marginVertical:8}}><PlatformActionButton title="FAA Requirements" variant="text" style={{paddingHorizontal:0,justifyContent:'flex-start'}} onPress={()=>Linking.openURL(section.source_url)} /><PlatformActionButton title="Eligibility" variant="text" style={{paddingHorizontal:0,marginLeft:'auto',justifyContent:'flex-end'}} onPress={()=>Linking.openURL(section.eligibility_url)} /></View>
+          <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:12,marginVertical:8}}><PlatformActionButton title="FAA Requirements" variant="link" style={{paddingHorizontal:0,justifyContent:'flex-start'}} onPress={()=>Linking.openURL(section.source_url)} /><PlatformActionButton title="Eligibility" variant="link" style={{paddingHorizontal:0,marginLeft:'auto',justifyContent:'flex-end'}} onPress={()=>Linking.openURL(section.eligibility_url)} /></View>
           {section.rows.map(row=><View key={row.key} style={{borderTopWidth:1,borderTopColor:colors.border,paddingVertical:12,gap:6}}>
             {row.is_test_confirmation?<Checkbox label={row.label} multiline isChecked={row.manual} disabled={!!busy} onPress={()=>confirm(row)} />:<>
               <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8}}><Text weight="600" style={{flexGrow:1,flexBasis:180}}>{row.label}</Text>{row.met?<MaterialCommunityIcons name="check-bold" size={20} color={colors.success || colors.selectedText} accessibilityLabel="Met" />:<Text color={row.review?colors.warning:colors.muted}>{row.review?'Confirmation Required':row.remaining?`${row.remaining} Needed`:'—'}</Text>}</View>
               {!!row.required && <Text>{row.required}</Text>}<Text color={colors.muted}>Logged: {row.logged}</Text>
               {!!row.note && <Text size={13} color={colors.muted}>{row.note}</Text>}
-              {[row.flight,...row.other_flights].filter(Boolean).map(flight=><PlatformActionButton key={flight.pk} title={`Index ${flight.logbook_number} · ${flight.route}`} variant="text" disabled={!!busy} onPress={()=>openFlight(flight)} />)}
+              {[row.flight,...row.other_flights].filter(Boolean).map(flight=><PlatformActionButton key={flight.pk} title={`Index ${flight.logbook_number} · ${flight.route}`} variant="link" disabled={!!busy} onPress={()=>openFlight(flight)} />)}
               {row.can_mark && <PlatformActionButton title={busy===row.key?'Saving…':row.manual?'Confirmed':'Mark Completed'} variant="text" disabled={!!busy} onPress={()=>confirm(row)} />}
             </>}
           </View>)}

@@ -38,7 +38,7 @@ export default function RecordSyncIndicator({ item, scope, animate = true }) {
     return () => animation.stop();
   }, [working, reduceMotion, progress]);
   const label = draft ? 'Draft — saved only on this device' : sending ? 'Sync in progress' : failed ? 'Sync failed' : synced ? 'Synced' : 'Pending sync';
-  const color = draft ? colors.syncPending : sending ? colors.success : failed ? colors.danger : synced ? colors.success : colors.syncPending;
+  const color = draft ? colors.syncIndicatorPending : sending ? colors.syncIndicatorSynced : failed ? colors.syncIndicatorFailed : synced ? colors.syncIndicatorSynced : colors.syncIndicatorPending;
   return <View accessible accessibilityLabel={label} onLayout={event => setWidth(event.nativeEvent.layout.width)}
     style={{ height: 5, width: '100%', overflow: 'hidden', borderRadius: 2.5, backgroundColor: color }}>
     {(working || draft) && width > 0 && <Animated.View testID="record-sync-animation" pointerEvents="none"
@@ -46,7 +46,7 @@ export default function RecordSyncIndicator({ item, scope, animate = true }) {
         transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }] }}>
       <Svg width="100%" height={5}>
         <Defs><Pattern id={patternId} width={20} height={5} patternUnits="userSpaceOnUse">
-          <Path d="M-5 5L0 0H8L3 5ZM15 5L20 0H28L23 5Z" fill="#ffffff" opacity={0.8} />
+          <Path d="M-5 5L0 0H8L3 5ZM15 5L20 0H28L23 5Z" fill="#ffffff" opacity={colors.syncStripeOpacity} />
         </Pattern></Defs>
         <Rect width="100%" height={5} fill={`url(#${patternId})`} />
       </Svg>

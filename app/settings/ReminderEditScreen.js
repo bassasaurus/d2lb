@@ -10,6 +10,7 @@ import { completeReferenceRows } from '../api/referenceRows.mjs';
 import Text from '../components/AppText';
 import AppTextInput from '../components/AppTextInput';
 import PlatformActionButton from '../components/PlatformActionButton';
+import FieldValueButton from '../components/FieldValueButton';
 import PrimaryActionButton from '../components/PrimaryActionButton';
 import ScrollableFormCard from '../components/ScrollableFormCard';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -165,9 +166,9 @@ export default function ReminderEditScreen({ navigation, route }) {
     const pickerDate = value ? new Date(`${value}T12:00:00`) : new Date();
     return <>
       <Text weight="600" style={styles.heading}>{label}</Text>
-      <View style={{ borderWidth: !optional && !value ? 1 : 0, borderColor: colors.danger, borderRadius: 5 }}><PlatformActionButton title={value ? reminderDateLabel(value) : 'Select Date'}
+      <View style={{ borderWidth: !optional && !value ? 1 : 0, borderColor: colors.danger, borderRadius: 5 }}><FieldValueButton title={value ? reminderDateLabel(value) : 'Select Date'}
         accessibilityLabel={value ? `${label}, ${reminderDateLabel(value)}` : `Select ${label}`}
-        variant="text" disabled={saving} onPress={() => setDatePicker(label)} /></View>
+        outlined={false} disabled={saving} onPress={() => setDatePicker(label)} /></View>
       {optional && value !== '' && <PlatformActionButton title="Clear End Date" variant="text" disabled={saving}
         onPress={() => { setValue(''); setDatePicker(null); }} />}
       {open && <DateTimePicker mode="date" display={Platform.OS === 'ios' ? 'inline' : 'default'}
@@ -246,10 +247,9 @@ export default function ReminderEditScreen({ navigation, route }) {
           </> : aircraftChoices === null ? <Text color={colors.muted}>Loading aircraft…</Text>
             : aircraftChoices.length === 0 ? <Text color={colors.muted}>Add an aircraft to your logbook first.</Text>
               : <>
-                <PlatformActionButton title={selectedAircraft?.aircraft_type ?? 'Choose Aircraft Type'} variant="text"
+                <FieldValueButton title={selectedAircraft?.aircraft_type ?? 'Choose Aircraft Type'} outlined={false}
                   disabled={saving} onPress={() => setShowAircraft(value => !value)} />
-                {showAircraft && aircraftChoices.map(row => <PlatformActionButton key={row.id} title={row.aircraft_type}
-                  variant="text" disabled={saving} onPress={() => { setAircraft(row.id); setShowAircraft(false); }} />)}
+                {showAircraft && aircraftChoices.map(row => <FieldValueButton key={row.id} title={row.aircraft_type} outlined={false} disabled={saving} onPress={() => { setAircraft(row.id); setShowAircraft(false); }} />)}
               </>}
         </>}
         {crewMilestone && <>

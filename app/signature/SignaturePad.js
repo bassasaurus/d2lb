@@ -8,7 +8,7 @@ import { useAppTheme } from '../theme/ThemeProvider';
 // Normalized points make capture independent of screen size and future document use.
 export default function SignaturePad({ strokes, onChange, disabled = false, style, signature, onBegin, themed = false }) {
   const { colors } = useAppTheme();
-  const ink = themed ? colors.text : '#000';
+  const ink = themed ? colors.appearanceText : '#000';
   const size = useRef({ width: 1, height: 1 });
   const current = useRef(null);
   const [drawing, setDrawing] = useState([]);
@@ -33,7 +33,7 @@ export default function SignaturePad({ strokes, onChange, disabled = false, styl
     }} onResponderRelease={finish} onResponderTerminate={finish}
     style={{ flex: 1, width: '100%', backgroundColor: themed ? colors.surface : '#fff', borderRadius: 10, overflow: 'hidden' }}>
     {signature && !visible.length && <Image pointerEvents="none" source={{ uri: signature }} resizeMode="contain"
-      accessibilityLabel="Current signature" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, tintColor: themed ? colors.text : undefined }} />}
+      accessibilityLabel="Current signature" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, tintColor: themed ? colors.appearanceText : undefined }} />}
     <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 900 300" preserveAspectRatio="none">
       {visible.map((stroke, index) => stroke.length === 1
         ? <Circle key={index} cx={stroke[0][0] * 900} cy={stroke[0][1] * 300} r={2} fill={ink} />

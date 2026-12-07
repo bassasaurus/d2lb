@@ -19,7 +19,7 @@ export default function FlightHeader({ accentText = false, index, locked = false
     <View style={[styles.date,expanded && {width:undefined}]} accessible accessibilityLabel={index ? `Index ${index}, ${displayDate}${locked ? ", signed lesson, locked against editing" : ""}` : displayDate}>
       {!!index && <View style={styles.index}>
         <AppText size={11} color={secondaryColor} style={styles.indexText} numberOfLines={1}>{index}</AppText>
-        {locked && <LessonLock size={11*fontScale} />}
+        {locked && <LessonLock size={11*fontScale} color={accentText ? colors.primary : undefined} />}
       </View>}
       {expanded?<AppText size={16} color={colors.primary} weight="bold">{displayDate}</AppText>:<>
         <AppText size={16} color={colors.primary} weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{day}</AppText>

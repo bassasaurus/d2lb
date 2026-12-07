@@ -1,24 +1,37 @@
 import { customAccent, isCustomAccent } from './customColor.mjs';
 
+// Existing component names are aliases of these shared theme roles.
+function colorRoles(tokens) {
+  return { ...tokens,
+    primary: tokens.accentText,
+    selected: tokens.accentBackground,
+    selectedText: tokens.accentOnBackground,
+    selectedBorder: tokens.accentOnBackground,
+    drawerSelected: tokens.accentBackground,
+    drawerSelectedText: tokens.accentOnBackground,
+    appearanceText: tokens.text, appearanceMuted: tokens.muted, actionDisabled: tokens.muted,
+  };
+}
+
 export const PALETTES = {
-  light: {
+  light: colorRoles({
     chromeSurface: '#edf1f7', actionContainer: '#d3e4ff', onActionContainer: '#18314d',
     background: '#f5f6f8', surface: '#ffffff', text: '#14181f', muted: '#565e6b',
-    border: '#c9ced6', primary: '#0000cd', selected: '#dfe7f0', selectedText: '#243d57', selectedBorder: '#243d57', highlight: '#dddddd',
+    border: '#c9ced6', accentText: '#0000cd', accentAlpha: 1, accentBackground: '#dfe7f0', accentOnBackground: '#243d57', highlight: '#dddddd',
     danger: '#ba1a2c', success: '#18743b', warning: '#805600', syncPending: '#b45309', placeholder: '#687281',
-    actionBlue: '#0000cd', actionDanger: '#b42332', actionGreen: '#008000',
+    syncIndicatorSynced: '#18743b', syncIndicatorPending: '#b45309', syncIndicatorFailed: '#ba1a2c', syncStripeOpacity: .8,
+    actionText: '#0000cd', actionBlue: '#0000cd', actionDanger: '#b42332', actionGreen: '#008000',
     onAction: '#ffffff', shadow: '#000000',
-    drawerSelected: '#dfe7f0', drawerSelectedText: '#243d57',
-  },
-  dark: {
+  }),
+  dark: colorRoles({
     chromeSurface: '#1d2634', actionContainer: '#c5dcfa', onActionContainer: '#18314d',
     background: '#0f131a', surface: '#191f29', text: '#edf1f7', muted: '#b1bbca',
-    border: '#465263', primary: '#a8c7ff', selected: '#dfe7f0', selectedText: '#243d57', selectedBorder: '#243d57', highlight: '#26303e',
+    border: '#465263', accentText: '#a8c7ff', accentAlpha: 1, accentBackground: '#dfe7f0', accentOnBackground: '#243d57', highlight: '#26303e',
     danger: '#ffb1b8', success: '#85d6a1', warning: '#ffca63', syncPending: '#ffad66', placeholder: '#a0acbd',
-    actionBlue: '#234ba5', actionDanger: '#a42636', actionGreen: '#176b37',
+    syncIndicatorSynced: '#54856b', syncIndicatorPending: '#a47d50', syncIndicatorFailed: '#aa6970', syncStripeOpacity: .3,
+    actionText: '#a8c7ff', actionBlue: '#234ba5', actionDanger: '#a42636', actionGreen: '#176b37',
     onAction: '#ffffff', shadow: '#000000',
-    drawerSelected: '#dfe7f0', drawerSelectedText: '#243d57',
-  },
+  }),
 };
 export function effectiveScheme(preference, systemScheme) {
   return preference === 'dark' || preference === 'light' ? preference : systemScheme === 'dark' ? 'dark' : 'light';
@@ -39,11 +52,16 @@ const ACCENTS = {
 };
 export function paletteFor(scheme, accent = 'default') {
   const base = PALETTES[scheme === 'dark' ? 'dark' : 'light'];
-  const tint = isCustomAccent(accent) ? customAccent(accent) : Object.hasOwn(ACCENTS, accent) ? ACCENTS[accent] : null;
+  const tint = isCustomAccent(accent) ? customAccent(accent, scheme) : Object.hasOwn(ACCENTS, accent) ? ACCENTS[accent] : null;
   if (!tint) return base;
-  return { ...base, primary: scheme === 'dark' ? tint.dark : tint.light,
-    actionBlue: scheme === 'dark' ? tint.action : tint.light,
-    actionContainer: tint.container, onActionContainer: tint.onContainer,
-    selected: tint.container, selectedText: tint.onContainer, selectedBorder: tint.onContainer,
-    drawerSelected: tint.container, drawerSelectedText: tint.onContainer };
+  return colorRoles({ ...base,
+    accentText: scheme === 'dark' ? tint.dark : tint.light,
+    accentAlpha: tint.alpha ?? 1,
+    accentBackground: tint.container,
+    accentOnBackground: tint.onContainer,
+  });
+}
+
+export function appearanceOnlyPalette(scheme) {
+  return PALETTES[scheme === 'dark' ? 'dark' : 'light'];
 }

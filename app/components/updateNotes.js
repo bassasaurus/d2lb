@@ -1,10 +1,10 @@
 // Give each user-facing release a new ID and replace these highlights.
 export const updateNotes = {
-  id: 'training-notifications-and-approach-details-2026-12',
+  id: 'consistent-theme-colors-2026-12-07',
   highlights: [
-    'Enable notifications in Settings for signature requests and signed training records. Tap an alert to open the request or record.',
-    'Record approach airports and runways, with airport choices taken from your route.',
-    'A clearer flight form groups night flying, approaches, and instrument time.',
-    'Find lesson sign-offs by flight index with consistent Training Record titles.',
+    'Choose a theme color with simple Color and Alpha sliders. Alpha changes tinted backgrounds while text keeps its color.',
+    'Custom themes keep the same neutral text and fixed action colors as Default.',
+    'More consistent links and date fields, with softer sync indicators in Dark mode.',
+    'Preset colors apply immediately. Save a custom color only after changing it.',
   ],
 };

@@ -111,7 +111,7 @@ export default function RegistrationScanButton({ aircraft, tailnumbers, beforeCa
       {busy ? <ActivityIndicator color={colors.primary} /> : <MaterialCommunityIcons name="camera-outline" size={25} color={colors.primary} />}
     </Pressable>
     {!review && message && <Text accessibilityLiveRegion="polite" style={{ color: colors.danger, flexBasis: '100%', marginTop: 6 }}>{message}</Text>}
-    {!review && settings && <PlatformActionButton title="Open Settings" variant="text" onPress={() => Linking.openSettings().catch(() => {})} />}
+    {!review && settings && <PlatformActionButton title="Open Settings" variant="link" onPress={() => Linking.openSettings().catch(() => {})} />}
     <Modal visible={Boolean(cameraRequest) || recognizing || Boolean(review)} transparent animationType="fade" onRequestClose={close}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#00000088' }}>
         <View accessibilityViewIsModal style={{ backgroundColor: colors.surface, borderRadius: 12, padding: 18, maxHeight: '90%' }}>

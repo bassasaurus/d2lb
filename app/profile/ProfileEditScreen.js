@@ -9,6 +9,7 @@ import ScrollableFormCard from '../components/ScrollableFormCard';
 import Text from '../components/AppText';
 import AppTextInput from '../components/AppTextInput';
 import PlatformActionButton from '../components/PlatformActionButton';
+import FieldValueButton from '../components/FieldValueButton';
 import DraftForm from '../drafts/DraftForm';
 import { useAppTheme } from '../theme/ThemeProvider';
 import api from '../api/axiosConfig';
@@ -51,7 +52,7 @@ export default function ProfileEditScreen({ route, navigation }) {
         {({ values, setFieldValue, errors, status }) => <>
           {medical ? <>
             <Text weight="600">Issue date</Text>
-            <PlatformActionButton title={profileDate(values.medical_issue_date)} variant="text" onPress={() => setShowDate(true)} />
+            <FieldValueButton title={profileDate(values.medical_issue_date)} outlined={false} onPress={() => setShowDate(true)} />
             {showDate && <DateTimePicker value={new Date(`${values.medical_issue_date}T12:00:00`)} mode="date"
               onChange={(event, date) => {
                 setShowDate(Platform.OS === 'ios');

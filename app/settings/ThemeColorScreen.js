@@ -22,7 +22,14 @@ export default function ThemeColorScreen() {
     style={{ backgroundColor: colors.background }} contentContainerStyle={{ padding: 12 }}
     keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
     <Card>
-      <Text accessibilityRole="header" size={18} weight="600" style={{ marginBottom: 12 }}>Theme Color</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Restore Default Theme Color"
+          accessibilityState={{ disabled: saving }} disabled={saving}
+          onPress={() => setAccent('default').then(resetPicker).catch(() => Alert.alert('Theme Color Not Saved', 'Please try again. Your previous color is unchanged.'))}
+          hitSlop={6} style={{ minHeight: 32, justifyContent: 'center' }}>
+          <Text size={18} weight="600" color={saving ? colors.muted : colors.actionText}>Restore Default</Text>
+        </Pressable>
+      </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {ACCENT_OPTIONS.map(option => {
           const selected = accent === option.id;
@@ -33,14 +40,14 @@ export default function ThemeColorScreen() {
             style={{ flexBasis: '30%', flexGrow: 1, minWidth: 90, minHeight: 80, padding: 12,
               borderRadius: 12, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.selectedBorder : colors.border,
               backgroundColor: selected ? colors.selected : colors.surface, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: swatch.actionBlue, alignItems: 'center', justifyContent: 'center' }}>
-              {selected && <MaterialCommunityIcons name="check" size={22} color={swatch.onAction} accessible={false} />}
+            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: swatch.accentText, alignItems: 'center', justifyContent: 'center' }}>
+              {selected && <MaterialCommunityIcons name="check" size={22} color={swatch.surface} accessible={false} />}
             </View>
             <Text size={16} weight="600" color={selected ? colors.selectedText : colors.text} style={{ textAlign: 'center' }}>{option.label}</Text>
           </Pressable>;
         })}
       </View>
-      <CustomThemeColor key={`${accent}:${scheme}:${pickerVersion}`} onInteractionChange={onPickerInteraction} onPresetSelected={resetPicker} />
+      <CustomThemeColor key={`${accent}:${scheme}:${pickerVersion}`} onInteractionChange={onPickerInteraction} />
     </Card>
   </ScrollView>;
 }

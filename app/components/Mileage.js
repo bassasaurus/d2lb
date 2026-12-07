@@ -55,7 +55,7 @@ export default function Mileage({ flight, overlay = false }) {
       <View style={{ flexDirection: 'row', gap: 2, paddingVertical: 0, borderRadius: 8 }} accessibilityLabel="Distance units">
         {Object.entries(distanceUnits).map(([key, value]) => <Pressable key={key} accessibilityRole="button"
           accessibilityLabel={`Distance in ${value.label}`} accessibilityState={{ selected: unit === key, disabled: busy }}
-          disabled={busy} onPress={() => choose(key)} android_ripple={{ color: `${colors.primary}24` }}
+          disabled={busy} onPress={() => choose(key)} android_ripple={{ color: colors.accentBackground }}
           style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 6, opacity: busy ? 0.5 : 1 }}>
           <View style={{ minWidth: 38, minHeight: 28, paddingHorizontal: 6, justifyContent: 'center', alignItems: 'center', borderRadius: 6, backgroundColor: overlay ? unit === key ? `${colors.selected}CC` : 'transparent' : unit === key ? colors.selected : colors.background }}>
             <AppText size={12} color={unit === key ? colors.selectedText : colors.text}>{value.label}</AppText>

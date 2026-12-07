@@ -14,16 +14,19 @@ import PilotCertificateCard from './PilotCertificateCard';
 import { openContactEmail } from './contactEmail';
 
 export default function SettingsScreen({ navigation }) {
-  const { preference, colors, saving, setPreference } = useAppTheme();
+  const { preference, colors, isDark, saving, setPreference } = useAppTheme();
   const insets = useSafeAreaInsets();
   const choices = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
-  return <ScrollView style={{ backgroundColor: colors.background }}
+  return <ScrollView testID="settings-scroll" style={{ flex: 1, backgroundColor: colors.background }}
+    automaticallyAdjustsScrollIndicatorInsets={false}
+    scrollIndicatorInsets={{ top: 0, right: 2, bottom: insets.bottom, left: 0 }}
+    indicatorStyle={isDark ? 'white' : 'black'}
     persistentScrollbar={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
     contentContainerStyle={{ padding: 12, paddingBottom: 12 + (Platform.OS === 'android' ? insets.bottom : 0), flexGrow: 1 }}>
     <Card style={{ marginBottom: 12 }}>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, marginBottom: 4 }}>
       <Text accessibilityRole="header" size={18} weight="600">Appearance</Text>
-      <PlatformActionButton title="Theme Color" variant="text" onPress={() => navigation.navigate('ThemeColor')}
+      <PlatformActionButton title="Theme Color" variant="link" onPress={() => navigation.navigate('ThemeColor')}
         style={{ minHeight: 44, marginVertical: 0, paddingVertical: 6, paddingHorizontal: 8 }} />
     </View>
     <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -60,11 +63,11 @@ export default function SettingsScreen({ navigation }) {
 
     <View style={{ marginTop: 'auto', paddingTop: 8 }}>
       <Card compact style={{ marginBottom: 4, paddingVertical: 4 }}>
-        <PlatformActionButton title="Contact Support" variant="text" onPress={() => openContactEmail()} />
+        <PlatformActionButton title="Contact Support" variant="link" onPress={() => openContactEmail()} />
         <Text size={12} style={{ color: colors.muted, textAlign: 'center', paddingHorizontal: 8, paddingBottom: 4 }}>Opens email with app details and a diagnostic reference.</Text>
       </Card>
       <Card compact style={{ paddingVertical: 4 }}>
-        <PlatformActionButton title="Privacy Policy" variant="text" onPress={() =>
+        <PlatformActionButton title="Privacy Policy" variant="link" onPress={() =>
           navigation.navigate('PrivacyPolicy')} />
       </Card>
     </View>

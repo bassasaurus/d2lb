@@ -6,14 +6,14 @@ import { getHeaderTitle } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-export function PlatformHeaderBar({ title, left, right, includeTopInset = true, testID }) {
+export function PlatformHeaderBar({ title, left, right, includeTopInset = true, testID, titleColor }) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const ios = Platform.OS === 'ios';
   const contents = <>
     <View style={styles.headerSlot}>{left}</View>
     <Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.4}
-      style={[styles.title, { color: colors.text }, ios && styles.centeredTitle]}>{title}</Text>
+      style={[styles.title, { color: titleColor || colors.text }, ios && styles.centeredTitle]}>{title}</Text>
     {(ios || right) && <View style={styles.headerSlot}>{right}</View>}
   </>;
   return <View testID={testID} style={{ paddingTop: (includeTopInset ? insets.top : 0) + (ios ? 6 : 0),
@@ -38,14 +38,15 @@ export function PlatformHeader({ navigation, route, options = {}, back }) {
 function HeaderIcon({ icon, label, onPress, testID }) {
   const { colors } = useAppTheme();
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label}
-    onPress={onPress} android_ripple={{ color: `${colors.primary}24`, borderless: true }}
-    style={({ pressed }) => [styles.menu, { backgroundColor: pressed && Platform.OS === 'ios' ? `${colors.primary}18` : 'transparent' }]}>
-    <MaterialCommunityIcons name={icon} size={25} color={colors.text} accessible={false} />
+    onPress={onPress} android_ripple={{ color: `${colors.actionText}24`, borderless: true }}
+    style={({ pressed }) => [styles.menu, { backgroundColor: pressed && Platform.OS === 'ios' ? `${colors.actionText}18` : 'transparent' }]}>
+    <MaterialCommunityIcons name={icon} size={25} color={colors.appearanceText} accessible={false} />
   </Pressable>;
 }
 
 export function LogbookHeader({ navigation }) {
-  return <PlatformHeaderBar title="Logbook" testID="logbook-native-header"
+  const { colors } = useAppTheme();
+  return <PlatformHeaderBar title="Logbook" titleColor={colors.primary} testID="logbook-native-header"
     left={<HeaderIcon testID="logbook-menu" icon="menu" label="Open navigation menu" onPress={() => navigation.openDrawer()} />} />;
 }
 
@@ -80,10 +81,10 @@ export function LogbookCreateAction(props) {
 export function PlatformCreateAction({ title, onPress, testID, horizontalPadding = 16 }) {
   const { colors } = useAppTheme();
   const ios = Platform.OS === 'ios';
-  const label = ios ? colors.text : colors.onActionContainer;
+  const label = ios ? colors.appearanceText : colors.onActionContainer;
   const button = <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={title}
     onPress={onPress} android_ripple={{ color: '#18314d24' }}
-    style={({ pressed }) => [styles.createButton, { backgroundColor: pressed && ios ? `${colors.primary}12` : 'transparent' }]}>
+    style={({ pressed }) => [styles.createButton, { backgroundColor: pressed && ios ? `${colors.actionText}12` : 'transparent' }]}>
     <View style={ios ? [styles.plusBadge, { backgroundColor: colors.actionGreen }] : undefined}>
       <MaterialCommunityIcons name="plus" size={ios ? 23 : 26} color={ios ? '#ffffff' : label} accessible={false} />
     </View>
