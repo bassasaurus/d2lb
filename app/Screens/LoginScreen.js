@@ -4,6 +4,8 @@ import { deviceMetadata } from '../auth/deviceMetadata';
 import { bindAccountScope } from '../storage/flights';
 import FormKeyboardAvoidingView from '../components/FormKeyboardAvoidingView';
 import Card from '../components/Card';
+import PlatformActionButton from '../components/PlatformActionButton';
+import { openPublicDocument } from '../settings/publicDocuments';
 import PrimaryActionButton from '../components/PrimaryActionButton';
 import FormScrollView from '../components/FormScrollView';
 import { useMemo } from 'react';
@@ -22,7 +24,7 @@ import * as yup from "yup";
 import AppText from "../components/AppText";
 
 function LoginScreen() {
-  const { styles: STYLES } = useAppTheme();
+  const { styles: STYLES, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   const [passwordSecure, setPasswordSecure] = useState(true);
   const Context = useContext(AppContext);
@@ -159,6 +161,12 @@ function LoginScreen() {
                 )}
               </Formik>
             </Card>
+            <PlatformActionButton title="Getting Started" variant="link" onPress={() => openPublicDocument('guide', isDark)} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+              <PlatformActionButton title="Terms" variant="link" onPress={() => openPublicDocument('terms', isDark)} />
+              <AppText accessible={false}>|</AppText>
+              <PlatformActionButton title="Privacy" variant="link" onPress={() => openPublicDocument('privacy', isDark)} />
+            </View>
             <ActivityModal
               visible={Context.activityVisibleValue}
             ></ActivityModal>

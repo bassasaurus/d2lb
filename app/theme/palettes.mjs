@@ -15,7 +15,7 @@ function colorRoles(tokens) {
 
 export const PALETTES = {
   light: colorRoles({
-    chromeSurface: '#edf1f7', actionContainer: '#d3e4ff', onActionContainer: '#18314d',
+    savedActionBackground: '#e2e5e9', chromeSurface: '#edf1f7', actionContainer: '#d3e4ff', onActionContainer: '#18314d',
     background: '#f5f6f8', surface: '#ffffff', text: '#14181f', muted: '#565e6b',
     border: '#c9ced6', accentText: '#0000cd', accentAlpha: 1, accentBackground: '#dfe7f0', accentOnBackground: '#243d57', highlight: '#dddddd',
     danger: '#ba1a2c', success: '#18743b', warning: '#805600', syncPending: '#b45309', placeholder: '#687281',
@@ -24,7 +24,7 @@ export const PALETTES = {
     onAction: '#ffffff', shadow: '#000000',
   }),
   dark: colorRoles({
-    chromeSurface: '#1d2634', actionContainer: '#c5dcfa', onActionContainer: '#18314d',
+    savedActionBackground: '#343b45', chromeSurface: '#1d2634', actionContainer: '#c5dcfa', onActionContainer: '#18314d',
     background: '#0f131a', surface: '#191f29', text: '#edf1f7', muted: '#b1bbca',
     border: '#465263', accentText: '#a8c7ff', accentAlpha: 1, accentBackground: '#dfe7f0', accentOnBackground: '#243d57', highlight: '#26303e',
     danger: '#ffb1b8', success: '#85d6a1', warning: '#ffca63', syncPending: '#ffad66', placeholder: '#a0acbd',

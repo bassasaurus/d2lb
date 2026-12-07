@@ -46,3 +46,26 @@ test('real custom-color picker has no save action for unchanged presets or saved
     assert.equal(buttons.length, 0, accent);
   }
 });
+
+for (const platform of ['ios', 'android']) {
+  test(`${platform}: Saved uses the same neutral gray for every accent`, () => {
+    for (const scheme of ['light', 'dark']) {
+      for (const accent of ['default', ...ACCENT_OPTIONS.map(option => option.id), '#FF000000', '#00FF00']) {
+        const colors = paletteFor(scheme, accent);
+        const Button = loadJsxModule(new URL('../app/components/AppButton.js', import.meta.url), {
+          'react-native': { Pressable: 'Pressable', Text: 'Text', Platform: { OS: platform }, StyleSheet: { create: value => value, absoluteFill: {} } },
+          './GlassSurface': 'GlassSurface', '../theme/ThemeProvider': { useAppTheme: () => ({ colors }) },
+        });
+        const tree = Button({ title: 'Saved', disabled: true });
+        const expected = scheme === 'dark' ? '#343b45' : '#e2e5e9';
+        assert.equal(tree.props.accessibilityState.disabled, true);
+        assert.equal(nodes(tree).find(node => node.type === 'Text').props.style[1].color, colors.actionDisabled);
+        if (platform === 'ios') {
+          const glass = nodes(tree).find(node => node.type === 'GlassSurface');
+          assert.equal(glass.props.tintColor, expected);
+          assert.equal(glass.props.fallbackColor, expected);
+        } else assert.equal(tree.props.style({ pressed: false })[1].backgroundColor, expected);
+      }
+    }
+  });
+}

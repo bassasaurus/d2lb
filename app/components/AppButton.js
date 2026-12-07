@@ -13,7 +13,8 @@ export default function AppButton({
   const ios = Platform.OS === 'ios';
   const accent = tone === 'danger' ? colors.danger : tone === 'positive' ? colors.success : variant === 'link' ? colors.text : colors.actionText;
   const filled = variant === 'filled';
-  const fill = tone === 'positive' ? colors.actionGreen : tone === 'danger' ? colors.actionDanger
+  const saved = disabled && title === 'Saved';
+  const fill = saved ? colors.savedActionBackground : tone === 'positive' ? colors.actionGreen : tone === 'danger' ? colors.actionDanger
     : ios ? colors.actionBlue : colors.actionContainer;
   const labelColor = disabled ? colors.actionDisabled : filled
     ? (!ios && tone === 'default' ? colors.onActionContainer : colors.onAction) : accent;
@@ -29,7 +30,7 @@ export default function AppButton({
       ...(filled && !ios && { elevation: disabled ? 0 : pressed ? 1 : 2 }),
     }, style]}>
     {filled && ios && <GlassSurface pointerEvents="none" bordered={false}
-      tintColor={disabled ? `${fill}55` : fill} fallbackColor={disabled ? colors.surface : fill}
+      tintColor={saved ? fill : disabled ? `${fill}55` : fill} fallbackColor={saved ? fill : disabled ? colors.surface : fill}
       style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />}
     {icon && <MaterialCommunityIcons name={icon} size={22} color={labelColor} accessible={false} />}
     <Text maxFontSizeMultiplier={2} style={[styles.label, { color: labelColor }]}>{title}</Text>

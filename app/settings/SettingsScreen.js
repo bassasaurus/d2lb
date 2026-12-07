@@ -63,12 +63,9 @@ export default function SettingsScreen({ navigation }) {
 
     <View style={{ marginTop: 'auto', paddingTop: 8 }}>
       <Card compact style={{ marginBottom: 4, paddingVertical: 4 }}>
+        <PlatformActionButton title="Getting Started" variant="link" onPress={() => navigation.navigate('GettingStarted')} />
         <PlatformActionButton title="Contact Support" variant="link" onPress={() => openContactEmail()} />
         <Text size={12} style={{ color: colors.muted, textAlign: 'center', paddingHorizontal: 8, paddingBottom: 4 }}>Opens email with app details and a diagnostic reference.</Text>
-      </Card>
-      <Card compact style={{ paddingVertical: 4 }}>
-        <PlatformActionButton title="Privacy Policy" variant="link" onPress={() =>
-          navigation.navigate('PrivacyPolicy')} />
       </Card>
     </View>
   </ScrollView>;
