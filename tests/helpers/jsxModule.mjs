@@ -23,7 +23,7 @@ export function loadJsxModule(url, modules = {}) {
     if (name === 'react') return {...local(name),useEffect:()=>{},useState:initial=>[initial,()=>{}]};
     if (name === '@expo/vector-icons') return {MaterialCommunityIcons:'Icon'};
     if (/\/ThemeProvider$/.test(name)) return {useAppTheme:() => ({colors:{danger:'red'}})};
-    if (/^\.\.\/(AppText|AppTextInput|Checkbox|ApproachPicker|PlatformActionButton)$/.test(name)) return name.split('/').at(-1);
+    if (/^\.\.\/(AppText|AppTextInput|Checkbox|ApproachPicker|PlatformActionButton|FieldValueButton)$/.test(name)) return name.split('/').at(-1);
     return local(name);
   }}, {filename});
   return module.exports.default;
