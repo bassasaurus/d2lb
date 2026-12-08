@@ -19,12 +19,13 @@ test('unchanged reads reuse immutable rows; an edit replaces only its own card',
     const store=await createFlightStore(storage);await store.cacheSnapshot('a',[row(1),row(2)]);
     const before=await store.list('a'),count=reads;
     assert.equal(await store.list('a'),before);assert.equal(reads,count);
-    assert.throws(()=>{before[0].approaches[0].number=99;},TypeError);
-    await store.save('a','server:1',{...before[0],remarks:'Corrected'});
-    const after=await store.list('a');
-    assert.notEqual(after[0],before[0]);assert.equal(after[1],before[1]);
-    assert.equal(after[0].remarks,'Corrected');assert.equal(before[0].remarks,undefined);
-    assert.equal(after[0].approaches[0].number,1);
+    const original=before.find(item=>item.id===1),untouched=before.find(item=>item.id===2);
+    assert.throws(()=>{original.approaches[0].number=99;},TypeError);
+    await store.save('a',original.local_id,{...original,remarks:'Corrected'});
+    const after=await store.list('a'),edited=after.find(item=>item.id===1);
+    assert.notEqual(edited,original);assert.equal(after.find(item=>item.id===2),untouched);
+    assert.equal(edited.remarks,'Corrected');assert.equal(original.remarks,undefined);
+    assert.equal(edited.approaches[0].number,1);
   }finally{db.close();}
 });
 

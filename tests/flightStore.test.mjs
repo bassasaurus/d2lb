@@ -356,15 +356,19 @@ test('lesson-status refresh preserves offline edits, operations and account isol
 
 test('same-day records follow web order regardless of download or SQLite insertion order',async()=>{
   const db=new DatabaseSync(':memory:');const store=await createFlightStore(adapter(db));
-  const first={...flight,id:14853,logbook_number:3221,date:'12/01/2026'};
-  const second={...flight,id:14854,logbook_number:3222,date:'12/01/2026'};
-  const older={...flight,id:14855,logbook_number:3223,date:'11/30/2026'};
+  const first={...flight,id:14854,logbook_number:3229,date:'12/01/2026'};
+  const second={...flight,id:14853,logbook_number:3230,date:'12/01/2026'};
+  const older={...flight,id:14855,logbook_number:3231,date:'11/30/2026'};
   for(const downloaded of [[first,second,older],[older,second,first]]){
     await store.cacheSnapshot('a',downloaded);
-    assert.deepEqual((await store.list('a')).map(row=>row.logbook_number),[3221,3222,3223]);
+    assert.deepEqual((await store.list('a')).map(row=>row.logbook_number),[3230,3229,3231]);
   }
   await store.save('a','new-offline',{...flight,date:'12/01/2026'});
   assert.equal((await store.list('a'))[0].local_id,'new-offline');
+  const operation=await store.nextOperation('a','same-day-upload');
+  await store.acknowledge('a',operation,{operation_id:operation.operation_id,
+    flight:{...flight,id:14850,logbook_number:3232,date:'12/01/2026',revision:'same-day-ack'}});
+  assert.deepEqual((await store.list('a')).map(row=>row.logbook_number),[3232,3230,3229,3231]);
   db.close();
 });
 
