@@ -27,6 +27,7 @@ export default function RecordSyncIndicator({ item, scope, animate = true }) {
     return () => { active = false; subscription.remove(); };
   }, []);
   const draft = Boolean(item.is_draft);
+  const pending = !draft && !sending && !failed && !synced;
   const working = !draft && animate && sending;
   useEffect(() => {
     progress.setValue(0);
@@ -37,11 +38,11 @@ export default function RecordSyncIndicator({ item, scope, animate = true }) {
     animation.start();
     return () => animation.stop();
   }, [working, reduceMotion, progress]);
-  const label = draft ? 'Draft — saved only on this device' : sending ? 'Sync in progress' : failed ? 'Sync failed' : synced ? 'Synced' : 'Pending sync';
+  const label = draft ? 'Draft — saved only on this device' : sending ? 'Sync in progress' : failed ? 'Sync failed' : synced ? 'Synced' : 'Pending Sync';
   const color = draft ? colors.syncIndicatorPending : sending ? colors.syncIndicatorSynced : failed ? colors.syncIndicatorFailed : synced ? colors.syncIndicatorSynced : colors.syncIndicatorPending;
   return <View accessible accessibilityLabel={label} onLayout={event => setWidth(event.nativeEvent.layout.width)}
     style={{ height: 5, width: '100%', overflow: 'hidden', borderRadius: 2.5, backgroundColor: color }}>
-    {(working || draft) && width > 0 && <Animated.View testID="record-sync-animation" pointerEvents="none"
+    {(working || pending) && width > 0 && <Animated.View testID="record-sync-animation" pointerEvents="none"
       style={{ position: 'absolute', top: 0, left: -20, width: width + 40, height: 5,
         transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }] }}>
       <Svg width="100%" height={5}>

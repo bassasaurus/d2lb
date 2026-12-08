@@ -33,7 +33,13 @@ export function flightListSnapshot(rows, previous) {
     const dates = dateKey(b.date)-dateKey(a.date);
     if (dates) return dates;
     const aSaved = Number.isSafeInteger(a.id) && a.id > 0, bSaved = Number.isSafeInteger(b.id) && b.id > 0;
-    return aSaved && bSaved ? a.id-b.id : aSaved ? 1 : bSaved ? -1 : 0;
+    if (aSaved !== bSaved) return aSaved ? 1 : -1;
+    if (!aSaved) return 0;
+    const aIndexed = Number.isSafeInteger(a.logbook_number) && a.logbook_number > 0;
+    const bIndexed = Number.isSafeInteger(b.logbook_number) && b.logbook_number > 0;
+    if (aIndexed !== bIndexed) return aIndexed ? -1 : 1;
+    const indexes = aIndexed ? b.logbook_number - a.logbook_number : 0;
+    return indexes || b.id - a.id;
   });
   return {records,items:Object.freeze(items)};
 }

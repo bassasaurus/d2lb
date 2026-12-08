@@ -20,7 +20,7 @@ export default function EndorsementChoicesScreen({navigation,route}) {
   },[retry]);
   return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:12}}>
     {!data && <Card><Text>{error || 'Loading…'}</Text>{!!error && <PlatformActionButton title="Retry" onPress={()=>setRetry(value=>value+1)} />}</Card>}
-    {data && <Card style={{marginBottom:8}}><PlatformActionButton title="Request an Endorsement" variant={issuing?'outlined':'filled'} onPress={()=>setIssuing(false)} />{data.instructor_features_enabled && <PlatformActionButton title="Issue an Endorsement" variant={issuing?'filled':'outlined'} onPress={()=>setIssuing(true)} />}</Card>}
+    {data && <Card style={{marginBottom:8}}><PlatformActionButton title="I Am the Student" variant={issuing?'outlined':'filled'} onPress={()=>setIssuing(false)} />{data.instructor_features_enabled && <PlatformActionButton title="I Am the Instructor" variant={issuing?'filled':'outlined'} onPress={()=>setIssuing(true)} />}</Card>}
     {data && Object.entries(data.groups).filter(([key])=>data.catalog.some(row=>row.group===key)).map(([key,title])=><Card key={key} style={{marginBottom:8}}>
       <Pressable accessibilityRole="button" accessibilityState={{expanded:!!open[key]}} onPress={()=>setOpen(value=>({...value,[key]:!value[key]}))}
         style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',minHeight:44}}>
