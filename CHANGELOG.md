@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.31.1](https://github.com/bassasaurus/d2lb/compare/v0.31.0...v0.31.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* align flight order and clarify training status ([#181](https://github.com/bassasaurus/d2lb/issues/181)) ([031d4a4](https://github.com/bassasaurus/d2lb/commit/031d4a4ee93ed5781beee57acd227447a7fa72e0))
+
 ## [0.31.0](https://github.com/bassasaurus/d2lb/compare/v0.30.0...v0.31.0) (2026-12-07)
 
 
