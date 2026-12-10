@@ -47,7 +47,7 @@ export function reminderGroups(rows) {
 }
 
 export function isMilestone(row) {
-  return !row.medical && ['flight_time', 'flight_condition', 'time_in_type', 'crew_in_type', 'company_time'].includes(row.kind);
+  return !row.medical && ['flight_time', 'flight_condition', 'category_class', 'time_in_type', 'crew_in_type', 'company_time'].includes(row.kind);
 }
 
 export function snoozeKey(row) {

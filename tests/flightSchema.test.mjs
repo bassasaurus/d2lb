@@ -171,3 +171,12 @@ test('partially filled approach rows immediately require instrument time', async
     }
   }
 });
+
+
+test('Visual alone saves without instrument time; mixed approaches require it', async () => {
+  const visual={approach_type:'VISUAL',number:1};
+  assert.deepEqual(await errors(base({approaches:[visual]})),{});
+  const mixed=await errors(base({approaches:[visual,{approach_type:'ILS',number:1}]}));
+  assert.ok(mixed.instrument);
+  assert.ok(mixed.simulated_instrument);
+});

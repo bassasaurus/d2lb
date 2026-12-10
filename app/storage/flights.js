@@ -44,9 +44,10 @@ export async function saveLocalFlight(flight) {
   return { ...flight, sync_generation, local_id: localId, sync_state: flight.id ? 'pending_update' : 'pending_create' };
 }
 
-export async function refreshFlightCache(scope) {
+export async function refreshFlightCache(scope, { onProgress } = {}) {
   const flights = await downloadFlightWindow({
     origin: api.defaults.baseURL,
+    onProgress,
     getPage: async url => (await api.get(url)).data,
     isCurrent: async () => await flightScope() === scope,
   });

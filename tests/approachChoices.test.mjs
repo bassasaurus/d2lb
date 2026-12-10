@@ -21,3 +21,10 @@ test('existing generic and older mobile choices remain readable without inventin
   }
   assert.equal(approachLabel('CUSTOM OLD'), 'CUSTOM OLD');
 });
+
+
+test('Visual is first in the picker and displays its readable label', () => {
+  assert.deepEqual(APPROACH_CHOICES[0], ['VISUAL', 'Visual']);
+  assert.equal(approachOptions('')[0].value, 'VISUAL');
+  assert.equal(approachLabel('VISUAL'), 'Visual');
+});

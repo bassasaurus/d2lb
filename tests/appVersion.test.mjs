@@ -32,7 +32,7 @@ test('dynamic Expo configuration preserves settings and overrides any stale vers
   const configure = require('../app.config.js');
   const pkg = require('../package.json');
   const config = { name: 'Example', version: '99.0.0', plugins: ['example'], ios: { bundleIdentifier: 'example.app' } };
-  assert.deepEqual(configure({ config }), { ...config, version: pkg.version });
+  assert.deepEqual(configure({ config }), { ...config, version: pkg.version, extra: {updateChannel: process.env.EXPO_PUBLIC_UPDATE_CHANNEL || (process.env.EAS_BUILD_PROFILE === 'production' ? 'google_play' : null)} });
   assert.equal(config.version, '99.0.0');
 });
 

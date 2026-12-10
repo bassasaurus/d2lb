@@ -55,7 +55,7 @@ const drawerRules = {
     'IPC / IFR: based on logged recency by aircraft category. Yellow for missing requirements or approaching loss of currency; red after the calculated review date.',
     'Custom: uses your due date. Yellow with fewer than 30 days left; red at 14 days or fewer, including overdue.',
     'Only yellow/red alerts appear above the Logbook. All items remain in Reminders.',
-    'Except Medical: dismiss yellow until red. Snooze 1/3/7/14 days; red overrides a yellow snooze. Dismiss red for 30 days. Timed hiding ends at 0000Z.',
+    'Except Medical: dismiss yellow until red. Snooze 1/3/7/14/30 days; red overrides a yellow snooze. Dismiss red for 30 days. Timed hiding ends at 0000Z.',
     'Restore or edit to show hidden items. Choices save offline and sync through your account.',
     'Based on logged information. Verify your records.',
   ].join('\n\n'),
