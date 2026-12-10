@@ -77,7 +77,7 @@ export function createFlightSchema({ initialValues, airportCheck, selectedAircra
       return errors.length ? new yup.ValidationError(errors) : true;
     })),
   }).test('approach-instrument', function(values) {
-    if (!(values.approaches || []).some(row => ['approach_type', 'airport', 'runway', 'number']
+    if (!(values.approaches || []).some(row => row?.approach_type !== 'VISUAL' && ['approach_type', 'airport', 'runway', 'number']
         .some(field => String(row?.[field] ?? '').trim() !== ''))
         || Number(values.instrument) > 0 || Number(values.simulated_instrument) > 0) return true;
     return new yup.ValidationError(['instrument', 'simulated_instrument'].map(path =>

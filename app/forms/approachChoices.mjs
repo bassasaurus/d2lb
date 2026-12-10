@@ -1,5 +1,6 @@
 // AIM 5-4-5 and 5-4-18. Keep codes aligned with Django flights/approach_choices.py.
 export const APPROACH_CHOICES = [
+  ["VISUAL", "Visual"],
   [
     "ILS",
     "ILS"

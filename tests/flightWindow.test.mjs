@@ -30,3 +30,13 @@ test('an oversized server page is capped at 100, and interrupted downloads fail'
   await assert.rejects(downloadFlightWindow({ ...config, getPage: async () => { throw new Error('offline'); } }));
   await assert.rejects(downloadFlightWindow({ ...config, isCurrent: async () => false, getPage: async () => ({ results: rows(2) }) }));
 });
+
+test('download reports actual page progress, capped to the cached window', async () => {
+  const progress = [];
+  const result = await downloadFlightWindow({origin:'https://example.test', isCurrent:async()=>true,
+    getPage: async url => url.includes('page=2') ? {count:150, next:null, results:Array.from({length:70}, (_,i)=>({id:i+51}))}
+      : {count:150, next:'?page=2', results:Array.from({length:50},(_,i)=>({id:i+1}))},
+    onProgress: value => progress.push(value)});
+  assert.equal(result.length, 100);
+  assert.deepEqual(progress, [{loaded:50,total:100},{loaded:100,total:100}]);
+});

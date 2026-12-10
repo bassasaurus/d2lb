@@ -17,7 +17,7 @@ export function regulatoryPreference(row, action, days, now = Date.now()) {
   if (action === 'restore') return null;
   const base = { due: row.due_date ?? null, severity: row.severity, title: row.title };
   if (action === 'dismiss' && row.severity === 'warning') return { ...base, mode: 'until_red' };
-  if (action !== 'dismiss' && (action !== 'snooze' || ![1, 3, 7, 14].includes(days))) throw new Error('Choose a snooze duration.');
+  if (action !== 'dismiss' && (action !== 'snooze' || ![1, 3, 7, 14, 30].includes(days))) throw new Error('Choose a snooze duration.');
   return { ...base, mode: 'until', until: regulatoryUntil(action === 'dismiss' ? 30 : days, now) };
 }
 export function createRegulatoryPreferences(storage, transport, onChange = () => {}) {

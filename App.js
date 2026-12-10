@@ -1,3 +1,5 @@
+import './app/startup/nativeSplash';
+import UpdateAvailable from './app/updates/UpdateAvailable';
 import useDeviceSessions from './app/auth/useDeviceSessions';
 import useTrainingPush from './app/notifications/useTrainingPush';
 import { revocations } from './app/auth/session';
@@ -89,8 +91,9 @@ function App() {
     <KeyboardProvider preload={false}>
       <AppContext.Provider value={appSettings}>
         {!auth.ready || startupVisible ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          {sessionError ? <><AppText>Could not unlock your saved session.</AppText><PlatformActionButton variant="text" title="Try again" onPress={restoreSession} /></> : <ThemedStartupArtwork onNameVisible={finishStartup} />}
+          {startupVisible || !sessionError ? <ThemedStartupArtwork onNameVisible={finishStartup} /> : <><AppText>Could not unlock your saved session.</AppText><PlatformActionButton variant="text" title="Try again" onPress={restoreSession} /></>}
         </View> : <>
+          <UpdateAvailable auth={auth} />
           <DrawerNavigator />
           <WhatsNew />
         </>}

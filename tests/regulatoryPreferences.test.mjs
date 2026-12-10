@@ -5,7 +5,7 @@ const now = Date.UTC(2026, 10, 30, 23, 55);
 const row = { id: 4, kind: 'expiration', due_date: '2026-12-20', severity: 'warning', preference_generation: 0 };
 function memory() { const values = new Map(); return { getItem: async key => values.get(key) ?? null, setItem: async (key, value) => values.set(key, value) }; }
 
-test('yellow returns at red; red dismissal lasts 30 UTC dates; snooze allows 1/3/7/14', () => {
+test('yellow returns at red; red dismissal lasts 30 UTC dates; snooze allows 1/3/7/14/30', () => {
   const pref = regulatoryPreference(row, 'dismiss', null, now);
   assert.equal(pref.mode, 'until_red');
   assert.equal(regulatoryHidden(pref, row, now), true);
@@ -16,7 +16,8 @@ test('yellow returns at red; red dismissal lasts 30 UTC dates; snooze allows 1/3
   assert.equal(regulatoryHidden(snooze, row, Date.UTC(2026, 11, 3)), false);
   assert.equal(regulatoryHidden(snooze, { ...row, severity: 'danger' }, now), false);
   assert.equal(regulatoryPreference({ ...row, severity: 'danger' }, 'dismiss', null, now).until, '2026-12-30');
-  assert.throws(() => regulatoryPreference(row, 'snooze', 30, now));
+  assert.equal(regulatoryPreference(row, 'snooze', 30, now).until, '2026-12-30');
+  assert.throws(() => regulatoryPreference(row, 'snooze', 31, now));
   assert.notEqual(regulatoryKey({ kind: 'ipc', category: 'airplane' }), regulatoryKey({ kind: 'ipc', category: 'helicopter' }));
 });
 test('offline actions survive restart and retain absolute dates on retry without leaking accounts', async () => {

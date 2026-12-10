@@ -33,7 +33,12 @@
     },
     "web": {},
     "plugins": [
-      ["expo-notifications", {"defaultChannel": "training"}],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "training"
+        }
+      ],
       [
         "@sentry/react-native/expo",
         {
@@ -44,12 +49,16 @@
       [
         "expo-splash-screen",
         {
-          "image": "./app/assets/ic_launcher_foreground.png",
+          "image": "./app/assets/startup-mark-light.png",
           "resizeMode": "contain",
           "backgroundColor": "#f5f6f8",
           "imageWidth": 288,
           "ios": {
             "imageWidth": 456
+          },
+          "dark": {
+            "image": "./app/assets/startup-mark-dark.png",
+            "backgroundColor": "#0f131a"
           }
         }
       ],

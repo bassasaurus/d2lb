@@ -14,7 +14,7 @@ import FieldValueButton from '../components/FieldValueButton';
 import PrimaryActionButton from '../components/PrimaryActionButton';
 import ScrollableFormCard from '../components/ScrollableFormCard';
 import { useAppTheme } from '../theme/ThemeProvider';
-import { crewPositions, flightConditions, flightReviewTypes, reminderDateLabel, reminderKinds, reminderTypeDescriptions, remindersUrl } from './reminders';
+import { milestoneClassifications, crewPositions, flightConditions, flightReviewTypes, reminderDateLabel, reminderKinds, reminderTypeDescriptions, remindersUrl } from './reminders';
 
 function localDateValue(date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -28,6 +28,7 @@ export default function ReminderEditScreen({ navigation, route }) {
   const initialKind = reminder?.kind ?? route.params?.kind ?? 'expiration';
   const regulatory = ['expiration', 'flight_review', 'instructor_renewal', 'ipc'].includes(initialKind);
   const kindChoices = reminderKinds.filter(([value]) => ['expiration', 'flight_review', 'instructor_renewal', 'ipc'].includes(value) === regulatory);
+  const [classification, setClassification] = useState(reminder?.classification ?? '');
   const [condition, setCondition] = useState(reminder?.condition ?? '');
   const [instructorStart, setInstructorStart] = useState(reminder?.instructor_period_start ?? '');
   const [ipcCategory, setIpcCategory] = useState(reminder?.ipc_category ?? '');
@@ -69,7 +70,7 @@ export default function ReminderEditScreen({ navigation, route }) {
   const company = companyInput ?? initialCompany;
   const invalidPeriod = Boolean(startDate && endDate && endDate < startDate);
   const selectedAircraft = aircraftChoices?.find(row => row.id === aircraft);
-  const dirty = (instructorRenewal && instructorStart !== (reminder?.instructor_period_start ?? '')) ||
+  const dirty = (kind === 'category_class' && classification !== (reminder?.classification ?? '')) || (instructorRenewal && instructorStart !== (reminder?.instructor_period_start ?? '')) ||
     (ipc && (ipcDate !== (reminder?.ipc_completed_date ?? '') || ipcCategory !== (reminder?.ipc_category ?? ''))) || (kind === 'flight_condition' && condition !== (reminder?.condition ?? '')) || (flightReview && (lastDate !== (reminder?.last_qualifying_date ?? '') || completionType !== (reminder?.completion_type ?? ''))) || (expiration && title !== (reminder?.title ?? '')) || kind !== initialKind ||
     (expiration ? dueDate !== (reminder?.due_date ?? '') : targetHours !== (reminder?.target_hours ?? '')) ||
     (typeMilestone && aircraft !== (reminder?.aircraft ?? null)) ||
@@ -127,6 +128,7 @@ export default function ReminderEditScreen({ navigation, route }) {
       ipc_completed_date: ipc ? ipcDate : null,
       ipc_category: ipc ? ipcCategory : '',
       condition: kind === 'flight_condition' ? condition : '',
+      classification: kind === 'category_class' ? classification : '',
       due_date: expiration ? dueDate : null,
       last_qualifying_date: flightReview ? lastDate : null,
       completion_type: flightReview ? completionType : '',
@@ -186,7 +188,7 @@ export default function ReminderEditScreen({ navigation, route }) {
 
   return <FormKeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }}>
     <ScrollableFormCard footer={<PrimaryActionButton title={saving ? 'Saving…' : 'Save'} onPress={save}
-      disabled={saving || (kind === 'flight_condition' && !condition) || (instructorRenewal ? !instructorStart : ipc ? !ipcDate || !ipcCategory : flightReview ? !lastDate || !completionType : expiration ? !title.trim() || !dueDate : !targetHours.trim()) ||
+      disabled={saving || (kind === 'category_class' && !classification) || (kind === 'flight_condition' && !condition) || (instructorRenewal ? !instructorStart : ipc ? !ipcDate || !ipcCategory : flightReview ? !lastDate || !completionType : expiration ? !title.trim() || !dueDate : !targetHours.trim()) ||
         (typeMilestone && (!selectedAircraft || aircraftLoadFailed)) || (crewMilestone && !crewPosition) ||
         (companyMilestone && (!company.trim() || !startDate || invalidPeriod))} />}>
       <Text weight="600" style={styles.heading}>{regulatory ? 'Reminder Type' : 'Milestone Type'}</Text>
@@ -202,6 +204,16 @@ export default function ReminderEditScreen({ navigation, route }) {
         <Text weight="600">Title</Text>
         <AppTextInput accessibilityLabel="Title" placeholder="Reminder title" maxLength={80} autoCapitalize="sentences"
           value={title} onChangeText={setTitle} isValid={Boolean(title.trim())} editable={!saving} />
+      </>}
+      {kind === 'category_class' && <>
+        <Text weight="600" style={styles.heading}>Category / Class</Text>
+        {milestoneClassifications.map(([key, label]) => <Pressable key={key} accessibilityRole="radio" disabled={saving}
+          accessibilityState={{checked: classification === key, disabled: saving}}
+          style={[styles.choice, {borderColor: classification === key ? colors.selectedBorder : !classification ? colors.danger : colors.border,
+            backgroundColor: classification === key ? colors.selected : colors.surface}]}
+          onPress={() => setClassification(key)}>
+          <Text color={classification === key ? colors.selectedText : colors.text}>{label}</Text>{classification === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
+        </Pressable>)}
       </>}
       {kind === 'flight_condition' && <>
         <Text weight="600" style={styles.heading}>Flight Condition</Text>

@@ -46,7 +46,7 @@ function HeaderIcon({ icon, label, onPress, testID }) {
 
 export function LogbookHeader({ navigation }) {
   const { colors } = useAppTheme();
-  return <PlatformHeaderBar title="Logbook" titleColor={colors.primary} testID="logbook-native-header"
+  return <PlatformHeaderBar title="Direct2Logbook" titleColor={colors.primary} testID="logbook-native-header"
     left={<HeaderIcon testID="logbook-menu" icon="menu" label="Open navigation menu" onPress={() => navigation.openDrawer()} />} />;
 }
 

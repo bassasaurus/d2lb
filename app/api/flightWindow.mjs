@@ -1,7 +1,7 @@
 export const FLIGHT_SYNC_LIMIT = 100;
 
 // Fetch only the recent window. Never treat an interrupted download as complete.
-export async function downloadFlightWindow({ origin, getPage, isCurrent }) {
+export async function downloadFlightWindow({ origin, getPage, isCurrent, onProgress = () => {} }) {
   const flights = [];
   let next = '/api/flights/';
   const visited = new Set();
@@ -16,6 +16,8 @@ export async function downloadFlightWindow({ origin, getPage, isCurrent }) {
     if (!Array.isArray(page.results)) throw new Error('Invalid flight response.');
     flights.push(...page.results.slice(0, FLIGHT_SYNC_LIMIT - flights.length));
     next = page.next;
+    const total = Number.isInteger(page.count) && page.count >= 0 ? Math.min(page.count, FLIGHT_SYNC_LIMIT) : null;
+    onProgress({ loaded: flights.length, total });
   }
   return flights;
 }

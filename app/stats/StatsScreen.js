@@ -1,3 +1,4 @@
+import SimulatorTraining from './SimulatorTraining';
 import TrainingTabs from '../training/TrainingTabs';
 import FlightStatistics from './FlightStatistics';
 import IacraSummary, {LaunchCounts} from './IacraSummary';
@@ -148,20 +149,13 @@ export default function StatsScreen({navigation}) {
         {all ? <Breakdown row={all} title="All Totals" primary previewFields={METRICS.slice(1, 4)} />
           : <Text style={{ marginBottom: 16 }}>No overall total available yet.</Text>}
         {categories.length > 0 && <Text size={18} weight="600" style={{ marginBottom: 10 }}>By Category and Class</Text>}
-        {categories.map((row, index) => <Breakdown key={`${row.total}:${index}`} row={row} title={row.display_name || row.total} launches={row.total === 'GL' ? snapshot.iacra?.launches.find(item => item.code === 'GL') : undefined} previewFields={METRICS.slice(1, 4).filter(([key]) => Number(row[key]) > 0)} />)}
+        {categories.map((row, index) => <Breakdown key={`${row.total}:${index}`} row={row} title={row.display_name || row.total} launches={row.total === 'GL' ? snapshot.iacra?.launches.find(item => item.code === 'GL') : undefined} previewFields={METRICS.slice(1, 4)} />)}
         </>}
         {tab === 'aircraft' && <>{!snapshot.aircraft.length && <Text>No Aircraft Totals Available Yet.</Text>}
         {snapshot.aircraft.map((row, index) => <Breakdown key={`${row.aircraft_type}:${index}`} row={row} title={row.aircraft_type} />)}</>}
         {tab === 'totals' && <>
         {snapshot.iacra && <IacraSummary report={snapshot.iacra} />}
-        {!!snapshot.simulator_program_totals?.length && <Card>
-          <Text size={18} weight="600" style={{ marginBottom: 8 }}>Simulator Training Programs</Text>
-          {snapshot.simulator_program_totals.map(row => <View key={row.program} style={{ marginBottom: 10 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text weight="600">{row.label}</Text><Text>{metricValue('hours', row.total)}</Text></View>
-            <Text color={colors.muted}>FFS {metricValue('hours', row.ffs)} · FTD {metricValue('hours', row.ftd)} · ATD {metricValue('hours', row.atd)}{Number(row.unclassified) > 0 ? ` · Unclassified ${metricValue('hours', row.unclassified)}` : ''}</Text>
-          </View>)}
-          <Text color={colors.muted} size={12}>Logged hours, separate from aircraft flight totals. Course-specific credit is not calculated.</Text>
-        </Card>}
+        {!!snapshot.simulator_program_totals?.length && <SimulatorTraining rows={snapshot.simulator_program_totals} />}
         {snapshot.instrument_device_credit && <InstrumentCredit report={snapshot.instrument_device_credit} />}
         </>}
       </>}

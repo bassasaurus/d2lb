@@ -1,3 +1,4 @@
+import InitialLogbookProgress from '../components/InitialLogbookProgress';
 import useFlightLessonStatus from '../api/useFlightLessonStatus';
 import { CARD_RADIUS } from '../theme/layout.mjs';
 import { flightCrewLabel } from '../forms/flightRoles.mjs';
@@ -107,6 +108,7 @@ const FlightListScreen = ({ navigation, route }) => {
   }, [windowNotice, noticeProgress]);
   const noticeTimer = React.useRef(null);
   const [status, setStatus] = useState("");
+  const [initialProgress, setInitialProgress] = useState({ label: 'Opening Your Logbook' });
 
   useFocusEffect(React.useCallback(() => {
     // Keep the previous rows mounted until the local deletion finishes animating.
@@ -135,6 +137,7 @@ const FlightListScreen = ({ navigation, route }) => {
     const performLoad = async (force = false) => {
       if (running) return;
       running = true;
+      if (active) setInitialProgress({ label: 'Opening Your Logbook' });
       try {
         const partition = await tokenPartition();
         if (feedbackPartition.current !== partition) {
@@ -160,8 +163,13 @@ const FlightListScreen = ({ navigation, route }) => {
           const network = await NetInfo.fetch();
           if (canAttemptApiSync(network, api.defaults.baseURL)) {
             if (needsRefresh) {
+              if (active) setInitialProgress({ label: 'Syncing Aircraft and Registrations' });
               scope = await syncFlightData();
-              await refreshFlightCache(scope);
+              if (active) setInitialProgress({ label: 'Downloading' });
+              await refreshFlightCache(scope, { onProgress: progress => {
+                if (active) setInitialProgress({ label: 'Downloading', ...progress });
+              } });
+              if (active) setInitialProgress({ label: 'Finishing Sync' });
               await fetchTailnumbers();
               downloaded = true;
             } else {
@@ -199,6 +207,7 @@ const FlightListScreen = ({ navigation, route }) => {
           setStatus('');
         }
       } finally {
+        if (active) setInitialProgress(null);
         running = false;
       }
     };
@@ -297,6 +306,7 @@ const FlightListScreen = ({ navigation, route }) => {
       <LogbookReminders onFeedback={setReminderFeedback} refreshVersion={reminderRefresh} style={styles.reminderList} scrollable={false} />
         </>}
         alwaysBounceVertical
+        ListEmptyComponent={initialProgress ? <InitialLogbookProgress progress={initialProgress} /> : null}
         data={data}
         extraData={syncEvents}
         renderItem={renderItem}

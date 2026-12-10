@@ -10,7 +10,8 @@ import useReminderSnoozes from '../settings/useReminderSnoozes';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import ReminderSection from './ReminderSection';
 import ReminderBanner from './ReminderBanner';
-import { logbookAlerts, isMilestone, reminderDeadline, reminderTone, reminderGroups } from '../settings/reminderPresentation.mjs';
+import ReminderFeedback from './ReminderFeedback';
+import { logbookAlerts, isMilestone, reminderDeadline, reminderTone, reminderGroups, snoozeKey } from '../settings/reminderPresentation.mjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, LayoutAnimation, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -24,6 +25,7 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
   const navigation = useNavigation();
   const [expanded, setExpanded] = useState(true);
   const [snoozing, setSnoozing] = useState(null);
+  const [snoozeNotice, setSnoozeNotice] = useState(null);
   const snoozes = useReminderSnoozes();
   const reminderState = useReminderData('alerts', refreshVersion);
   const reminders = reminderState.data?.regulatory_alerts
@@ -35,7 +37,7 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
   const [dismissing, setDismissing] = useState(false);
   const [openingMedical, setOpeningMedical] = useState(false);
   const revision = useRef(0);
-  useFocusEffect(useCallback(() => () => { revision.current += 1; }, []));
+  useFocusEffect(useCallback(() => () => { revision.current += 1; setSnoozeNotice(null); }, []));
   const changing = useRef(false);
   const reducedMotion = useRef(false);
   const [openingRecord, setOpeningRecord] = useState(false);
@@ -80,7 +82,7 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
     try {
       await snoozes.snooze(row, days, animateChange);
       setSnoozing(null);
-      feedback({ message: reminderConfirmation('snooze', days), undo: () => snoozes.showNow(row, animateChange) });
+      setSnoozeNotice({ rowKey: snoozeKey(row), message: reminderConfirmation('snooze', days), undo: () => snoozes.showNow(row, animateChange) });
     } catch { Alert.alert('Could not snooze', 'Please try again.'); }
     finally { changing.current = false; }
   }
@@ -126,7 +128,7 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
 
   if (!medicalAlert && !instrumentAlerts.length && reminders.length === 0) return reminderState.data ? null : <ReminderFreshness state={reminderState} showCached={false} />;
 
-  const rows = logbookAlerts([...instrumentAlerts, ...reminders], {}, snoozes.now).filter(row => isMilestone(row) || !snoozes.hidden(row));
+  const rows = logbookAlerts([...instrumentAlerts, ...reminders], {}, snoozes.now).filter(row => isMilestone(row) || snoozeNotice?.rowKey === snoozeKey(row) || !snoozes.hidden(row));
   const medicalOpen = snoozes.medical.ready && medicalVisible(medicalAlert, snoozes.medical.preferenceFor(medicalAlert), snoozes.now);
   const Container = scrollable ? ScrollView : View;
   return <Container style={style}>
@@ -135,14 +137,15 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
       <View style={styles.modalBackdrop}>
         <View style={[styles.snoozeCard, { backgroundColor: colors.surface }]}>
           <AppText weight="600">Snooze for</AppText>
-          {(snoozing?.medical ? [1, 3, 7, 14, 30] : [1, 3, 7, 14]).map(days => <PlatformActionButton key={days} title={`${days} ${days === 1 ? 'day' : 'days'}`}
+          {[1, 3, 7, 14, 30].map(days => <PlatformActionButton key={days} title={`${days} ${days === 1 ? 'day' : 'days'}`}
             variant="text" onPress={() => snooze(days)} />)}
           <PlatformActionButton title="Cancel" variant="text" onPress={() => setSnoozing(null)} />
         </View>
       </View>
     </Modal>
     {medicalAlert && <>
-      {medicalOpen && <>
+      {snoozeNotice?.rowKey === snoozeKey({ ...medicalAlert, medical: true }) ?
+        <ReminderFeedback feedback={snoozeNotice} onClose={setSnoozeNotice} placement="inline" /> : medicalOpen && <>
         <MedicalCertificateCard navigation={navigation} profileState={{ profile: medicalProfile, refreshing: reminderState.loading, refresh: reminderState.refresh }}
           medicalAlert={medicalAlert} snoozes={snoozes}
           onSnooze={() => setSnoozing({ ...medicalAlert, medical: true })}
@@ -159,6 +162,9 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
     </Pressable>
     {reminderGroups(expanded ? rows : []).map(group =>
       <ReminderSection showAll key={group.key} group={group} renderRow={reminder => {
+      if (snoozeNotice?.rowKey === snoozeKey(reminder)) return (
+        <ReminderFeedback key={reminder.id ?? 'medical'} feedback={snoozeNotice} onClose={setSnoozeNotice} placement="inline" />
+      );
       const plain = reminder.banner === false;
       const color = reminderTone(reminder.severity, isDark, colors, plain, reminder.milestone_state).text;
       const showTitle = !reminder.kind || ['expiration', 'flight_review', 'instructor_renewal', 'ipc'].includes(reminder.kind);
