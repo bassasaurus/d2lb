@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.33.0](https://github.com/bassasaurus/d2lb/compare/v0.32.1...v0.33.0) (2026-12-11)
+
+
+### Features
+
+* add Android update push notifications and stabilize startup ([#187](https://github.com/bassasaurus/d2lb/issues/187)) ([f45f568](https://github.com/bassasaurus/d2lb/commit/f45f568b168ec9fd7d0b41bf02ffd7efaaaa8f04))
+
 ## [0.32.1](https://github.com/bassasaurus/d2lb/compare/v0.32.0...v0.32.1) (2026-12-11)
 
 
