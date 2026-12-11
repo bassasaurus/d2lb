@@ -14,13 +14,13 @@ export default function DetailsPanel({ route, style, showMileage = true }) {
   const flight = route.params.item;
   const columns = width / fontScale >= 360 ? 2 : 1;
   const blank = value => value == null || value === '' || Number(value) === 0 ? '—' : String(value);
-  const time = [['Night', blank(flight.night)], ['Actual Instrument', blank(flight.instrument)],
+  const time = [['Day Landings', blank(flight.landings_day)], ['Actual Instrument', blank(flight.instrument)],
     ['Simulated Instrument', blank(flight.simulated_instrument)]];
-  const landings = [['Day Landings', blank(flight.landings_day)], ['Night Landings', blank(flight.landings_night)],
-    ['Night Full Stops', flight.night_full_stop_count == null ? '—' : String(flight.night_full_stop_count)]];
-  const fields = entries => <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+  const landings = [['Night', blank(flight.night)], ['Night Landings', blank(flight.landings_night)],
+    ['Night Full Stop', flight.night_full_stop_count == null ? '—' : String(flight.night_full_stop_count)]];
+  const fields = (entries, align = 'left') => <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
     {entries.map(([label, value]) => <View key={label} style={{ minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      <AppText size={14} color={colors.muted} style={{ flex: 1 }}>{label}</AppText><AppText size={16} style={{ textAlign: 'right' }}>{value}</AppText>
+      <AppText size={14} color={colors.muted} style={{ flex: 1, textAlign: align }}>{label}</AppText><AppText size={16} style={{ textAlign: 'right' }}>{value}</AppText>
     </View>)}
   </View>;
   const section = { borderTopWidth: 1, borderTopColor: colors.border, marginTop: 8, paddingTop: 8 };
@@ -32,7 +32,7 @@ export default function DetailsPanel({ route, style, showMileage = true }) {
       <AppText size={13} color={colors.muted}>Simulator Time Is Separate From Aircraft Flight Totals.</AppText>
     </View>}
     <View style={{ flexDirection: columns === 1 ? 'column' : 'row', gap: 12 }}>
-      {fields(time)}{fields(landings)}
+      {fields(time)}{fields(landings, 'right')}
     </View>
     {!flight.simulator && <View style={[section, { gap: 4 }]}>
       <AppText size={14}>Operating Rule: {flight.operating_rule ? `Part ${flight.operating_rule}` : flight.legacy_operating_rules?.map(rule => `Part ${rule}`).join(' / ') || '—'}</AppText>

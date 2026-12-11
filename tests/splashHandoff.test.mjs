@@ -79,7 +79,7 @@ test('React effect replay cancels stale handoffs and still opens exactly once', 
 });
 
 test('startup does not animate before handoff and honors reduced motion afterward', async () => {
-  const {loadJsxModule}=await import('./helpers/jsxModule.mjs');
+  const {loadJsxModule,nodes}=await import('./helpers/jsxModule.mjs');
   const React=require('react');
   for(const ready of [false,true]) {
     const effects=[],events=[];
@@ -93,7 +93,12 @@ test('startup does not animate before handoff and honors reduced motion afterwar
       '../startup/nativeSplash':{launchScheme:'light',hideNativeSplash:async()=>{}},
       '../assets/startup-mark-light.png':'light-logo','../assets/startup-mark-dark.png':'dark-logo','../assets/D2LB_LOGO_Dark_top.png':'wordmark',
     });
-    Artwork({colors:PALETTES.light,onNameVisible:()=>events.push('opened')});
+    const rendered=nodes(Artwork({colors:PALETTES.light,onNameVisible:()=>events.push('opened')}));
+    // The native mark retains its position and scale throughout the color/name fade.
+    for(const view of rendered.filter(node=>node.type==='AnimatedView')) {
+      for(const style of [view.props.style].flat())assert.equal(style?.transform,undefined);
+    }
+    assert.ok(rendered.some(node=>node.type==='Image' && node.props.style?.width===config.iosImageWidth));
     effects.forEach(effect=>effect());
     await Promise.resolve();
     assert.deepEqual(events,ready?[1,'opened']:[]);

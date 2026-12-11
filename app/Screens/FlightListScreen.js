@@ -121,6 +121,7 @@ const FlightListScreen = ({ navigation, route }) => {
       noticeSequence += 1;
       const notice = connectionNotice(connected, error, airplaneMode);
       clearTimeout(noticeTimer.current);
+      if (!notice) { setWindowNotice(false); setNoticeMessage(''); setNoticeError(''); return; }
       setNoticeMessage(notice.message);
       setNoticeError(notice.error ? notice.message : '');
       setWindowNotice(true);

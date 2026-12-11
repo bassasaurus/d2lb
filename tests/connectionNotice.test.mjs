@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { connectionNotice, syncConnectionFailure } from '../app/api/connectionNotice.mjs';
 
-test('routine connection messages close after one second', () => {
-  assert.deepEqual(connectionNotice(true), { message: 'Connected', error: false, durationMs: 1000 });
+test('successful connections stay quiet while offline feedback closes after one second', () => {
+  assert.equal(connectionNotice(true), null);
   assert.deepEqual(connectionNotice(false), { message: 'Not Connected', error: false, durationMs: 1000 });
 });
 test('errors remain visible instead of receiving an automatic close timer', () => {

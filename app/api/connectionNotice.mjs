@@ -1,5 +1,6 @@
 export function connectionNotice(connected, error = '', airplaneMode = false) {
   if (airplaneMode) return { message: 'Airplane Mode', error: false, durationMs: 1000 };
+  if (connected && !error) return null;
   return { message: error || (connected ? 'Connected' : 'Not Connected'), error: Boolean(error), durationMs: error ? null : 1000 };
 }
 
