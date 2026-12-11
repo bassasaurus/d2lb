@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.34.1](https://github.com/bassasaurus/d2lb/compare/v0.34.0...v0.34.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* align Android flight details and test training recovery ([#195](https://github.com/bassasaurus/d2lb/issues/195)) ([205d820](https://github.com/bassasaurus/d2lb/commit/205d8203dd1f8cd506e8a5ca388e23e39ae36e84))
+
 ## [0.34.0](https://github.com/bassasaurus/d2lb/compare/v0.33.2...v0.34.0) (2026-12-11)
 
 
