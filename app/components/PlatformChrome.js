@@ -13,8 +13,8 @@ export function PlatformHeaderBar({ title, left, right, includeTopInset = true, 
   const contents = <>
     <View style={styles.headerSlot}>{left}</View>
     <Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.4}
-      style={[styles.title, { color: titleColor || colors.heading }, ios && styles.centeredTitle]}>{title}</Text>
-    {(ios || right) && <View style={styles.headerSlot}>{right}</View>}
+      style={[styles.title, { color: titleColor || colors.heading }, styles.centeredTitle]}>{title}</Text>
+    <View style={styles.headerSlot}>{right}</View>
   </>;
   return <View testID={testID} style={{ paddingTop: (includeTopInset ? insets.top : 0) + (ios ? 6 : 0),
     paddingHorizontal: ios ? 12 : 8, paddingBottom: ios ? 10 : 0,
