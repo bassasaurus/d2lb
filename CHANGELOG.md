@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.32.1](https://github.com/bassasaurus/d2lb/compare/v0.32.0...v0.32.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* recover device flight edits and refine mobile reminders ([#185](https://github.com/bassasaurus/d2lb/issues/185)) ([80bb1fc](https://github.com/bassasaurus/d2lb/commit/80bb1fcf9fa96f55ed29a8dc446a108499afad7d))
+
 ## [0.32.0](https://github.com/bassasaurus/d2lb/compare/v0.31.1...v0.32.0) (2026-12-10)
 
 
