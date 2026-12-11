@@ -11,10 +11,15 @@ django.setup()
 
 from django.contrib.auth import get_user_model  # noqa: E402
 from api.models import MobileSyncReceipt  # noqa: E402
-from flights.models import Aircraft, Flight, MapData, TailNumber, Total, Stat  # noqa: E402
+from flights.models import Aircraft, Flight, MapData, TailNumber, AllTotal, AircraftTotal  # noqa: E402
 
 EMAIL = 'screen-test@example.invalid'
 PASSWORD = 'Disposable-screen-test-42'
+
+if sys.argv[1].startswith('refactor-'):
+    from refactor_samples import run
+    run(sys.argv[1])
+    sys.exit(0)
 
 if sys.argv[1].startswith('training-'):
     from training_samples import run
@@ -65,7 +70,7 @@ elif state in ('device-original', 'device-updated'):
     assert flight.device_id == ('E2E-ATD' if state == 'device-original' else 'E2E-ATD-EDIT')
     assert flight.duration == Decimal('1.2') and flight.dual and not flight.cross_country
     assert TailNumber.objects.count() == 1  # Only the pre-existing N1234 fixture.
-    for summary in [Total.objects.get(user=user, total='All'), Stat.objects.get(user=user, aircraft_type='C172')]:
+    for summary in [AllTotal.objects.get(user=user, total='All'), AircraftTotal.objects.get(user=user, aircraft_type='C172')]:
         assert summary.total_time == Decimal('0')
         assert summary.simulator == Decimal('1.2')
     print(f'PASS: {state}; one device session, stable ID, no new tailnumber, separate aircraft/device totals.')

@@ -23,5 +23,4 @@ name: Change the flight duration offline
 - extendedWaitUntil:
     visible: '^2\.3$'
     timeout: 30000
-- tapOn:
-    id: flight-detail-back
+- tapOn: Back to Logbook

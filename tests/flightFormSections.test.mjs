@@ -147,7 +147,7 @@ test('mobile groups Night landings full stops and Duration while keeping Day out
   const night=NightFields({...base,values,errors:{},setFieldValue:(...args)=>writes.push(args)});
   const group=control(night,'flight-night-landings-section');
   assert.ok(group);
-  assert.ok(group.props.style.includes('approachesSection'));
+  assert.equal(group.props.legend,'Night');
   const row=control(tree,'flight-landings-row');
   assert.equal(row.props.style.flexDirection,'row');
   assert.ok(control(row,'flight-landings-day'));

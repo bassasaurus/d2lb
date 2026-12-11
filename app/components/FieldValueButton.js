@@ -4,6 +4,7 @@ import Text from './AppText';
 import { useAppTheme } from '../theme/ThemeProvider';
 
 // A tappable field value uses the text theme; action buttons keep action colors.
+/** @param {Omit<import('./controlTypes').AppButtonProps, 'tone'|'variant'|'state'|'icon'> & {outlined?: boolean, invalid?: boolean}} props */
 export default function FieldValueButton({ title, onPress, disabled = false, outlined = true,
   invalid = false, accessibilityLabel, accessibilityHint, style }) {
   const { colors } = useAppTheme();

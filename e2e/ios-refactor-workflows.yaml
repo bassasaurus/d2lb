@@ -1,0 +1,282 @@
+appId: host.exp.Exponent
+name: Refactor draft, lesson lock and account isolation regression
+---
+- runFlow: flows/ios-sign-in.yaml
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: refactor-ready
+- tapOn: New Flight
+- tapOn:
+    id: flight-date
+- tapOn: Done
+- tapOn:
+    id: flight-route
+- inputText: KAUS-KDFW
+- swipe:
+    start: 50%, 45%
+    end: 50%, 28%
+    duration: 500
+- tapOn:
+    id: flight-save
+- extendedWaitUntil:
+    visible: New Flight
+    timeout: 15000
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: refactor-draft
+- stopApp
+- launchApp:
+    clearState: false
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: New Flight
+    timeout: 120000
+- tapOn: New Flight
+- extendedWaitUntil:
+    visible: Resume draft
+    timeout: 15000
+- takeScreenshot: refactor-draft-before-resume
+- tapOn: Resume draft
+- assertVisible:
+    id: flight-route
+    text: KAUS-KDFW
+- tapOn:
+    id: tailnumber-input
+- tapOn: Select N1234
+- tapOn: '^91$'
+- tapOn:
+    id: flight-duration
+- inputText: '1.2'
+- swipe:
+    start: 50%, 45%
+    end: 50%, 25%
+    duration: 500
+- scrollUntilVisible:
+    element: PIC
+    direction: DOWN
+    centerElement: true
+- tapOn: PIC
+- tapOn:
+    id: flight-save
+- extendedWaitUntil:
+    visible: '.*KAUS-KDFW.*'
+    timeout: 30000
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: refactor-flight
+- tapOn: '.*KAUS-KDFW.*'
+- scrollUntilVisible:
+    element: Add Lesson Details
+    direction: DOWN
+- tapOn: Add Lesson Details
+- scrollUntilVisible:
+    element:
+      id: endorsement-detail_1
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    id: endorsement-detail_1
+- inputText: 'TEST ONLY: slow flight and landings'
+- tapOn:
+    text: Done Editing
+    optional: true
+- tapOn: Save Lesson Draft on This Device
+- extendedWaitUntil:
+    visible: I Am the Issuing Instructor
+    timeout: 15000
+- tapOn: I Am the Issuing Instructor
+- scrollUntilVisible:
+    element:
+      id: offline-lesson-pilot_name
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: offline-lesson-pilot_name
+- inputText: Second Student
+- scrollUntilVisible:
+    element:
+      id: offline-lesson-pilot_email
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: offline-lesson-pilot_email
+- inputText: second-screen-test@example.invalid
+- swipe:
+    start: 95%, 70%
+    end: 95%, 35%
+    duration: 500
+- scrollUntilVisible:
+    element: Sign On This Device
+    direction: DOWN
+    centerElement: true
+- tapOn: Sign On This Device
+- extendedWaitUntil:
+    visible: Instructor Signature
+    timeout: 30000
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: refactor-request
+- setOrientation: LANDSCAPE_LEFT
+- scrollUntilVisible:
+    element:
+      id: signature-drawing-area
+    direction: DOWN
+    visibilityPercentage: 80
+- swipe:
+    start: 25%, 65%
+    end: 70%, 75%
+    duration: 800
+- swipe:
+    start: 98%, 80%
+    end: 98%, 20%
+- scrollUntilVisible:
+    element: I am the instructor named above.*
+    direction: DOWN
+    centerElement: true
+- tapOn: I am the instructor named above.*
+- scrollUntilVisible:
+    element: Sign Endorsement
+    direction: DOWN
+    centerElement: true
+- tapOn: Sign Endorsement
+- setOrientation: PORTRAIT
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: refactor-signed
+- tapOn: Open navigation menu
+- tapOn:
+    id: drawer-Logbook
+- runFlow:
+    when:
+      visible: Back to Logbook
+    commands:
+      - tapOn: Back to Logbook
+- extendedWaitUntil:
+    visible: '.*KAUS-KDFW.*'
+    timeout: 15000
+- tapOn: '.*KAUS-KDFW.*'
+- assertVisible: View Lesson Details
+- assertNotVisible: Update flight
+- assertVisible: Delete flight
+- takeScreenshot: refactor-signed-flight-lock
+- tapOn: Back to Logbook
+- tapOn: New Flight
+- tapOn:
+    id: flight-date
+- tapOn: Done
+- tapOn:
+    id: flight-route
+- inputText: KDFW-KAUS
+- swipe:
+    start: 50%, 45%
+    end: 50%, 28%
+    duration: 500
+- tapOn:
+    id: flight-save
+- tapOn: Open navigation menu
+- scrollUntilVisible:
+    element: Logout
+    direction: DOWN
+    centerElement: true
+- tapOn: Logout
+- runFlow:
+    file: flows/ios-refactor-login.yaml
+    env:
+      LOGIN_EMAIL: second-screen-test@example.invalid
+- assertNotVisible: '.*KAUS-KDFW.*'
+- tapOn: New Flight
+- assertNotVisible: Resume draft
+- tapOn: Back to Logbook
+- tapOn: Open navigation menu
+- scrollUntilVisible:
+    element: Logout
+    direction: DOWN
+    centerElement: true
+- tapOn: Logout
+- runFlow:
+    file: flows/ios-refactor-login.yaml
+    env:
+      LOGIN_EMAIL: screen-test@example.invalid
+- assertVisible: '.*KAUS-KDFW.*'
+- tapOn: New Flight
+- assertVisible: Resume draft
+- tapOn: Resume draft
+- assertVisible:
+    id: flight-route
+    text: KDFW-KAUS
+- takeScreenshot: refactor-account-owned-draft-retained
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: refactor-accounts
+- tapOn:
+    id: flight-save
+- tapOn: Open navigation menu
+- scrollUntilVisible:
+    element: '^Settings$'
+    direction: DOWN
+    centerElement: true
+- tapOn: '^Settings$'
+- tapOn: '^Light$'
+- takeScreenshot: refactor-light-settings
+- tapOn: Open navigation menu
+- tapOn: '^Logbook$'
+- tapOn: New Flight
+- tapOn: Resume draft
+- takeScreenshot: refactor-light-flight-form
+- scrollUntilVisible:
+    element:
+      id: flight-night-landings-section
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: refactor-light-night-and-approaches
+- tapOn:
+    id: flight-save
+- tapOn: Open navigation menu
+- scrollUntilVisible:
+    element: '^Settings$'
+    direction: DOWN
+    centerElement: true
+- tapOn: '^Settings$'
+- tapOn: '^Dark$'
+- takeScreenshot: refactor-dark-settings
+- tapOn: Open navigation menu
+- tapOn: '^Logbook$'
+- tapOn: New Flight
+- tapOn: Resume draft
+- takeScreenshot: refactor-dark-flight-form
+- scrollUntilVisible:
+    element:
+      id: flight-night-landings-section
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: refactor-dark-night-and-approaches
+- runScript:
+    file: checkpoint.js
+    env:
+      STEP: refactor-large-text
+- scrollUntilVisible:
+    element:
+      id: flight-night-landings-section
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: refactor-large-text-night-and-approaches
+- scrollUntilVisible:
+    element:
+      id: flight-date
+    direction: UP
+    centerElement: true
+- takeScreenshot: refactor-large-text-flight-form
+- tapOn:
+    id: flight-date
+- assertVisible: Done
+- takeScreenshot: refactor-large-text-date-picker
+- tapOn: Cancel
+- tapOn:
+    id: flight-save

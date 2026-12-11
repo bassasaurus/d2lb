@@ -11,9 +11,9 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import StartupArtwork from './app/components/StartupArtwork';
 import WhatsNew from './app/components/WhatsNew';
 import { StatusBar } from "expo-status-bar";
-import React, { useCallback, useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import DrawerNavigator from "./app/navigation/DrawerNavigator";
-import AppContext from "./app/components/AppContext";
+import {SessionProvider, ActivityProvider, FormGuardsProvider, TrainingNotificationsProvider} from './app/context/AppProviders';
 import * as Sentry from "@sentry/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -28,7 +28,6 @@ initializeMonitoring();
 
 
 function App() {
-  const formGuards = useRef(new Map());
   useEffect(() => { ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {}); }, []);
   const [auth, setAuth] = useState(session.snapshot());
   const [sessionError, setSessionError] = useState(false);
@@ -42,38 +41,15 @@ function App() {
     setSessionError(false);
     session.restore().catch(() => setSessionError(true));
   };
-  const [activityVisible, setActivityVisible] = useState(false);
-  
-  const [flightList, setFlightList] = useState([])
-  const [offlineFlights, setOfflineFlights] = useState([])
-
-  const appSettings = {
-    trainingPush,
-    formGuards,
-    isSignedInValue: isSignedIn,
-    signOut: async () => {
-      await session.signOut();
-      revocations.flush().catch(() => {});
-    },
-    sessionReason: auth.reason,
-
-    activityVisibleValue: activityVisible,
-    setActivityVisible,
-
-    flightListValue: flightList, 
-    setFlightList,
-
-    offlineFlightsValue: offlineFlights, 
-    setOfflineFlights,
-  };
+  const signOut = useCallback(async () => {
+    await session.signOut();
+    revocations.flush().catch(() => {});
+  }, []);
 
   useEffect(() => {
     const unsubscribe = session.subscribe(value => {
       monitoring.reset();
       setAuth(value);
-      setFlightList([]);
-      setOfflineFlights([]);
-      setActivityVisible(false);
     });
     restoreSession();
     return unsubscribe;
@@ -89,7 +65,10 @@ function App() {
     <AppAppearance>
     <SafeAreaProvider>
     <KeyboardProvider preload={false}>
-      <AppContext.Provider value={appSettings}>
+      <SessionProvider isSignedIn={isSignedIn} reason={auth.reason} version={auth.version} signOut={signOut}>
+      <ActivityProvider sessionVersion={auth.version}>
+      <FormGuardsProvider>
+      <TrainingNotificationsProvider value={trainingPush}>
         {!auth.ready || startupVisible ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {startupVisible || !sessionError ? <ThemedStartupArtwork onNameVisible={finishStartup} /> : <><AppText>Could not unlock your saved session.</AppText><PlatformActionButton variant="text" title="Try again" onPress={restoreSession} /></>}
         </View> : <>
@@ -98,7 +77,10 @@ function App() {
             <WhatsNew />
           </UpdateAvailable>
         </>}
-      </AppContext.Provider>
+      </TrainingNotificationsProvider>
+      </FormGuardsProvider>
+      </ActivityProvider>
+      </SessionProvider>
     </KeyboardProvider>
     </SafeAreaProvider>
     </AppAppearance>

@@ -8,11 +8,11 @@ import AppTextInput from '../components/AppTextInput';
 import Checkbox from '../components/Checkbox';
 import PlatformActionButton from '../components/PlatformActionButton';
 import {flightStore} from '../storage/flights';
-import {offlineLessons,lessonQueued,syncOfflineLessons} from './offlineLessons';
+import {offlineLessons,lessonQueued} from './offlineLessons';
 import NetInfo from '@react-native-community/netinfo';
 import {canAttemptApiSync} from '../api/autoSync.mjs';
 import api from '../api/axiosConfig';
-import syncFlightData from '../api/syncFlightData';
+import {requestFlightLessonSync} from '../api/requestSync';
 import {formatDate} from '../formatting/dates.mjs';
 import {lessonRoleValues} from './lessonWorkflow.mjs';
 import {offlineLessonKey} from './offlineLessonQueue.mjs';
@@ -74,7 +74,7 @@ export default function OfflineLessonScreen({route,navigation}){
       await store.save(key,flight,values,issuing,context);await store.enqueue(key);
       lessonQueued();
       if(issuing && canAttemptApiSync(await NetInfo.fetch(),api.defaults.baseURL)){
-        try{await syncFlightData();await syncOfflineLessons();}
+        try{await requestFlightLessonSync();}
         catch{/* The durable lesson remains queued if the connection fails. */}
         const saved=await store.get(key);
         if(live.current && await client.current() && saved?.state==='sent' && saved.signing_method==='account'){

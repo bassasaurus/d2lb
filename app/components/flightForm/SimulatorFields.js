@@ -4,11 +4,12 @@ import AppText from '../AppText';
 import Text from '../AppText';
 import AppTextInput from '../AppTextInput';
 import Checkbox from '../Checkbox';
+import FormSection from '../FormSection';
 
 import { DEVICE_TYPES } from '../../forms/simulatorEntry.mjs';
 
 export default function SimulatorFields({ values, errors, handleChange, handleBlur, setFieldValue, initialValues, styles, theme: STYLES }) {
-  return <>{values.simulator && <View style={styles.approachesSection}>
+  return <>{values.simulator && <FormSection>
   <AppText weight="600">Training Device</AppText>
   <AppText>Aircraft Type is the aircraft represented. Simulator time is separate from flight totals.</AppText>
   <AppText style={{ marginTop: 8 }}>Device Type</AppText>
@@ -57,5 +58,5 @@ export default function SimulatorFields({ values, errors, handleChange, handleBl
   {!!errors.dual && <Text style={styles.errors}>{errors.dual}</Text>}
   {Boolean(initialValues.id) && !initialValues.device_type && !values.device_type &&
     <AppText>Choose the device type for this existing Sim entry.</AppText>}
-</View>}</>;
+</FormSection>}</>;
 }

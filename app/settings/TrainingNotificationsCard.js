@@ -1,12 +1,12 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { Linking } from 'react-native';
-import AppContext from '../components/AppContext';
+import {useTrainingNotifications} from '../context/AppProviders';
 import Card from '../components/Card';
 import Text from '../components/AppText';
 import PlatformActionButton from '../components/PlatformActionButton';
 
 export default function TrainingNotificationsCard() {
-  const { trainingPush } = useContext(AppContext);
+  const trainingPush = useTrainingNotifications();
   const status = trainingPush?.status;
   return <Card style={{ marginBottom: 12 }}>
     <Text accessibilityRole="header" size={18} weight="600">Allow Notifications</Text>

@@ -8,10 +8,9 @@ import { launchLabel } from '../forms/launchMethods.mjs';
 import { approachLabel } from '../forms/approachChoices.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-export default function DetailsPanel({ route, style, showMileage = true }) {
+export default function DetailsPanel({ flight, style, showMileage = true }) {
   const { colors } = useAppTheme();
   const { width, fontScale } = useWindowDimensions();
-  const flight = route.params.item;
   const columns = width / fontScale >= 360 ? 2 : 1;
   const blank = value => value == null || value === '' || Number(value) === 0 ? '—' : String(value);
   const time = [['Day Landings', blank(flight.landings_day)], ['Actual Instrument', blank(flight.instrument)],

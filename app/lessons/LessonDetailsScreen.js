@@ -12,7 +12,7 @@ import Text from '../components/AppText';
 import PlatformActionButton from '../components/PlatformActionButton';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { flightStore,flightScope } from '../storage/flights';
-import syncFlightData from '../api/syncFlightData';
+import {requestLogbookSync} from '../api/requestSync';
 import useFlightLessonStatus from '../api/useFlightLessonStatus';
 import { lessonApi } from './lessonApi';
 import { lessonFlightReady,lessonError } from './lessonWorkflow.mjs';
@@ -52,7 +52,7 @@ export default function LessonDetailsScreen({route,navigation}) {
         if(!record && Number.isSafeInteger(serverFlightId) && serverFlightId>0)record={id:serverFlightId,sync_state:'synced',local_id:localId};
         if (online && !lessonFlightReady(record) && (sync || !autoSyncAttempted)) {
           autoSyncAttempted=true;
-          try {await syncFlightData();} catch {/* The saved flight stays on the device. */}
+          try {await requestLogbookSync();} catch {/* The saved flight stays on the device. */}
           if (!live || !await client.current()) return;
           record=(await store.list(await flightScope())).find(item=>item.local_id===localId);
         }

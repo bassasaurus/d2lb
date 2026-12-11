@@ -1,3 +1,4 @@
+import SaveButton from '../components/SaveButton';
 import React,{useEffect,useRef,useState} from 'react';
 import {Pressable,View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
@@ -54,7 +55,7 @@ export default function InstructorResultScreen({route}) {
       {!!errors.test_date && <Text color={colors.danger}>{errors.test_date.map(row=>row.message).join(' ')}</Text>}
       {schema.show_first_attempt && <Checkbox multiline label="First Attempt" isChecked={values.first_attempt} disabled={locked || busy} onPress={()=>edit('first_attempt',!values.first_attempt)} />}
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,marginTop:8}}>
-        <View style={{flex:1}}>{!locked && <PlatformActionButton title={busy?'Saving…':changed?'Save':'Saved'} disabled={busy || !changed || !preview?.valid || preview.key!==key} onPress={save} />}</View>
+        <View style={{flex:1}}>{!locked && <SaveButton changed={changed} busy={busy} disabled={!preview?.valid || preview.key!==key} onPress={save} />}</View>
         <Pressable accessibilityRole="button" accessibilityLabel={locked?'Unlock Test Result':'Lock Test Result'} accessibilityState={{disabled:busy || !schema.lockable || Boolean(changed),checked:locked}}
           disabled={busy || !schema.lockable || Boolean(changed)} onPress={()=>setLocked(value=>!value)} style={{padding:8,opacity:!schema.lockable || Boolean(changed)?0.45:1}}>
           <MaterialCommunityIcons name={locked?'lock':'lock-open-variant'} color={colors.text} size={30} accessible={false} />

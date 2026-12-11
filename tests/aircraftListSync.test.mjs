@@ -20,7 +20,7 @@ function harness({ cached = [], online = true } = {}) {
     '../api/axiosConfig': { defaults: { baseURL: 'https://example.test' } },
     '../api/autoSync.mjs': { canAttemptApiSync: network => network.isConnected,
       subscribeAutoSync: callback => { event = callback; return () => { event = null; }; } },
-    '../api/syncFlightData': async () => { calls++; await sync; },
+    '../api/requestSync': {requestLogbookSync: async () => { calls++; await sync; }},
     '../storage/flights': { flightScope: async () => 'account', tokenPartition: async () => 'partition',
       flightStore: async () => ({ list: async () => rows, deletedRecords: async () => [] }) },
     '../storage/aircraft': { listAircraft: async () => rows, aircraftScope: scope => scope + '-aircraft' },

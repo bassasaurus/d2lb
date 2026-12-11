@@ -35,10 +35,14 @@ export async function flightScope() {
   return await AsyncStorage.getItem(`flight-scope:${partition}`) || partition;
 }
 
-export async function saveLocalFlight(flight) {
+export async function saveLocalFlight(flight, {expectedScope} = {}) {
+  const version = session.snapshot().version;
   const scope = await flightScope();
+  if (expectedScope && scope !== expectedScope) throw new Error('Account Changed. Reopen This Flight.');
   const localId = flight.local_id || (flight.id ? `server:${flight.id}` : Crypto.randomUUID());
   const store = await flightStore();
+  if (session.snapshot().version !== version || await flightScope() !== scope)
+    throw new Error('Account Changed. Reopen This Flight.');
   const sync_generation = await store.save(scope, localId, flight);
   monitoring.breadcrumb({ resource: 'flight', action: flight.id ? 'update' : 'create', phase: 'saved', record_id: flight.id, local_id: localId });
   return { ...flight, sync_generation, local_id: localId, sync_state: flight.id ? 'pending_update' : 'pending_create' };

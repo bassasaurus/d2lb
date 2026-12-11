@@ -22,6 +22,15 @@ ANDROID_SYNC_RECOVERY = (
 )
 
 SCENARIOS = {
+    'ios-refactor-workflows': [
+        ('refactor-ready', 'refactor-empty', None),
+        ('refactor-draft', 'refactor-empty', None),
+        ('refactor-flight', 'refactor-flight', None),
+        ('refactor-request', 'refactor-request', None),
+        ('refactor-signed', 'refactor-signed', None),
+        ('refactor-accounts', 'refactor-signed', None),
+        ('refactor-large-text', 'refactor-signed', None),
+    ],
     'ios-training-visual': [('training-ready','training-ready',None),('training-confirmed','training-confirmed',None),('training-accessibility','training-accessibility',None)],
     'ios-ground-replacement': [('training-ready','training-ready',None),('training-confirmed','training-confirmed',None),('ground-signed','training-ground-signed',None),('ground-replacement-pending','training-ground-replacement-pending',None),('ground-replaced','training-ground-replaced',None),('ground-pdf-reviewed','training-ground-replaced',None)],
     'ios-training-offline': [('training-ready','training-ready',None),('training-confirmed','training-confirmed',None),('ground-offline','training-ground-pending',False),('ground-queued','training-ground-pending',None),('ground-reconnect','training-ground-pending',True),('ground-signed','training-ground-signed',None),('ground-rechecked','training-ground-signed',None)],

@@ -5,6 +5,7 @@ import { View, StyleSheet, TextInput, Platform, useWindowDimensions } from "reac
 import { textInputHeight } from '../theme/layout.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
 
+/** @param {import('react-native').TextInputProps & {title?: string, isValid?: boolean, inputRef?: import('react').Ref<import('react-native').TextInput>}} props */
 function AppTextInput({ title, placeholder, isValid, onBlur, style, inputRef, ...props }) {
   const { styles: STYLES, isDark } = useAppTheme();
   const {fontScale}=useWindowDimensions();

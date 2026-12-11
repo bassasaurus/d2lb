@@ -17,7 +17,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { listAircraft, aircraftScope } from '../storage/aircraft';
 import { selectedDefaultType, aircraftWithDefault } from '../storage/flightDefaults.mjs';
 import { flightScope, flightStore, tokenPartition } from '../storage/flights';
-import syncFlightData from '../api/syncFlightData';
+import {requestLogbookSync} from '../api/requestSync';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { FloatingCreateAction, useCreateActionClearance } from '../components/PlatformChrome';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -81,7 +81,7 @@ export default function AircraftListScreen({ navigation }) {
             const network = await NetInfo.fetch();
             if (canAttemptApiSync(network, api.defaults.baseURL)) {
               if (active) setInitialProgress({ label: 'Syncing Aircraft and Registrations' });
-              await syncFlightData();
+              await requestLogbookSync();
               connected = true;
             } else if (Platform.OS === 'android') {
               try { airplaneMode = await Network.isAirplaneModeEnabledAsync(); } catch { /* Use Not Connected. */ }

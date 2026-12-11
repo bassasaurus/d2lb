@@ -1,24 +1,6 @@
-import { FORM_SPACING } from '../../theme/layout.mjs';
 import { StyleSheet } from 'react-native';
 
 export const createFlightFormStyles = STYLES => StyleSheet.create({
-  calendarBackdrop: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.35)",
-  },
-  calendarSheet: {
-    width: "94%",
-    maxWidth: 420,
-    padding: 12,
-    backgroundColor: STYLES.surface,
-    borderRadius: 16,
-  },
-  calendarActions: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
   container: {
     flexDirection: "column",
     justifyContent: "space-between",
@@ -63,22 +45,6 @@ export const createFlightFormStyles = STYLES => StyleSheet.create({
     paddingRight: 8,
   },
 
-  approachesSection: {
-    borderWidth: 1,
-    borderColor: STYLES.grey,
-    borderRadius: 10,
-    padding: 10,
-    marginTop: FORM_SPACING.section,
-    marginBottom: 4,
-  },
-  legendSection: { marginTop: 12 },
-  sectionLegend: {
-    position: 'absolute',
-    left: 12,
-    paddingHorizontal: 6,
-    lineHeight: 20,
-    backgroundColor: STYLES.white,
-  },
   approachRow: { flexDirection: 'row', alignItems: 'center' },
   clearApproachType: {
     marginLeft: 8,

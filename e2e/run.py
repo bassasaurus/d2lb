@@ -30,7 +30,7 @@ AVD = 'D2LB_Screen_Tests'
 IOS_SIMULATOR = 'D2LB_iOS_Screen_Tests'
 IOS_EXPO_ID = 'host.exp.Exponent'
 IOS_SCENARIOS = (
-    'ios-flight-smoke', 'ios-training-parity', 'ios-training-accessibility', 'ios-training-offline', 'ios-ground-replacement', 'ios-training-visual',
+    'ios-refactor-workflows', 'ios-flight-smoke', 'ios-training-parity', 'ios-training-accessibility', 'ios-training-offline', 'ios-ground-replacement', 'ios-training-visual',
     'ios-aircraft-categories', 'ios-offline-flight', 'ios-sync-lost-response', 'ios-simulator-device',
     'ios-keep-server-conflict', 'ios-keep-device-conflict',
 )
@@ -282,7 +282,7 @@ def run_scenario(args, scenario):
                 try:
                     result = backend(expected, capture_output=True, text=True, timeout=10)
                 except subprocess.CalledProcessError as error:
-                    if step in ('delete-synced', 'ios-synced', 'conflict-flight-synced', 'kept-device', 'tailnumber-synced', 'device-synced', 'device-edited', 'device-refreshed', 'categories-synced', 'categories-refreshed', 'ground-signed', 'ground-rechecked', 'ground-replaced') and 'AssertionError' in error.stderr:
+                    if step in ('refactor-flight', 'refactor-request', 'refactor-signed', 'delete-synced', 'ios-synced', 'conflict-flight-synced', 'kept-device', 'tailnumber-synced', 'device-synced', 'device-edited', 'device-refreshed', 'categories-synced', 'categories-refreshed', 'ground-signed', 'ground-rechecked', 'ground-replaced') and 'AssertionError' in error.stderr:
                         self.retry_later(error.stderr)
                         return
                     raise
@@ -292,6 +292,8 @@ def run_scenario(args, scenario):
                         assert_sync_dot('Pending sync', ('#b45309', '#ffad66'), step)
                     elif step == 'failed-dot':
                         assert_sync_dot('Sync failed', ('#ba1a2c', '#ffb1b8'), step)
+                if scenario == 'ios-refactor-workflows' and step == 'refactor-large-text':
+                    command(['xcrun', 'simctl', 'ui', device, 'content_size', 'accessibility-extra-extra-extra-large'])
                 if online is not None:
                     set_online(online)
                 completed.append(step)
@@ -364,6 +366,8 @@ def run_scenario(args, scenario):
         backend('categories-seed' if scenario == 'ios-aircraft-categories' else 'seed-validation' if scenario == 'flight-validation' else 'seed')
         if scenario in ('ios-training-parity','android-training-parity','ios-training-accessibility','ios-training-offline','ios-ground-replacement','ios-training-visual'):
             backend('training-enable')
+        if scenario == 'ios-refactor-workflows':
+            backend('refactor-seed')
         api = start_api('django.log')
         metro = start([ROOT / 'node_modules/.bin/expo', 'start', '--go', '--localhost', '--port', args.metro_port], 'metro.log')
         wait_for('Metro', lambda: http_ready(args.metro_port, '/status'), process=metro)

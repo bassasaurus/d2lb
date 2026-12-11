@@ -1,3 +1,4 @@
+import {flightRouteParams} from '../flights/flightRecord.mjs';
 import {useIsFocused} from '@react-navigation/native';
 import React,{useEffect,useRef,useState} from 'react';
 import {Linking,Pressable,View} from 'react-native';
@@ -37,7 +38,7 @@ export default function CertificateProgress({navigation,refreshToken}) {
   const openFlight=async(flight)=>{
     if(working.current)return;working.current=true;setBusy(`flight:${flight.pk}`);setError('');
     try{const client=await lessonApi(),item=await client.progressFlight(flight.pk);
-      if(active.current && await client.current())navigation.navigate('ProgressFlightDetail',{item,progressPreview:true});
+      if(active.current && await client.current())navigation.navigate('ProgressFlightDetail',{...flightRouteParams(item),progressPreview:true});
     }catch{if(active.current)setError('Could Not Open This Flight. Retry When Connected.');}
     finally{working.current=false;if(active.current)setBusy('');}
   };

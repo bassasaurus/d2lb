@@ -1,5 +1,5 @@
-import {pendingOfflineSignatures,syncOfflineSignatures} from '../training/offlineSigning';
-import {pendingOfflineLessons,syncOfflineLessons} from '../lessons/offlineLessons';
+import {pendingOfflineSignatures} from '../training/offlineSigning';
+import {pendingOfflineLessons} from '../lessons/offlineLessons';
 import { monitoring } from '../monitoring';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
@@ -9,8 +9,8 @@ import { flightScope, flightStore } from '../storage/flights';
 import { aircraftScope } from '../storage/aircraft';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import { logbookRetryableCount } from './logbookRefresh.mjs';
-import syncFlightData from './syncFlightData';
-import { canAttemptApiSync, createAutoSync, notifyAutoSync } from './autoSync.mjs';
+import {requestFullSync} from './requestSync';
+import { canAttemptApiSync, createAutoSync } from './autoSync.mjs';
 import api from './axiosConfig';
 import { localChanges } from '../storage/localChanges.mjs';
 
@@ -25,10 +25,7 @@ export default function useAutoSync(auth) {
         const scope = await flightScope();
         return await logbookRetryableCount(await flightStore(), [scope, aircraftScope(scope), tailnumberScope(scope)]) > 0 || await pendingOfflineLessons() || await pendingOfflineSignatures();
       },
-      sync: async () => { await syncFlightData(); await syncOfflineLessons(); await syncOfflineSignatures(); },
-      onStart: () => notifyAutoSync('started'),
-      onComplete: () => notifyAutoSync('completed'),
-      onError: error => notifyAutoSync('failed', error),
+      sync: requestFullSync,
     });
     let previousOnline;
     const unsubscribe = NetInfo.addEventListener(state => {

@@ -73,7 +73,7 @@ function FlightCreateScreen() {
   if (defaults === null) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator /></View>;
 
   return (
-    <FlightForm commitDateOnSelection method={create} initialValues={initialValues} noDefaultAircraft={!defaults.type}
+    <FlightForm commitDateOnSelection onSave={create} initialValues={initialValues} noDefaultAircraft={!defaults.type}
       onEnterLessonDetails={item => navigation.replace('LessonDetails', {localId:item.local_id,startNew:true})}
       onDraftSaved={() => navigation.popTo("FlightList")}
       onChooseDefault={() => navigation.navigate('Settings')} onSaved={() => navigation.popTo("FlightList")}></FlightForm>
