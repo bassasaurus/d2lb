@@ -1,4 +1,3 @@
-import StartupArtwork from '../components/StartupArtwork';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Appearance, Platform, useColorScheme, View } from 'react-native';
 import { isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -68,9 +67,8 @@ export function ThemeProvider({ children }) {
       },
     };
   }, [scheme, preference, accent, writes, glassEnabled]);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: PALETTES[scheme].background, alignItems: 'center', justifyContent: 'center' }}>
-    <StartupArtwork colors={PALETTES[scheme]} />
-  </View>;
+  // Keep the native splash held until saved appearance and the real startup view are ready.
+  if (!ready) return <View style={{ flex: 1, backgroundColor: PALETTES[scheme].background }} />;
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 export function useAppTheme() {

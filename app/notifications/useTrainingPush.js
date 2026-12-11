@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, DeviceEventEmitter, Platform } from 'react-native';
+import { Alert, AppState, DeviceEventEmitter, Linking, Platform } from 'react-native';
 import { createNavigationContainerRef } from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
+import * as Application from 'expo-application';
+import { updatePushClient, updatePushRelease, createUpdatePushOpener } from '../updates/updatePush.mjs';
 import { isRunningInExpoGo, requireOptionalNativeModule } from 'expo';
 import api from '../api/axiosConfig';
 import { session } from '../auth/session';
@@ -23,7 +25,11 @@ export default function useTrainingPush(auth) {
   useEffect(() => {
     let live = true, running = false, notifications, listeners = [];
     const current = () => live && Boolean(auth.token?.startsWith('d2l_')) && session.snapshot().version === auth.version && session.snapshot().token === auth.token;
-    const register = token => api.post('/api/mobile/push-device/', { token }, { pinnedToken: auth.token });
+    const updateClient = updatePushClient({ platform: Platform.OS, development: __DEV__,
+      configured: Constants.expoConfig?.extra?.updateChannel, version: Application.nativeApplicationVersion,
+      build: Application.nativeBuildVersion });
+    const register = token => api.post('/api/mobile/push-device/', { token,
+      ...(updateClient ? { update_client: updateClient } : {}) }, { pinnedToken: auth.token });
     const unregister = () => api.delete('/api/mobile/push-device/', { pinnedToken: auth.token });
     const bridge = createTrainingPushOpener({ current, ready: () => trainingPushNavigation.isReady(),
       resolve: async id => (await api.get(`/api/mobile/push-events/${id}/`, { pinnedToken: auth.token })).data,
@@ -37,6 +43,16 @@ export default function useTrainingPush(auth) {
         }).catch(() => {});
       },
     });
+    const updates = createUpdatePushOpener({ client: updateClient, current, open: url => Linking.openURL(url),
+      unavailable: () => Alert.alert('Could Not Open Download', 'Open Google Play to check for the update.'),
+      consumed: release => {
+        notifications?.getLastNotificationResponseAsync().then(last => {
+          const previous = updatePushRelease(last?.notification?.request?.content?.data, updateClient);
+          if (current() && previous?.dismissalKey === release.dismissalKey) return notifications.clearLastNotificationResponseAsync();
+        }).catch(() => {});
+      },
+    });
+    const accept = data => { if (!updates.accept(data)) bridge.accept(data); };
     opener.current = bridge;
     const update = async (requestPermission = false) => {
       if (!current() || running || !notifications) return;
@@ -64,20 +80,25 @@ export default function useTrainingPush(auth) {
           name: 'Training Signatures', importance: notifications.AndroidImportance.DEFAULT,
           lockscreenVisibility: notifications.AndroidNotificationVisibility.PRIVATE,
         });
+        if (updateClient) await notifications.setNotificationChannelAsync('updates', {
+          name: 'App Updates', importance: notifications.AndroidImportance.DEFAULT,
+          lockscreenVisibility: notifications.AndroidNotificationVisibility.PRIVATE,
+        });
         if (!current()) return;
         notifications.setNotificationHandler({ handleNotification: async notification => {
-          const recognized = current() && Boolean(trainingEventId(notification.request.content.data));
+          const data = notification.request.content.data;
+          const recognized = current() && Boolean(trainingEventId(data) || updatePushRelease(data, updateClient));
           return { shouldShowBanner: recognized, shouldShowList: recognized, shouldPlaySound: false, shouldSetBadge: false };
         } });
         listeners = [
-          notifications.addNotificationResponseReceivedListener(response => bridge.accept(response.notification.request.content.data)),
+          notifications.addNotificationResponseReceivedListener(response => accept(response.notification.request.content.data)),
           notifications.addNotificationReceivedListener(notification => {
             if (current() && trainingEventId(notification.request.content.data)) DeviceEventEmitter.emit('training-updated');
           }),
           notifications.addPushTokenListener(() => { void update(); }),
         ];
         const last = await notifications.getLastNotificationResponseAsync();
-        if (current() && last) bridge.accept(last.notification.request.content.data);
+        if (current() && last) accept(last.notification.request.content.data);
         await update();
       })().catch(() => { if (current()) setStatus('unavailable'); });
     }
@@ -87,7 +108,7 @@ export default function useTrainingPush(auth) {
     const network = NetInfo.addEventListener(state => {
       if (state.isConnected && state.isInternetReachable !== false) { void update(); void bridge.flush(); }
     });
-    return () => { live = false; controls.current = null; bridge.dispose(); listeners.forEach(listener => listener.remove()); foreground.remove(); network(); };
+    return () => { live = false; controls.current = null; bridge.dispose(); updates.dispose(); listeners.forEach(listener => listener.remove()); foreground.remove(); network(); };
   }, [auth.token, auth.version]);
   const enable = useCallback(() => controls.current?.enable(), []);
   const onNavigationReady = useCallback(() => { void opener.current?.flush(); }, []);

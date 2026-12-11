@@ -5,7 +5,6 @@ import startup from '../startup/startupConfig.json';
 import { launchScheme, hideNativeSplash } from '../startup/nativeSplash';
 import { createSplashHandoff } from '../startup/splashHandoff.mjs';
 
-const MARK_SIZE = startup.markSize;
 const STARTUP_MARK_SIZE = Platform.OS === 'android' ? startup.androidImageWidth : startup.iosImageWidth;
 const WORDMARK_TOP = 35;
 const LOGO_WIDTH = 334;
@@ -23,8 +22,6 @@ export default function StartupArtwork({ colors, onNameVisible }) {
   }), []);
   useEffect(() => { handoff.activate(); return () => handoff.dispose(); }, [handoff]);
   const initialOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
-  const markScale = progress.interpolate({ inputRange: [0, 1], outputRange: [1, MARK_SIZE / STARTUP_MARK_SIZE] });
-  const nameOffset = progress.interpolate({ inputRange: [0, 1], outputRange: [56, 0] });
   const { width } = useWindowDimensions();
   const wordmarkWidth = Math.min(LOGO_WIDTH, Math.max(120, width - 64));
   const scale = wordmarkWidth / LOGO_WIDTH;
@@ -57,11 +54,11 @@ export default function StartupArtwork({ colors, onNameVisible }) {
     style={[styles.screen, { backgroundColor: colors.background }]}>
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: launch.background, opacity: initialOpacity }]} />
     <View style={styles.mark}>
-      <Animated.View accessible={false} style={[styles.animatedMark, { transform: [{ scale: markScale }] }]}>
+      <Animated.View accessible={false} style={styles.animatedMark}>
         <Animated.View style={{ opacity: initialOpacity }}>{logo()}</Animated.View>
         <Animated.View style={[StyleSheet.absoluteFillObject, { opacity: progress }]}>{logo(colors.text)}</Animated.View>
       </Animated.View>
-      {onNameVisible && <Animated.View style={[styles.name, { opacity: progress, transform: [{ translateY: nameOffset }] }]}>
+      {onNameVisible && <Animated.View style={[styles.name, { opacity: progress }]}>
         <View style={{ width: wordmarkWidth, height: (LOGO_HEIGHT - WORDMARK_TOP) * scale, overflow: 'hidden' }}>
           <Image source={require('../assets/D2LB_LOGO_Dark_top.png')} resizeMode="contain" accessible={false}
             style={{ width: wordmarkWidth, height: LOGO_HEIGHT * scale, marginTop: -WORDMARK_TOP * scale, tintColor: colors.text }} />
@@ -74,8 +71,8 @@ export default function StartupArtwork({ colors, onNameVisible }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
-  mark: { width: MARK_SIZE, height: MARK_SIZE },
-  animatedMark: { position: 'absolute', top: (MARK_SIZE - STARTUP_MARK_SIZE) / 2, left: (MARK_SIZE - STARTUP_MARK_SIZE) / 2 },
-  name: { position: 'absolute', top: MARK_SIZE * 0.75, alignSelf: 'center', alignItems: 'center' },
+  mark: { width: STARTUP_MARK_SIZE, height: STARTUP_MARK_SIZE },
+  animatedMark: { position: 'absolute', top: 0, left: 0 },
+  name: { position: 'absolute', top: STARTUP_MARK_SIZE * 0.70, alignSelf: 'center', alignItems: 'center' },
   label: { marginTop: 12, fontSize: 14 },
 });
