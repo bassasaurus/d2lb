@@ -9,7 +9,7 @@ test('day and night labels align left with values right at phone and narrow widt
       './AppText':'Text','./Card':'Card','./Mileage':'Mileage',
       '../theme/ThemeProvider':{useAppTheme:()=>({colors:{muted:'gray',border:'gray'}})},
     });
-    const tree=nodes(Panel({route:{params:{item:{night:1.2,landings_day:3,landings_night:2,night_full_stop_count:1}}}}));
+    const tree=nodes(Panel({flight:{night:1.2,landings_day:3,landings_night:2,night_full_stop_count:1}}));
     const texts=tree.filter(n=>n.type==='Text');
     const labels=texts.filter(n=>['Day Landings','Actual Instrument','Simulated Instrument','Night','Night Landings','Night Full Stop'].includes(n.props.children));
     assert.deepEqual(labels.map(n=>n.props.children),['Day Landings','Actual Instrument','Simulated Instrument','Night','Night Landings','Night Full Stop']);
