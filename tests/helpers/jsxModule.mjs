@@ -8,7 +8,7 @@ const { transformSync } = require('@babel/core');
 
 // Exercise the real presentational components and their callbacks without
 // starting a native renderer. Native leaf controls are represented by names.
-export function loadJsxModule(url, modules = {}, globals = {}) {
+export function loadJsxModule(url, modules = {}, globals = {}, exportName = 'default') {
   const filename = fileURLToPath(url);
   const native = {View:'View',Pressable:'Pressable',TouchableOpacity:'TouchableOpacity',Modal:'Modal'};
   const module = {exports:{}};
@@ -26,7 +26,7 @@ export function loadJsxModule(url, modules = {}, globals = {}) {
     if (/^\.\.\/(AppText|AppTextInput|Checkbox|ApproachPicker|PlatformActionButton|FieldValueButton)$/.test(name)) return name.split('/').at(-1);
     return local(name);
   }}, {filename});
-  return module.exports.default;
+  return module.exports[exportName];
 }
 export function nodes(tree) {
   if (Array.isArray(tree)) return tree.flatMap(nodes);
