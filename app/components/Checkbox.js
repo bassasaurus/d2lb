@@ -14,6 +14,6 @@ export default function Checkbox({ onPress, isChecked, label, disabled = false, 
       borderColor: !isValid ? colors.danger : isChecked ? colors.selectedBorder : colors.border, borderWidth: 1, borderRadius: 5, alignItems: 'center', justifyContent: 'center' }}>
       {isChecked && <AppText allowFontScaling={false} size={14} weight="bold" color={colors.selectedText} accessible={false} style={{lineHeight:17}}>✓</AppText>}
     </View>
-    {label && <AppText size={labelSize} numberOfLines={multiline || fontScale>1.3 ? undefined : 1} style={{ flexShrink: 1 }}>{label}</AppText>}
+    {label && <AppText color={disabled ? colors.appearanceMuted : colors.selectionText} size={labelSize} numberOfLines={multiline || fontScale>1.3 ? undefined : 1} style={{ flexShrink: 1 }}>{label}</AppText>}
   </Pressable>;
 }

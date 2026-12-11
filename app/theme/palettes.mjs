@@ -4,6 +4,8 @@ import { customAccent, isCustomAccent } from './customColor.mjs';
 function colorRoles(tokens) {
   return { ...tokens,
     primary: tokens.accentText,
+    heading: tokens.accentText,
+    selectionText: tokens.accentText,
     selected: tokens.accentBackground,
     selectedText: tokens.accentOnBackground,
     selectedBorder: tokens.accentOnBackground,

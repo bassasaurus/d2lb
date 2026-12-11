@@ -19,6 +19,7 @@ import api from '../api/axiosConfig';
 import { useAppTheme } from '../theme/ThemeProvider';
 import AppText from './AppText';
 import PlatformActionButton from './PlatformActionButton';
+import AddToCalendar from './AddToCalendar';
 
 export default function LogbookReminders({ refreshVersion, style, scrollable = true, onFeedback }) {
   const { colors, isDark } = useAppTheme();
@@ -157,7 +158,7 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
     <Pressable accessibilityRole="button" accessibilityLabel={`Reminders and milestones, ${rows.length} items`}
       accessibilityHint="Show or hide caution reminders, red reminders and completed milestones." accessibilityState={{ expanded }}
       onPress={() => setExpanded(value => !value)} style={styles.toggle}>
-      <AppText weight="600" style={{ flex: 1 }}>Reminders &amp; Milestones ({rows.length})</AppText>
+      <AppText size={18} weight="600" style={{ flex: 1 }}>Reminders &amp; Milestones ({rows.length})</AppText>
       <MaterialCommunityIcons name={expanded ? 'chevron-up' : 'chevron-down'} color={colors.primary} size={22} />
     </Pressable>
     {reminderGroups(expanded ? rows : []).map(group =>
@@ -180,6 +181,9 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
             {!!reminder.holding_warning && <AppText color={colors.danger}>{'\n'}{reminder.holding_warning}</AppText>}
           </AppText>
           </Pressable>
+          <View style={styles.actions}>
+          <AddToCalendar reminder={reminder} style={styles.dismiss} />
+          <View style={styles.actionButtons}>
           {reminder.medical && <PlatformActionButton title="Update" variant="text" style={styles.dismiss}
             accessibilityLabel="Update medical certificate" disabled={openingMedical} onPress={updateMedical} />}
           {!isMilestone(reminder) && <PlatformActionButton title="Snooze" variant="text" style={styles.dismiss}
@@ -187,6 +191,8 @@ export default function LogbookReminders({ refreshVersion, style, scrollable = t
           {(!isMilestone(reminder) || reminder.key) && <PlatformActionButton title="Dismiss" variant="text" style={styles.dismiss}
             accessibilityLabel={`Dismiss ${showTitle ? reminder.title : reminder.message}`}
             disabled={dismissing || !snoozes.ready} onPress={() => dismiss(reminder)} />}
+          </View>
+          </View>
           {reminder.severity === 'warning' && <AppText color={color} style={{ width: '100%', fontSize: 12 }}>Dismiss to hide until this reminder turns red.</AppText>}
         </ReminderBanner>
       );
@@ -200,6 +206,8 @@ const styles = StyleSheet.create({
   snoozeCard: { padding: 16, borderRadius: CARD_RADIUS, gap: 4 },
   toggle: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 },
-  message: { flex: 1, textAlign: 'left' },
+  message: { width: '100%', textAlign: 'left' },
+  actions: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', columnGap: 12 },
+  actionButtons: { flexGrow: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', columnGap: 12 },
   dismiss: { paddingHorizontal: 0, minWidth: 48 },
 });

@@ -6,7 +6,7 @@ export function isValidationIssue(response) {
   if (/changed|no longer available|already used/i.test(response.detail || '')) return false;
   return !/conflict|missing/i.test(response.code || '') && !response.server_flight && !response.server_record;
 }
-const labels = { aircraft_type: 'Aircraft', aircraft: 'Aircraft', registration: 'Tailnumber', target_hours: 'Target hours', company_end_date: 'End date' };
+const labels = { aircraft_type: 'Aircraft', aircraft: 'Aircraft', registration: 'Tailnumber', instrument: 'Actual Instrument', simulated_instrument: 'Simulated Instrument', target_hours: 'Target hours', company_end_date: 'End date' };
 export function validationMessages(response) {
   if (!response || !isValidationIssue(response)) return [];
   const messages = Object.entries(validationFields(response)).map(([key, value]) =>

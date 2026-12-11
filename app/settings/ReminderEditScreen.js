@@ -197,7 +197,7 @@ export default function ReminderEditScreen({ navigation, route }) {
         style={[styles.choice, { borderColor: kind === key ? colors.selectedBorder : colors.border,
           backgroundColor: kind === key ? colors.selected : colors.surface }]}
         onPress={() => { setKind(key); setDatePicker(null); }}>
-        <View style={{ flex: 1 }}><Text color={kind === key ? colors.selectedText : colors.text}>{label}</Text>{reminderTypeDescriptions[key] && <Text color={kind === key ? colors.selectedText : colors.muted}>{reminderTypeDescriptions[key]}</Text>}</View>
+        <View style={{ flex: 1 }}><Text color={kind === key ? colors.selectedText : colors.selectionText}>{label}</Text>{reminderTypeDescriptions[key] && <Text color={kind === key ? colors.selectedText : colors.muted}>{reminderTypeDescriptions[key]}</Text>}</View>
         {kind === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
       </Pressable>)}
       {expiration && <>
@@ -212,7 +212,7 @@ export default function ReminderEditScreen({ navigation, route }) {
           style={[styles.choice, {borderColor: classification === key ? colors.selectedBorder : !classification ? colors.danger : colors.border,
             backgroundColor: classification === key ? colors.selected : colors.surface}]}
           onPress={() => setClassification(key)}>
-          <Text color={classification === key ? colors.selectedText : colors.text}>{label}</Text>{classification === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
+          <Text color={classification === key ? colors.selectedText : colors.selectionText}>{label}</Text>{classification === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
         </Pressable>)}
       </>}
       {kind === 'flight_condition' && <>
@@ -222,7 +222,7 @@ export default function ReminderEditScreen({ navigation, route }) {
           style={[styles.choice, { borderColor: condition === key ? colors.selectedBorder : !condition ? colors.danger : colors.border,
             backgroundColor: condition === key ? colors.selected : colors.surface }]}
           onPress={() => setCondition(key)}>
-          <Text color={condition === key ? colors.selectedText : colors.text}>{label}</Text>{condition === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
+          <Text color={condition === key ? colors.selectedText : colors.selectionText}>{label}</Text>{condition === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
         </Pressable>)}
       </>}
       {instructorRenewal ? <>
@@ -235,7 +235,7 @@ export default function ReminderEditScreen({ navigation, route }) {
           style={[styles.choice, { borderColor: ipcCategory === key ? colors.selectedBorder : !ipcCategory ? colors.danger : colors.border,
             backgroundColor: ipcCategory === key ? colors.selected : colors.surface }]}
           onPress={() => setIpcCategory(key)}>
-          <Text color={ipcCategory === key ? colors.selectedText : colors.text}>{label}</Text>{ipcCategory === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
+          <Text color={ipcCategory === key ? colors.selectedText : colors.selectionText}>{label}</Text>{ipcCategory === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
         </Pressable>)}
         {dateInput('IPC Completion Date', ipcDate, setIpcDate)}
         <Text color={colors.muted}>Dates are based on your logged approaches, holding, and IPC entries. Update any missing records.</Text>
@@ -247,7 +247,7 @@ export default function ReminderEditScreen({ navigation, route }) {
           style={[styles.choice, { borderColor: completionType === key ? colors.selectedBorder : !completionType ? colors.danger : colors.border,
             backgroundColor: completionType === key ? colors.selected : colors.surface }]}
           onPress={() => setCompletionType(key)}>
-          <Text color={completionType === key ? colors.selectedText : colors.text}>{label}</Text>{completionType === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
+          <Text color={completionType === key ? colors.selectedText : colors.selectionText}>{label}</Text>{completionType === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
         </Pressable>)}
         <Text color={colors.muted} style={styles.heading}>Use a qualifying event under 14 CFR 61.56. WINGS requires a completed phase. Review scheduled at month-end, 24 months after completion.</Text>
       </> : expiration ? dateInput('Due Date', dueDate, setDueDate) : <>
@@ -271,7 +271,7 @@ export default function ReminderEditScreen({ navigation, route }) {
             style={[styles.choice, { borderColor: crewPosition === key ? colors.selectedBorder : !crewPosition ? colors.danger : colors.border,
               backgroundColor: crewPosition === key ? colors.selected : colors.surface }]}
             onPress={() => setCrewPosition(key)}>
-            <Text color={crewPosition === key ? colors.selectedText : colors.text}>{label}</Text>
+            <Text color={crewPosition === key ? colors.selectedText : colors.selectionText}>{label}</Text>
             {crewPosition === key && <Text color={colors.selectedText} accessible={false}>✓</Text>}
           </Pressable>)}
         </>}

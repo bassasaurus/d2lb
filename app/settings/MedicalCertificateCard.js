@@ -6,15 +6,17 @@ import Card from '../components/Card';
 import { reminderTone } from './reminderPresentation.mjs';
 import Text from '../components/AppText';
 import PlatformActionButton from '../components/PlatformActionButton';
+import AddToCalendar from '../components/AddToCalendar';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { reminderDateLabel } from './reminders';
+const compactAction = { marginVertical: 0, paddingVertical: 6, minHeight: 44 };
 const profileDate = value => value ? reminderDateLabel(value) : 'Not recorded';
 
 function Detail({ label, value, color }) {
   const { colors } = useAppTheme();
   const {fontScale}=useWindowDimensions();
   const expanded=fontScale>1.3;
-  return <View style={{ flexDirection: expanded?'column':'row', justifyContent: 'space-between', alignItems: expanded?'stretch':'center', gap: expanded?2:16, paddingVertical: 2 }}>
+  return <View style={{ flexDirection: expanded?'column':'row', justifyContent: 'space-between', alignItems: expanded?'stretch':'center', gap: expanded?2:16, paddingVertical: 0 }}>
     <Text color={color || colors.muted} style={{ flexShrink: 1, textAlign: 'left' }}>{label}</Text>
     <Text color={color} style={{ flexShrink: 1, marginLeft: expanded?0:'auto', textAlign: expanded?'left':'right' }} selectable>{value}</Text>
   </View>;
@@ -22,8 +24,6 @@ function Detail({ label, value, color }) {
 
 export default function MedicalCertificateCard({ navigation, profileState, snoozes, medicalAlert, onSnooze, onDismiss, onStageSnooze }) {
   const { colors, isDark } = useAppTheme();
-  const {fontScale}=useWindowDimensions();
-  const expanded=fontScale>1.3;
   const { profile, refreshing, message, refresh } = profileState;
   const tone = reminderTone(profile?.medical_severity, isDark, colors);
   const medical = profile?.medical;
@@ -46,7 +46,9 @@ export default function MedicalCertificateCard({ navigation, profileState, snooz
     } catch { Alert.alert('Could not snooze medical certificate', 'Please try again.'); }
     finally { setSavingSnooze(false); }
   }
-  return <Card compact testID="medical-certificate-card">
+  return <View style={{ gap: 4 }}>
+    <Text size={18} weight="600">Medical Certificate</Text>
+    <Card compact style={{ paddingVertical: 5 }} testID="medical-certificate-card">
     <Modal visible={choosingSnooze} transparent animationType="fade" onRequestClose={() => setChoosingSnooze(false)}>
       <View style={{ flex: 1, backgroundColor: '#0008', justifyContent: 'center', padding: 24 }}>
         <View style={{ padding: 16, borderRadius: CARD_RADIUS, gap: 4, backgroundColor: colors.surface }}>
@@ -58,12 +60,6 @@ export default function MedicalCertificateCard({ navigation, profileState, snooz
         </View>
       </View>
     </Modal>
-    <View style={{ flexDirection: expanded?'column':'row', alignItems: expanded?'stretch':'center', justifyContent: 'space-between', gap: expanded?2:12 }}>
-      <Text size={18} weight="600" style={{ flexShrink: 1, textAlign: 'left' }}>Medical Certificate</Text>
-      {medical && <PlatformActionButton title="Update" variant="text" style={{ paddingHorizontal: 0, minWidth: 0 }}
-        accessibilityLabel="Update medical certificate"
-        onPress={() => navigation.navigate('MedicalEdit', { section: 'medical', values: medical })} />}
-    </View>
     {profile?.medical_missing && <Text color={tone.text}>Medical expiration date not recorded.</Text>}
     {medical ? <>
       <Detail label="Class" value={medical.first_class ? 'First Class' : medical.second_class ? 'Second Class' : medical.third_class ? 'Third Class' : 'Not recorded'} />
@@ -73,13 +69,21 @@ export default function MedicalCertificateCard({ navigation, profileState, snooz
         backgroundColor: tone.background }}>
         <Detail color={tone.text} label={(profile.medical_days_remaining ?? profile.days_remaining) < 0 ? 'Was due by' : 'Due by'} value={profileDate(profile.medical_due_date)} />
       </View>
-      {snoozes && onSnooze && <View style={{ flexDirection: expanded?'column':'row', justifyContent: 'space-between', gap: 8 }}>
-        <PlatformActionButton title="Snooze" variant="text" style={{ paddingHorizontal: 0, minWidth: 0, marginRight: 'auto', justifyContent: 'flex-start' }} disabled={!snoozes?.medical.ready} accessibilityLabel={medicalStageEnd(medicalRow) ? `Snooze medical certificate until ${medicalRow.severity === 'success' ? 'yellow' : 'red'}` : 'Snooze medical certificate'} onPress={medicalStageEnd(medicalRow) ? (onStageSnooze || stageSnooze) : (onSnooze || (() => setChoosingSnooze(true)))} />
-        {onDismiss && profile.medical_severity === 'warning' && <PlatformActionButton title="Dismiss" variant="text" disabled={!snoozes?.medical.ready} onPress={onDismiss} />}
-      </View>}
       {medicalStageEnd({ ...medicalRow, severity: 'success' }) && <Text color={colors.muted}>
         Next Alert on {profileDate(medicalStageEnd({ ...medicalRow, severity: 'success' }))}
       </Text>}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', columnGap: 12 }}>
+        <AddToCalendar reminder={medicalRow} style={compactAction} />
+        <View style={{ flexGrow: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', columnGap: 12 }}>
+      {medical && <PlatformActionButton title="Update" variant="text" style={[compactAction, { paddingHorizontal: 0, minWidth: 0 }]}
+        accessibilityLabel="Update medical certificate"
+        onPress={() => navigation.navigate('MedicalEdit', { section: 'medical', values: medical })} />}
+        {snoozes && onSnooze && <>
+        <PlatformActionButton title="Snooze" variant="text" style={[compactAction, { paddingHorizontal: 0, minWidth: 0, justifyContent: 'flex-start' }]} disabled={!snoozes?.medical.ready} accessibilityLabel={medicalStageEnd(medicalRow) ? `Snooze medical certificate until ${medicalRow.severity === 'success' ? 'yellow' : 'red'}` : 'Snooze medical certificate'} onPress={medicalStageEnd(medicalRow) ? (onStageSnooze || stageSnooze) : (onSnooze || (() => setChoosingSnooze(true)))} />
+        {onDismiss && profile.medical_severity === 'warning' && <PlatformActionButton title="Dismiss" variant="text" style={compactAction} disabled={!snoozes?.medical.ready} onPress={onDismiss} />}
+        </>}
+        </View>
+      </View>
       {!!message && <>
         <Text color={colors.danger} accessibilityLiveRegion="polite">{message}</Text>
         <PlatformActionButton title="Try Again" variant="text" onPress={refresh} />
@@ -88,5 +92,6 @@ export default function MedicalCertificateCard({ navigation, profileState, snooz
       <Text color={colors.danger} accessibilityLiveRegion="polite">Could not load medical information. Check your connection and try again.</Text>
       <PlatformActionButton title="Try Again" variant="text" onPress={refresh} />
     </>}
-  </Card>;
+    </Card>
+  </View>;
 }

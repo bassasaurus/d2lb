@@ -1,4 +1,13 @@
 // UI freshness only. Django supplies list membership, permissions and record status.
+import {canAttemptApiSync} from '../api/autoSync.mjs';
+
+export function trainingNetworkAvailable(network, origin) {
+  // Local simulator/LAN APIs can be reachable without public internet access.
+  // Preserve the initial request while NetInfo's reachability is still unknown.
+  return canAttemptApiSync(network, origin)
+    || (network.isConnected !== false && network.isInternetReachable !== false);
+}
+
 export function createTrainingListPoller({section,read,fetchRevision,onChange,isActive=()=>true,
   onUnavailable=()=>{},onError=()=>{},setTimer=setTimeout,clearTimer=clearTimeout}) {
   let revision=null,running=null,timer,controller,disposed=false,unavailable=false,delay=5000;

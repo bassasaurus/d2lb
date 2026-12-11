@@ -1,5 +1,9 @@
 import {routeCodes} from '../airports/routeCheck.mjs';
 export const approachAirports = route => [...new Set(routeCodes(route))];
+export function clearApproachRow(rows, index) {
+  return rows.map((row, position) => position === index
+    ? {approach_type: '', number: '', airport: '', runway: ''} : row);
+}
 export function approachLocationErrors(values) {
   const airports=approachAirports(values.route),errors={};
   for(const [index,row] of (values.approaches || []).entries()) {

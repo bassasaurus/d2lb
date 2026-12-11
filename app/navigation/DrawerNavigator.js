@@ -128,7 +128,7 @@ function DrawerNavigator({ navigation }) {
             };
             if (!rules) return <DrawerItem key={route.key} label={({color})=><Text maxFontSizeMultiplier={1.6} numberOfLines={1} weight="500" color={color}>{title}</Text>} testID={`drawer-${route.name}`} accessibilityLabel={title} focused={focused} onPress={onPress}
               activeBackgroundColor={colors.drawerSelected} activeTintColor={colors.drawerSelectedText}
-              inactiveTintColor={colors.muted} />;
+              inactiveTintColor={colors.selectionText} />;
             return <PlatformPressable key={route.key} onPress={onPress}
               onLongPress={() => Alert.alert(`${title} Rules`, rules)}
               accessibilityRole="button" accessibilityLabel={title}
@@ -140,7 +140,7 @@ function DrawerNavigator({ navigation }) {
               testID={`drawer-${route.name}-rules`}
               style={{ borderRadius: 56, paddingVertical: 15, paddingLeft: 16, paddingRight: 24,
                 backgroundColor: focused ? colors.drawerSelected : 'transparent' }}>
-              <Text weight="500" maxFontSizeMultiplier={1.6} style={{ lineHeight: 24 }} color={focused ? colors.drawerSelectedText : colors.muted}>{title}</Text>
+              <Text weight="500" maxFontSizeMultiplier={1.6} style={{ lineHeight: 24 }} color={focused ? colors.drawerSelectedText : colors.selectionText}>{title}</Text>
             </PlatformPressable>;
           })}
         </OverflowDrawerContentScrollView>

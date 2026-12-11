@@ -7,7 +7,7 @@ const flightFields = [
   ['second_in_command', 'SIC'], ['solo', 'Solo'], ['dual', 'Dual'],
   ['instructor', 'Instructor'], ['simulator', 'Simulator'], ['cross_country', 'Cross-country'],
   ['landings_day', 'Day landings'], ['landings_night', 'Night landings'], ['night', 'Night time'],
-  ['instrument', 'Instrument time'], ['simulated_instrument', 'Simulated instrument time'],
+  ['instrument', 'Instrument time'], ['simulated_instrument', 'Simulated Instrument Time'],
   ['approaches', 'Approaches'], ['hold', 'Holding'], ['training_program', 'Training program'], ['intercepting_tracking', 'Intercepting and Tracking'], ['remarks', 'Remarks'],
   ['night_full_stop_count','Night Full Stops'], ['operating_rule', 'Operating Rule'],
 ];

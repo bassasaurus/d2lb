@@ -1,5 +1,5 @@
 import { formatDate, formatDateTime } from '../formatting/dates.mjs';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
@@ -12,8 +12,6 @@ import api from '../api/axiosConfig';
 import { flightScope, flightStore, tokenPartition } from '../storage/flights';
 import { aircraftScope } from '../storage/aircraft';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
-import ReorderableSections from '../components/ReorderableSections';
-import { normalizeSectionOrder } from './sectionOrder.mjs';
 import { validateRecency } from './recency.mjs';
 import { currencyPresentation } from './currencyPresentation.mjs';
 
@@ -26,7 +24,7 @@ function Status({ label, value, message }) {
     </Text>
   </View>;
 }
-function RecencySection({ title, handle, children }) {
+function RecencySection({ title, children }) {
   const [expanded, setExpanded] = useState(true);
   const { colors } = useAppTheme();
   return <Card style={{ marginBottom: 12, paddingVertical: 0 }}>
@@ -36,9 +34,6 @@ function RecencySection({ title, handle, children }) {
         <Text size={18} weight="600" style={{ flex: 1 }}>{title}</Text>
         <MaterialCommunityIcons name={expanded ? 'chevron-up' : 'chevron-down'} color={colors.muted} size={22} />
       </Pressable>
-      {handle && <View style={{ position: 'absolute', left: '50%', marginLeft: -22, top: 0 }}>
-        {handle}
-      </View>}
     </View>
     {expanded && <View style={{ paddingBottom: 14 }}>{children}</View>}
   </Card>;
@@ -92,9 +87,9 @@ function LandingStatus({ label, value }) {
     </Text>}
   </View>;
 }
-function LandingSection({ title, rows, handle }) {
+function LandingSection({ title, rows }) {
   const { colors } = useAppTheme();
-  return <RecencySection title={title} handle={handle}>
+  return <RecencySection title={title}>
     {rows.map(row => <View key={row.label} style={{ paddingVertical: 8 }}>
       <Text weight="600" style={{ marginBottom: 4 }}>{row.label}</Text>
       <LandingStatus label="Day" value={row.day} />
@@ -114,20 +109,6 @@ export default function RecencyScreen() {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [order, setOrder] = useState(normalizeSectionOrder([]));
-  const [orderReady, setOrderReady] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const orderStorage = useRef(null);
-  const orderWrites = useRef(Promise.resolve());
-  const saveOrder = next => {
-    setOrder(next);
-    const storage = orderStorage.current;
-    if (!storage) return;
-    orderWrites.current = orderWrites.current.catch(() => {}).then(() => storage.store.cacheReference(storage.scope, 'recency-section-order', next));
-    orderWrites.current.catch(() => {
-      if (orderStorage.current === storage) setError('Section order could not be saved. Please try moving it again.');
-    });
-  };
   useEffect(() => {
     if (!isFocused) return;
     let active = true;
@@ -135,18 +116,11 @@ export default function RecencyScreen() {
     const load = async () => {
       setRefreshing(true);
       setError('');
-      setOrderReady(false);
       try {
         const partition = await tokenPartition();
         const scope = await flightScope();
         const store = await flightStore();
         const current = async () => active && await tokenPartition() === partition && await flightScope() === scope;
-        await orderWrites.current.catch(() => {});
-        const storedOrder = await store.reference(scope, 'recency-section-order');
-        if (!await current()) return;
-        orderStorage.current = { store, scope };
-        setOrder(normalizeSectionOrder(storedOrder));
-        setOrderReady(true);
         const cached = await store.reference(scope, 'recency');
         if (cached[0] && await current()) {
           try { setSnapshot(validateRecency(cached[0])); } catch { /* Fetch a replacement for malformed cached data. */ }
@@ -165,31 +139,26 @@ export default function RecencyScreen() {
       } finally { if (active) setRefreshing(false); }
     };
     load();
-    return () => { active = false; controller.abort(); orderStorage.current = null; setDragging(false); };
+    return () => { active = false; controller.abort(); };
   }, [isFocused, refreshKey]);
   return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-    <ScrollView scrollEnabled={!dragging} contentContainerStyle={{ padding: 16 }}
+    <ScrollView contentContainerStyle={{ padding: 16 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => setRefreshKey(key => key + 1)} />}>
       {refreshing && !snapshot && <ActivityIndicator color={colors.primary} />}
       {error ? <Text accessibilityLiveRegion="polite" style={{ color: colors.danger, marginBottom: 12 }}>{error}</Text> : null}
       {snapshot && <>
         <Text style={{ color: colors.muted, marginBottom: 16, textAlign: 'center' }}>Downloaded {formatDateTime(snapshot.downloaded_at)}</Text>
         {pending > 0 && <Text style={{ color: colors.danger, marginBottom: 16 }}>{pending} pending change(s) may not yet be included. Sync your logbook, then refresh.</Text>}
-        {orderReady && <ReorderableSections order={order} onChange={saveOrder} onDragChange={setDragging}
-          sections={[
-            { id: 'vfr', title: 'Passenger Currency', visible: snapshot.categories.length > 0,
-              render: handle => <LandingSection title="Passenger Currency" rows={snapshot.categories} handle={handle} /> },
-            { id: 'ifr', title: 'IFR', visible: (snapshot.instrument_categories ?? [snapshot.instrument]).some(item => item.applicable !== false), render: handle => <RecencySection title="IFR" handle={handle}>
+        {snapshot.categories.length > 0 && <LandingSection title="Passenger Currency" rows={snapshot.categories} />}
+        {(snapshot.instrument_categories ?? [snapshot.instrument]).some(item => item.applicable !== false) && <RecencySection title="IFR">
         {(snapshot.instrument_categories ?? [snapshot.instrument]).filter(item => item.applicable !== false).map(instrument => (
         <View key={instrument.category || 'unknown'} style={{ paddingVertical: 8 }}>
           {!!instrument.category_label && <Text weight="600">{instrument.category_label}</Text>}
           <InstrumentDetails instrument={instrument} />
         </View>
         ))}
-            </RecencySection> },
-            { id: 'type', title: 'Type', visible: snapshot.types.length > 0,
-              render: handle => <LandingSection title="Passenger Currency by Type" rows={snapshot.types} handle={handle} /> },
-          ]} />}
+        </RecencySection>}
+        {snapshot.types.length > 0 && <LandingSection title="Passenger Currency by Type" rows={snapshot.types} />}
         {!snapshot.categories.length && !snapshot.types.length && <Text style={{ color: colors.muted }}>No applicable landing records yet.</Text>}
       </>}
     </ScrollView>

@@ -38,7 +38,7 @@ export default function SettingsScreen({ navigation }) {
           style={{ flex: 1, minHeight: 44, paddingHorizontal: 4, paddingVertical: 6, borderWidth: 1, borderRadius: 10,
             alignItems: 'center', justifyContent: 'center', borderColor: selected ? colors.selectedBorder : colors.border,
             backgroundColor: selected ? colors.selected : colors.surface }}>
-          <Text color={selected ? colors.selectedText : colors.text} size={17} weight="600" style={{ textAlign: 'center' }}>{label}</Text>
+          <Text color={selected ? colors.selectedText : colors.selectionText} size={17} weight="600" style={{ textAlign: 'center' }}>{label}</Text>
         </Pressable>;
       })}
     </View>

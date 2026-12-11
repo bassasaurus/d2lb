@@ -19,7 +19,7 @@ export default function SimulatorFields({ values, errors, handleChange, handleBl
       onPress={() => setFieldValue('device_type', type)}
       style={{ flex: 1, alignItems: 'center', padding: 10, borderRadius: 8, borderWidth: 1,
         backgroundColor: values.device_type === type ? STYLES.selected : STYLES.surface, borderColor: values.device_type === type ? STYLES.selectedBorder : !values.device_type ? STYLES.danger : STYLES.grey }}>
-      <AppText color={values.device_type === type ? STYLES.selectedText : STYLES.black} weight="600">{type}</AppText>
+      <AppText color={values.device_type === type ? STYLES.selectedText : STYLES.selectionText} weight="600">{type}</AppText>
     </Pressable>)}
   </View>
   <AppText style={{ marginTop: 8 }}>Training Program (optional)</AppText>
@@ -28,7 +28,7 @@ export default function SimulatorFields({ values, errors, handleChange, handleBl
       accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: (values.training_program || '') === program }}
       onPress={() => setFieldValue('training_program', program)}
       style={{ padding: 10, borderRadius: 8, borderWidth: 1, backgroundColor: (values.training_program || '') === program ? STYLES.selected : STYLES.surface, borderColor: (values.training_program || '') === program ? STYLES.selectedBorder : STYLES.grey }}>
-      <AppText color={(values.training_program || '') === program ? STYLES.selectedText : STYLES.black}>{label}</AppText>
+      <AppText color={(values.training_program || '') === program ? STYLES.selectedText : STYLES.selectionText}>{label}</AppText>
     </Pressable>)}
   </View>
   {!!errors.training_program && <Text style={styles.errors}>{errors.training_program}</Text>}
@@ -44,7 +44,7 @@ export default function SimulatorFields({ values, errors, handleChange, handleBl
       {['BATD', 'AATD'].map(type => <Pressable key={type} accessibilityRole="radio"
         accessibilityState={{ checked: values.atd_type === type }} accessibilityLabel={type}
         style={{ minHeight: 44, padding: 10, borderWidth: 1, borderRadius: 5, backgroundColor: values.atd_type === type ? STYLES.selected : STYLES.surface, borderColor: values.atd_type === type ? STYLES.selectedBorder : !values.atd_type ? STYLES.danger : STYLES.grey }} onPress={() => setFieldValue('atd_type', type)}>
-        <AppText color={values.atd_type === type ? STYLES.selectedText : STYLES.black}>{values.atd_type === type ? '● ' : '○ '}{type}</AppText>
+        <AppText color={values.atd_type === type ? STYLES.selectedText : STYLES.selectionText}>{values.atd_type === type ? '● ' : '○ '}{type}</AppText>
       </Pressable>)}
     </View>
     {!!errors.atd_type && <Text style={styles.errors}>{errors.atd_type}</Text>}

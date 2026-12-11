@@ -83,7 +83,8 @@ export function useAppTheme() {
 export function AppearanceTextScope({ children }) {
   const theme = useAppTheme();
   const value = useMemo(() => {
-    const colors = appearanceOnlyPalette(theme.scheme);
+    const neutral = appearanceOnlyPalette(theme.scheme);
+    const colors = {...neutral, heading: neutral.text, selectionText: neutral.text};
     return { ...theme, colors, styles: { ...theme.styles, ...colors, blue: colors.accentText,
       black: colors.text, white: colors.surface, grey: colors.border, red: colors.danger,
       green: colors.actionGreen, lightblue: colors.selected, itemBackground: colors.background,

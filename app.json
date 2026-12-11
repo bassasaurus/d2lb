@@ -29,7 +29,11 @@
         "googleMaps": {
           "apiKey": "AIzaSyA9NtOrSlaBAfk1EGDTVSSwXYs1GrhYs_M"
         }
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
+      ]
     },
     "web": {},
     "plugins": [
