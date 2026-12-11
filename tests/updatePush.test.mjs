@@ -14,7 +14,7 @@ test('only installed Google Play Android builds advertise update-push support',(
 
 test('only newer D2LB Play downloads are accepted, never arbitrary push URLs',()=>{
   assert.ok(updatePushRelease(data,client));
-  for(const change of [{type:'training'},{channel:'testflight'},{version:'0.32.0'},{version:'0.32.1',build:64},
+  for(const change of [{type:'training'},{version:['0.33.0']},{download_url:[data.download_url]},{channel:'testflight'},{version:'0.32.0'},{version:'0.32.1',build:64},
     {download_url:'https://evil.test/app'},{download_url:'https://play.google.com/store/apps/details?id=another.app'},
     {download_url:'https://play.google.com/apps/internaltest/another-app'},{download_url:'http://play.google.com/apps/testing/com.direct2lobook.mobile'}]) {
     assert.equal(updatePushRelease({...data,...change},client),null);

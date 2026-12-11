@@ -3,13 +3,13 @@ import { availableRelease } from './releasePolicy.mjs';
 const versionPattern = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 export function updatePushClient({ platform, development, configured, version, build }) {
   if (platform !== 'android' || development || configured !== 'google_play' ||
-      !versionPattern.test(version || '') || !/^\d{1,12}$/.test(String(build))) return null;
+      typeof version !== 'string' || !versionPattern.test(version) || !/^\d{1,12}$/.test(String(build))) return null;
   const number = Number(build);
   return number > 0 && Number.isSafeInteger(number) ? { channel: 'google_play', version, build: number } : null;
 }
 
 export function updatePushRelease(data, client) {
-  if (!client || data?.type !== 'app_update') return null;
+  if (!client || data?.type !== 'app_update' || typeof data.version !== 'string' || typeof data.download_url !== 'string') return null;
   const release = availableRelease({ ...data, available: true }, 'google_play');
   if (!release) return null;
   const url = new URL(release.download_url);
