@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.33.2](https://github.com/bassasaurus/d2lb/compare/v0.33.1...v0.33.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* center startup overlays and align aircraft sync feedback ([#191](https://github.com/bassasaurus/d2lb/issues/191)) ([9432937](https://github.com/bassasaurus/d2lb/commit/94329376a7f0bcfdf60f24c2f672c5cc29442981))
+
 ## [0.33.1](https://github.com/bassasaurus/d2lb/compare/v0.33.0...v0.33.1) (2026-12-11)
 
 
