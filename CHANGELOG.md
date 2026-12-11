@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.34.2](https://github.com/bassasaurus/d2lb/compare/v0.34.1...v0.34.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* isolate mobile state and coordinate offline sync ([#197](https://github.com/bassasaurus/d2lb/issues/197)) ([cf21cba](https://github.com/bassasaurus/d2lb/commit/cf21cbacfd3b1bacdfc02cbac5eca12242a189af))
+
 ## [0.34.1](https://github.com/bassasaurus/d2lb/compare/v0.34.0...v0.34.1) (2026-12-11)
 
 
