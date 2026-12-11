@@ -1,3 +1,4 @@
+import DrawerUpdateLink from '../updates/DrawerUpdateLink';
 import { usePlatformHeaderOptions } from '../components/PlatformChrome';
 import { trainingPushNavigation } from '../notifications/useTrainingPush';
 import AppHeaderTitle from '../components/AppHeaderTitle';
@@ -198,11 +199,14 @@ function DrawerNavigator({ navigation }) {
             </Pressable>
           </View>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ borderTopWidth: 1, borderTopColor: colors.border, marginTop: 0 }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           <Pressable testID="drawer-release-notes" accessibilityRole="button"
             accessibilityLabel={`View release notes for version ${version}`}
-            onPress={() => setShowReleaseNotes(true)} style={{ minHeight: 44, justifyContent: 'center' }}>
+            onPress={() => setShowReleaseNotes(true)} style={{ minHeight: 44, flexShrink: 1, justifyContent: 'center' }}>
             <Text size={14} color={colors.muted} style={{ textAlign: 'center', marginVertical: 0 }}>Version {version}</Text>
           </Pressable>
+          <DrawerUpdateLink />
+          </View>
         </SafeAreaView>
         <WhatsNew visible={showReleaseNotes} onDismiss={() => setShowReleaseNotes(false)} />
       </View>

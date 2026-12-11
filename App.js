@@ -93,9 +93,10 @@ function App() {
         {!auth.ready || startupVisible ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {startupVisible || !sessionError ? <ThemedStartupArtwork onNameVisible={finishStartup} /> : <><AppText>Could not unlock your saved session.</AppText><PlatformActionButton variant="text" title="Try again" onPress={restoreSession} /></>}
         </View> : <>
-          <UpdateAvailable auth={auth} />
-          <DrawerNavigator />
-          <WhatsNew />
+          <UpdateAvailable auth={auth}>
+            <DrawerNavigator />
+            <WhatsNew />
+          </UpdateAvailable>
         </>}
       </AppContext.Provider>
     </KeyboardProvider>
