@@ -22,7 +22,7 @@ export default function StartupArtwork({ colors, onNameVisible }) {
   }), []);
   useEffect(() => { handoff.activate(); return () => handoff.dispose(); }, [handoff]);
   const initialOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const wordmarkWidth = Math.min(LOGO_WIDTH, Math.max(120, width - 64));
   const scale = wordmarkWidth / LOGO_WIDTH;
 
@@ -51,12 +51,12 @@ export default function StartupArtwork({ colors, onNameVisible }) {
     style={{ width: STARTUP_MARK_SIZE, height: STARTUP_MARK_SIZE, ...(tint ? { tintColor: tint } : {}) }} />;
   return <View accessible accessibilityRole="progressbar" onLayout={handoff.layout}
     accessibilityLabel="Direct2Logbook. Opening your logbook."
-    style={[styles.screen, { backgroundColor: colors.background }]}>
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: launch.background, opacity: initialOpacity }]} />
-    <View style={styles.mark}>
+    style={[styles.screen, { width, height, backgroundColor: colors.background }]}>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: launch.background, opacity: initialOpacity }]} />
+    <View style={[styles.mark, { left: (width - STARTUP_MARK_SIZE) / 2, top: (height - STARTUP_MARK_SIZE) / 2 }]}>
       <Animated.View accessible={false} style={styles.animatedMark}>
         <Animated.View style={{ opacity: initialOpacity }}>{logo()}</Animated.View>
-        <Animated.View style={[StyleSheet.absoluteFillObject, { opacity: progress }]}>{logo(colors.text)}</Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>{logo(colors.text)}</Animated.View>
       </Animated.View>
       {onNameVisible && <Animated.View style={[styles.name, { opacity: progress }]}>
         <View style={{ width: wordmarkWidth, height: (LOGO_HEIGHT - WORDMARK_TOP) * scale, overflow: 'hidden' }}>
@@ -70,8 +70,8 @@ export default function StartupArtwork({ colors, onNameVisible }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
-  mark: { width: STARTUP_MARK_SIZE, height: STARTUP_MARK_SIZE },
+  screen: { position: 'absolute', top: 0, left: 0 },
+  mark: { position: 'absolute', width: STARTUP_MARK_SIZE, height: STARTUP_MARK_SIZE },
   animatedMark: { position: 'absolute', top: 0, left: 0 },
   name: { position: 'absolute', top: STARTUP_MARK_SIZE * 0.70, alignSelf: 'center', alignItems: 'center' },
   label: { marginTop: 12, fontSize: 14 },
