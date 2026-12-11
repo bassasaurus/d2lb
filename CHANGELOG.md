@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.34.0](https://github.com/bassasaurus/d2lb/compare/v0.33.2...v0.34.0) (2026-12-11)
+
+
+### Features
+
+* show update popup with persistent drawer download link ([#193](https://github.com/bassasaurus/d2lb/issues/193)) ([9a5c2b3](https://github.com/bassasaurus/d2lb/commit/9a5c2b34ee0cfdb2ae9af82c0d5c4d0375504c26))
+
 ## [0.33.2](https://github.com/bassasaurus/d2lb/compare/v0.33.1...v0.33.2) (2026-12-11)
 
 
