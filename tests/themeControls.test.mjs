@@ -50,7 +50,7 @@ for (const platform of ['ios', 'android']) {
       const link = Button({ title: 'Privacy Policy', variant: 'link' });
       assert.equal(link.props.accessibilityRole, 'link');
       assert.equal(label(link).props.style[1].color, colors.selectionText);
-      assert.equal(label(Button({ title: 'Saved', disabled: true })).props.style[1].color, colors.actionDisabled);
+      assert.equal(label(Button({ title: 'Saved', state: 'saved', disabled: true })).props.style[1].color, colors.actionDisabled);
       const Field = loadJsxModule(new URL('../app/components/FieldValueButton.js', import.meta.url), {
         'react-native': native, './AppText': 'AppText',
         '../theme/ThemeProvider': { useAppTheme: () => ({ colors }) },
@@ -86,7 +86,9 @@ for (const platform of ['ios', 'android']) {
           'react-native': { Pressable: 'Pressable', Text: 'Text', Platform: { OS: platform }, StyleSheet: { create: value => value, absoluteFill: {} } },
           './GlassSurface': 'GlassSurface', '../theme/ThemeProvider': { useAppTheme: () => ({ colors }) },
         });
-        const tree = Button({ title: 'Saved', disabled: true });
+        const tree = Button({ title: 'Saved', state: 'saved', disabled: true });
+        const renamed = Button({ title: 'Already Stored', state: 'saved', disabled: true });
+        const ordinary = Button({ title: 'Saved', state: 'idle', disabled: true });
         const expected = scheme === 'dark' ? '#343b45' : '#e2e5e9';
         assert.equal(tree.props.accessibilityState.disabled, true);
         assert.equal(nodes(tree).find(node => node.type === 'Text').props.style[1].color, colors.actionDisabled);
@@ -94,7 +96,13 @@ for (const platform of ['ios', 'android']) {
           const glass = nodes(tree).find(node => node.type === 'GlassSurface');
           assert.equal(glass.props.tintColor, expected);
           assert.equal(glass.props.fallbackColor, expected);
-        } else assert.equal(tree.props.style({ pressed: false })[1].backgroundColor, expected);
+          assert.equal(nodes(renamed).find(node=>node.type==='GlassSurface').props.tintColor,expected);
+          assert.notEqual(nodes(ordinary).find(node=>node.type==='GlassSurface').props.tintColor,expected);
+        } else {
+          assert.equal(tree.props.style({pressed:false})[1].backgroundColor,expected);
+          assert.equal(renamed.props.style({pressed:false})[1].backgroundColor,expected);
+          assert.notEqual(ordinary.props.style({pressed:false})[1].backgroundColor,expected);
+        }
       }
     }
   });

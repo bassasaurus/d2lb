@@ -6,7 +6,8 @@ import NetInfo from '@react-native-community/netinfo';
 import { canAttemptApiSync, subscribeAutoSync } from '../api/autoSync.mjs';
 import api from '../api/axiosConfig';
 import { logbookPendingCount } from '../api/logbookRefresh.mjs';
-import syncFlightData, { LAST_SUCCESSFUL_SYNC } from '../api/syncFlightData';
+import { LAST_SUCCESSFUL_SYNC } from '../api/syncFlightData';
+import {requestLogbookSync} from '../api/requestSync';
 import Text from '../components/AppText';
 import Card from '../components/Card';
 import { reviewRecord } from '../components/RecordIssue';
@@ -64,7 +65,7 @@ export default function SyncSettings({ navigation }) {
         setRetryMessage('You’re offline. Reconnect to sync your changes.');
         return;
       }
-      await syncFlightData({ retry: true });
+      await requestLogbookSync({ retry: true });
     } catch {
       setRetryMessage('Sync couldn’t finish. Your changes are saved on this device.');
     } finally {

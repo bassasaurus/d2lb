@@ -1,8 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
-import AppText from '../AppText';
 import Text from '../AppText';
-import AppTextInput from '../AppTextInput';
+import FormField from '../FormField';
+import FormSection from '../FormSection';
 import Checkbox from '../Checkbox';
 
 import { FLIGHT_ROLES, PRIMARY_FLIGHT_ROLES, hasRequiredFlightRole, toggleFlightRole, isFlightRoleDisabled } from '../../forms/flightRoles.mjs';
@@ -10,10 +10,9 @@ import { hasRequiredSoloLandings } from '../../forms/landingRequirements.mjs';
 
 const ROLE_GRID_ORDER = ['pilot_in_command', 'second_in_command', 'instructor', 'solo', 'dual'];
 
-export default function ExperienceFields({ values, errors, setValues, setFieldValue, styles, theme: STYLES, fontScale, roleColumns, onRoleLayout }) {
+export default function ExperienceFields({ values, errors, setValues, setFieldValue, styles, fontScale, roleColumns, onRoleLayout }) {
   const setRoleWidth = onRoleLayout;
-  return <><View style={[styles.approachesSection, styles.legendSection, { marginTop: 6, paddingTop: 10 * fontScale }, !hasRequiredFlightRole(values) && { borderColor: STYLES.danger }]}>
-  <AppText size={14} weight="600" style={[styles.sectionLegend, { top: -10 * fontScale }]}>Role</AppText>
+  return <><FormSection legend="Role" invalid={!hasRequiredFlightRole(values)} style={{ marginTop: 6, paddingTop: 10 * fontScale }}>
   <View style={[styles.roleGrid, { marginTop: 0, rowGap: 0 }]}
     onLayout={event => setRoleWidth(event.nativeEvent.layout.width)}>
     {FLIGHT_ROLES.filter(([field]) => PRIMARY_FLIGHT_ROLES.includes(field))
@@ -24,19 +23,15 @@ export default function ExperienceFields({ values, errors, setValues, setFieldVa
     </View>)}
   </View>
   {!hasRequiredFlightRole(values) && <Text style={styles.errors}>Required</Text>}
-</View>
+</FormSection>
 {!hasRequiredSoloLandings(values) && <Text style={styles.errors} accessibilityLiveRegion="polite">
   Enter Day or Night landings for Solo.
 </Text>}
 <View testID="flight-landings-row" style={{flexDirection:'row',alignItems:'flex-start',gap:10,marginTop:8}}>
-  <View style={{flex:1,minWidth:0,paddingTop:0}}>
-    <AppTextInput testID="flight-landings-day" accessibilityLabel="Day Landings" placeholder="#" keyboardType="number-pad"
+  <FormField style={{flex:1,minWidth:0,paddingTop:0}} label="Day Landings" error={errors.landings_day} errorStyle={styles.errors}
+      testID="flight-landings-day" accessibilityLabel="Day Landings" placeholder="#" keyboardType="number-pad"
       value={String(values.landings_day ?? '')} isValid={!errors.landings_day && hasRequiredSoloLandings(values)}
       onChangeText={value => setFieldValue('landings_day',value)} />
-    <AppText>Day Landings</AppText>
-    {!!errors.landings_day && <Text style={styles.errors}>{errors.landings_day}</Text>}
-
-  </View>
 
 </View>
 </>;

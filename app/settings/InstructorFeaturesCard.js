@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import SaveButton from '../components/SaveButton';
 import { useIsFocused } from '@react-navigation/native';
 import { Pressable, View, DeviceEventEmitter } from 'react-native';
 import Card from '../components/Card';
@@ -115,7 +116,7 @@ export default function InstructorFeaturesCard() {
       </View>}
       </>}
       {!!message && <Text color={colors.danger} accessibilityLiveRegion="polite">{message}</Text>}
-      <PlatformActionButton style={{ marginTop: 12 }} title={busy ? 'Saving…' : changed ? 'Save' : 'Saved'} disabled={busy || !changed || Boolean(error) || attestationMissing} onPress={save} />
+      <SaveButton style={{ marginTop: 12 }} changed={changed} busy={busy} disabled={Boolean(error) || attestationMissing} onPress={save} />
     </>}
   </Card>;
 }

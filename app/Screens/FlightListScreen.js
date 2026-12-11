@@ -1,3 +1,4 @@
+import {flightRouteParams} from '../flights/flightRecord.mjs';
 import InitialLogbookProgress from '../components/InitialLogbookProgress';
 import useFlightLessonStatus from '../api/useFlightLessonStatus';
 import { CARD_RADIUS } from '../theme/layout.mjs';
@@ -20,13 +21,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import { useCardAnimation } from "@react-navigation/stack";
 import { useAppTheme } from '../theme/ThemeProvider';
-import syncFlightData from "../api/syncFlightData";
+import {requestLogbookSync} from '../api/requestSync';
 import LogbookReminders from '../components/LogbookReminders';
 import FlightItem from "../components/FlightItem";
 import { FloatingCreateAction, LogbookHeader, useCreateActionClearance } from '../components/PlatformChrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
-import AppContext from "../components/AppContext";
 import { Text, AppState } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
 import * as Network from 'expo-network';
@@ -165,7 +165,7 @@ const FlightListScreen = ({ navigation, route }) => {
           if (canAttemptApiSync(network, api.defaults.baseURL)) {
             if (needsRefresh) {
               if (active) setInitialProgress({ label: 'Syncing Aircraft and Registrations' });
-              scope = await syncFlightData();
+              scope = await requestLogbookSync();
               if (active) setInitialProgress({ label: 'Downloading' });
               await refreshFlightCache(scope, { onProgress: progress => {
                 if (active) setInitialProgress({ label: 'Downloading', ...progress });
@@ -220,14 +220,6 @@ const FlightListScreen = ({ navigation, route }) => {
     };
     load();
     refreshRef.current = load;
-    const retryTimer = setInterval(async () => {
-      if (AppState.currentState !== 'active') return;
-      try {
-        const store = await flightStore();
-        const scope = await flightScope();
-        if (await logbookRetryableCount(store, [scope, aircraftScope(scope), tailnumberScope(scope)])) load();
-      } catch (error) { /* A foreground refresh will display storage errors. */ }
-    }, 30000);
     const foreground = AppState.addEventListener('change', state => {
       if (state === 'active') load();
     });
@@ -255,7 +247,6 @@ const FlightListScreen = ({ navigation, route }) => {
       setWindowNotice(false);
       refreshRef.current = null;
       foreground.remove();
-      clearInterval(retryTimer);
       unsubscribe();
       stopAutoSync();
     };
@@ -357,7 +348,7 @@ const FlightRow = React.memo(function FlightRow({ item, navigation, style, syncE
         style={style}
         onPress={() => item.is_draft ? navigation.navigate("FlightCreate") : item.needs_attention
           ? reviewRecord(navigation, "flight", item)
-          : navigation.navigate("FlightDetail", { item })}
+          : navigation.navigate("FlightDetail", flightRouteParams(item))}
       >
         <FlightItem item={item} navigation={navigation} scope={scope}
           syncEvent={syncEvent}

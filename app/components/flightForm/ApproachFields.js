@@ -1,6 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {Modal, Pressable} from 'react-native';
 import AppTextInput from '../AppTextInput';
+import FormField from '../FormField';
+import FormSection from '../FormSection';
 import PlatformActionButton from '../PlatformActionButton';
 import FieldValueButton from '../FieldValueButton';
 import {approachAirports, clearApproachRow} from '../../forms/approachLocations.mjs';
@@ -8,8 +10,10 @@ import { View, TouchableOpacity } from 'react-native';
 import AppText from '../AppText';
 import ApproachPicker from '../ApproachPicker';
 import Checkbox from '../Checkbox';
+import {useAppTheme} from '../../theme/ThemeProvider';
 
-export default function ApproachFields({ values, errors, setFieldValue, formCount, setFormCount, styles, theme, fontScale }) {
+export default function ApproachFields({ values, errors, setFieldValue, formCount, setFormCount, fontScale }) {
+  const {colors: theme} = useAppTheme();
   const [airportRow,setAirportRow]=useState(null);
   const airports=approachAirports(values.route);
   useEffect(()=>{
@@ -18,8 +22,7 @@ export default function ApproachFields({ values, errors, setFieldValue, formCoun
       if(row.airport && !allowed.includes(row.airport))setFieldValue(`approaches[${index}].airport`,'');
     });
   },[values.route,values.approaches,setFieldValue]);
-  return <View style={[styles.approachesSection, styles.legendSection, { paddingTop: 14 * fontScale }]}>
-    <AppText size={14} weight="600" style={[styles.sectionLegend, { top: -10 * fontScale }]}>Approaches</AppText>
+  return <FormSection legend="Approaches" style={{ paddingTop: 14 * fontScale }}>
 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 8 }}>
                   <Checkbox
                     label="Holding"
@@ -77,13 +80,11 @@ export default function ApproachFields({ values, errors, setFieldValue, formCoun
       {[
         ['instrument', 'Actual Instrument'],
         ['simulated_instrument', 'Simulated Instrument'],
-      ].map(([field, label]) => <View key={field} style={{flex: 1, minWidth: 0}}>
-        <AppTextInput testID={`flight-${field}`} accessibilityLabel={label} placeholder="##.#" keyboardType="decimal-pad" autoCorrect={false}
+      ].map(([field, label]) => <FormField key={field} style={{flex: 1, minWidth: 0}}
+          label={label} error={errors[field]}
+          testID={`flight-${field}`} accessibilityLabel={label} placeholder="##.#" keyboardType="decimal-pad" autoCorrect={false}
           clearButtonMode="while-editing" value={String(values[field] ?? '')} isValid={!errors[field]}
-          onChangeText={value => setFieldValue(field, value)} />
-        <AppText>{label}</AppText>
-        {!!errors[field] && <AppText style={styles.errors}>{errors[field]}</AppText>}
-      </View>)}
+          onChangeText={value => setFieldValue(field, value)} />)}
     </View>
-  </View>;
+  </FormSection>;
 }

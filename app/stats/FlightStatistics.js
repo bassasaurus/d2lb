@@ -1,3 +1,4 @@
+import {flightRouteParams} from '../flights/flightRecord.mjs';
 import React, {useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Linking, Modal, Pressable, ScrollView, View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
@@ -54,7 +55,7 @@ export default function FlightStatistics({navigation,refreshToken}) {
   const openFlight=async(flightId)=>{
     if(opening)return;setOpening(true);setError('');
     try {const client=await lessonApi(),item=await client.progressFlight(flightId);
-      if(active.current && await client.current())navigation.navigate('StatsFlightDetail',{item,statsPreview:true});
+      if(active.current && await client.current())navigation.navigate('StatsFlightDetail',{...flightRouteParams(item),statsPreview:true});
     } catch {if(active.current)setError('Could Not Open This Flight. Retry When Connected.');}
     finally {if(active.current)setOpening(false);}
   };

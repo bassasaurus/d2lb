@@ -268,3 +268,19 @@ no controls. Other devices use accessible button labels only.
 iOS runs capture the Mac/simulator's expected calendar day before Django sets
 its subprocess timezone to UTC. Checkpoints compare the exact expected date,
 including evening runs when the UTC calendar day is already tomorrow.
+
+## Mobile refactor regression
+
+`--scenario ios-refactor-workflows` adds a focused integration check for the
+shared controls, extracted flight hooks, split contexts and coordinated sync.
+It saves an incomplete draft, restarts without clearing data, resumes and saves
+it, requests and signs a flight lesson, checks the flight lock, switches between
+two synthetic accounts and verifies that the first account's unfinished draft
+is still recoverable. It captures light/dark forms and the largest iOS text size.
+Server checkpoints verify the same flight ID, one sync receipt, one invitation
+and one signed lesson. Test credentials and signed content are synthetic.
+
+Like the existing runner scenarios, the initial sign-in flow resets Expo Go and
+its keychain. **Use only a separate simulator named `D2LB_iOS_Screen_Tests`, never
+the everyday simulator.** The runner rejects other device names. Existing user
+simulators, app storage and normal development servers must remain untouched.

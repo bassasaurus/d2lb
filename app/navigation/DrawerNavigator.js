@@ -17,7 +17,7 @@ import {lessonApi} from '../lessons/lessonApi';
 import { withScrollOverflow } from '../components/OverflowLists';
 import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import { useAppTheme } from '../theme/ThemeProvider';
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Alert, View, Pressable, DeviceEventEmitter, AppState } from "react-native";
 import { flightScope, flightStore } from "../storage/flights";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -43,7 +43,7 @@ import SyncReviewStackNavigator from "./SyncReviewStackNavigator";
 import AircraftStackNavigator from "./AircraftStackNavigator";
 import { aircraftScope } from "../storage/aircraft";
 import FlightStackNavigator from "./FlightStackNavigator";
-import AppContext from "../components/AppContext";
+import {useAuthSession, useFormGuards, useTrainingNotifications} from '../context/AppProviders';
 
 const OverflowDrawerContentScrollView = withScrollOverflow(DrawerContentScrollView);
 
@@ -79,7 +79,9 @@ const Root = createStackNavigator();
 function DrawerNavigator({ navigation }) {
   const { colors, navigationTheme } = useAppTheme();
   const platformHeader = usePlatformHeaderOptions();
-  const Context = useContext(AppContext);
+  const auth = useAuthSession();
+  const formGuards = useFormGuards();
+  const trainingPush = useTrainingNotifications();
   const [instructorEnabled,setInstructorEnabled]=useState(false);
   useEffect(()=>{
     let live=true,generation=0;
@@ -90,11 +92,11 @@ function DrawerNavigator({ navigation }) {
       }catch{/* Keep the last confirmed availability during a connection interruption. */}
     };
     setInstructorEnabled(false);
-    if(Context.isSignedInValue)refresh();
+    if(auth.isSignedIn)refresh();
     const settings=DeviceEventEmitter.addListener('instructor-settings-updated',refresh);
-    const app=AppState.addEventListener('change',state=>{if(state==='active' && Context.isSignedInValue)refresh();});
+    const app=AppState.addEventListener('change',state=>{if(state==='active' && auth.isSignedIn)refresh();});
     return()=>{live=false;settings.remove();app.remove();};
-  },[Context.isSignedInValue]);
+  },[auth.isSignedIn, auth.version]);
   const version = formatAppVersion({
     projectVersion: Constants.expoConfig?.version,
     nativeVersion: Application.nativeApplicationVersion,
@@ -151,12 +153,12 @@ function DrawerNavigator({ navigation }) {
             accessibilityLabel="Logout"
             onPress={async () => {
               const logout = async () => {
-                const forms = [...Context.formGuards.current.values()].map(read => read());
+                const forms = [...formGuards.current.values()].map(read => read());
                 await Promise.all(forms.map(form => form.flushDraft?.()));
-                await Context.signOut();
+                await auth.signOut();
               };
               try {
-                const forms = [...Context.formGuards.current.values()].map(read => read());
+                const forms = [...formGuards.current.values()].map(read => read());
                 if (forms.some(form => form.saving)) {
                   Alert.alert("Saving changes", "Please wait until this save finishes.");
                   return;
@@ -213,9 +215,9 @@ function DrawerNavigator({ navigation }) {
     );
   }
 
-  if (Context.isSignedInValue) {
+  if (auth.isSignedIn) {
     return (
-      <NavigationContainer ref={trainingPushNavigation} onReady={Context.trainingPush.onNavigationReady} theme={navigationTheme} onStateChange={recordScreen}>
+      <NavigationContainer ref={trainingPushNavigation} onReady={trainingPush.onNavigationReady} theme={navigationTheme} onStateChange={recordScreen}>
         <Root.Navigator screenOptions={{ ...platformHeader, headerShown: false, headerTitle: AppHeaderTitle }}>
           <Root.Screen name="MainDrawer">
             {() => <Drawer.Navigator screenOptions={{ ...platformHeader, headerTitle: AppHeaderTitle, headerLeft: () => <NavigationMenuButton /> }} drawerContent={(props) => <LogoutContent {...props} />}>

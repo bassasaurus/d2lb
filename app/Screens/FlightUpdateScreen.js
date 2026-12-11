@@ -1,39 +1,31 @@
-import { flightHasSignedLesson, flightLessonPending } from '../forms/flightIndex.mjs';
+import React, {useMemo} from 'react';
+import {useNavigation} from '@react-navigation/native';
+import {flightHasSignedLesson, flightLessonPending} from '../forms/flightIndex.mjs';
 import AppText from '../components/AppText';
 import Card from '../components/Card';
 import LessonLock from '../components/LessonLock';
-import React, { useContext } from "react";
-import { Alert } from "react-native";
-import FlightForm from "../components/FlightForm";
-import { saveLocalFlight } from "../storage/flights";
-import AppContext from "../components/AppContext";
+import FlightForm from '../components/FlightForm';
+import useFlightLessonStatus from '../api/useFlightLessonStatus';
+import {saveLocalFlight} from '../storage/flights';
+import {flightInitialValues, flightRouteIdentity, flightRouteParams, requireEditableFlight} from '../flights/flightRecord.mjs';
+import useFlightRecord from '../flights/useFlightRecord';
+import FlightRecordStatus from '../flights/FlightRecordStatus';
 
-import { useNavigation } from "@react-navigation/native";
-
-function FlightUpdateScreen({ route }) {
-  const apiData = JSON.parse(JSON.stringify(route.params.item));
-
-  const Context = useContext(AppContext);
+export default function FlightUpdateScreen({route}) {
   const navigation = useNavigation();
-
-  Object.keys(apiData).forEach(function (key) {
-    if (apiData[key] === null && key !== 'legacy_operating_rules') {
-      apiData[key] = "";
-    }
-    while (apiData.approaches.length < 4) {
-      apiData.approaches.push({ approach_type: "", number: "" });
-    }
-  });
-
-  const update = data => saveLocalFlight(data);
-
-  if (flightHasSignedLesson(route.params.item)) return <Card>
+  const {flight, error, refresh, readCurrent} = useFlightRecord(flightRouteIdentity(route.params));
+  useFlightLessonStatus({flightId: flight?.id, enabled: Boolean(flight?.id), onChange: refresh});
+  const initialValues = useMemo(() => flight ? flightInitialValues(flight) : null, [flight]);
+  if (!flight) return <FlightRecordStatus error={error} onRetry={refresh} />;
+  if (flightHasSignedLesson(flight)) return <Card>
     <LessonLock size={18} /><AppText>This Flight Has Signed Lesson Details and Cannot Be Edited.</AppText>
   </Card>;
-  if (flightLessonPending(route.params.item)) return <Card>
-    <AppText>Awaiting Instructor Signature.</AppText>
-  </Card>;
-  return <FlightForm method={update} initialValues={apiData} onEnterLessonDetails={item => navigation.replace('LessonDetails', {localId:item.local_id,startNew:true})} onSaved={item => navigation.popTo("FlightDetail", { item })}></FlightForm>;
+  if (flightLessonPending(flight)) return <Card><AppText>Awaiting Instructor Signature.</AppText></Card>;
+  return <FlightForm onSave={async values => {
+      const current = await readCurrent();
+      requireEditableFlight(current.record);
+      return saveLocalFlight(values, {expectedScope: current.scope});
+    }} initialValues={initialValues}
+    onEnterLessonDetails={item => navigation.replace('LessonDetails', {localId: item.local_id, startNew: true})}
+    onSaved={item => navigation.popTo('FlightDetail', flightRouteParams(item))} />;
 }
-
-export default FlightUpdateScreen;

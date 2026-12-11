@@ -3,6 +3,9 @@ import { View, Pressable, useWindowDimensions } from 'react-native';
 import AppText from './AppText';
 import { useAppTheme } from '../theme/ThemeProvider';
 
+/** @param {{onPress: () => void, isChecked: boolean, label?: string, disabled?: boolean,
+ * multiline?: boolean, isValid?: boolean, labelSize?: number,
+ * role?: import('react-native').AccessibilityRole}} props */
 export default function Checkbox({ onPress, isChecked, label, disabled = false, multiline = false, isValid = true, labelSize, role = "checkbox" }) {
   const { colors } = useAppTheme();
   const {fontScale}=useWindowDimensions();

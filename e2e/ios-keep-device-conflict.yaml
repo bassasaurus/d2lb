@@ -33,15 +33,14 @@ name: Keep the device version after an iPhone sync conflict
     file: checkpoint.js
     env:
       STEP: kept-device
-- tapOn: Show navigation menu
+- tapOn: Open navigation menu
 - tapOn: '^Logbook$'
 - tapOn: '.*KAUS-KDFW.*'
 - assertVisible: '^2\.3$'
 - assertNotVisible: '^3\.4$'
 - assertNotVisible: Update needed
 - takeScreenshot: ios-kept-device-flight
-- tapOn:
-    id: flight-detail-back
+- tapOn: Back to Logbook
 - tapOn:
     id: logbook-menu
 - tapOn: '^Settings$'

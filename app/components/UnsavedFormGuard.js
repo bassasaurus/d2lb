@@ -1,8 +1,8 @@
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
 import { useNavigation, usePreventRemove, useRoute } from '@react-navigation/native';
 import { useFormikContext } from 'formik';
-import AppContext from './AppContext';
+import {useFormGuards} from '../context/AppProviders';
 
 // Navigation keeps forms mounted when opening a related create screen. Only
 // removing the form (Back, swipe, reset) requires a discard decision.
@@ -10,7 +10,7 @@ export default function UnsavedFormGuard({ savedNavigation, draftHandle }) {
   const { dirty, isSubmitting } = useFormikContext();
   const navigation = useNavigation();
   const route = useRoute();
-  const { formGuards } = useContext(AppContext);
+  const formGuards = useFormGuards();
   const prompting = useRef(false);
   const state = useRef();
   state.current = { dirty, isSubmitting, savedNavigation, draftHandle };

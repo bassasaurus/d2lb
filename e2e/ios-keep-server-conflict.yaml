@@ -30,7 +30,7 @@ name: Keep Django's version after an iPhone sync conflict
     visible: 'Pending changes: 0'
     timeout: 30000
 - assertNotVisible: Review sync issue
-- tapOn: Show navigation menu
+- tapOn: Open navigation menu
 - tapOn: '^Logbook$'
 - tapOn: '.*KAUS-KDFW.*'
 - assertVisible: '^3\.4$'

@@ -5,15 +5,16 @@ import { useAppTheme } from '../theme/ThemeProvider';
 import GlassSurface from './GlassSurface';
 import { CONTROL_SPACING } from '../theme/layout.mjs';
 
+/** @param {import('./controlTypes').AppButtonProps} props */
 export default function AppButton({
   title, onPress, accessibilityLabel, accessibilityHint, variant = 'filled', tone = 'default',
-  icon, disabled = false, testID, style,
+  icon, disabled = false, state = 'idle', testID, style,
 }) {
   const { colors } = useAppTheme();
   const ios = Platform.OS === 'ios';
   const accent = tone === 'danger' ? colors.danger : tone === 'positive' ? colors.success : variant === 'link' ? colors.selectionText : colors.actionText;
   const filled = variant === 'filled';
-  const saved = disabled && title === 'Saved';
+  const saved = disabled && state === 'saved';
   const fill = saved ? colors.savedActionBackground : tone === 'positive' ? colors.actionGreen : tone === 'danger' ? colors.actionDanger
     : ios ? colors.actionBlue : colors.actionContainer;
   const labelColor = disabled ? colors.actionDisabled : filled

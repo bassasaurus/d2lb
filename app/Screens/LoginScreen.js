@@ -9,7 +9,7 @@ import { openPublicDocument } from '../settings/publicDocuments';
 import PrimaryActionButton from '../components/PrimaryActionButton';
 import FormScrollView from '../components/FormScrollView';
 import { useMemo } from 'react';
-import React, { useState, useContext, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { Alert, Platform, View, StyleSheet, Image, Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,7 +17,7 @@ import { useAppTheme } from '../theme/ThemeProvider';
 import AppTextInput from "../components/AppTextInput";
 import api from "../api/axiosConfig";
 import { session } from "../auth/session";
-import AppContext from "../components/AppContext";
+import {useActivity, useAuthSession} from '../context/AppProviders';
 import ActivityModal from "../components/ActivityModal";
 import { Formik } from "formik";
 import * as yup from "yup";
@@ -27,7 +27,8 @@ function LoginScreen() {
   const { styles: STYLES, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   const [passwordSecure, setPasswordSecure] = useState(true);
-  const Context = useContext(AppContext);
+  const activity = useActivity();
+  const auth = useAuthSession();
   const signingIn = useRef(false);
   const passwordInput = useRef(null);
 
@@ -46,7 +47,7 @@ function LoginScreen() {
   const getApiToken = async (values, { setSubmitting, setFieldValue }) => {
     if (signingIn.current) return;
     signingIn.current = true;
-    Context.setActivityVisible(true);
+    activity.setVisible(true);
     try {
       const expected = session.snapshot();
       const response = await api.post('/api/token-auth/', { ...values, device: deviceMetadata() }, { skipAuth: true });
@@ -64,7 +65,7 @@ function LoginScreen() {
         : 'Could not securely save your session. Please try again.');
     } finally {
       signingIn.current = false;
-      Context.setActivityVisible(false);
+      activity.setVisible(false);
       setSubmitting(false);
     }
   };
@@ -88,7 +89,7 @@ function LoginScreen() {
               </View>
             </View>
             <Card compact style={styles.card}>
-              {Context.sessionReason === 'expired' && <AppText>Your session is no longer valid. Sign in again. Your saved offline changes are still on this device.</AppText>}
+              {auth.reason === 'expired' && <AppText>Your session is no longer valid. Sign in again. Your saved offline changes are still on this device.</AppText>}
               <Formik
                 validateOnMount={false}
                 initialValues={initialValues}
@@ -168,7 +169,7 @@ function LoginScreen() {
               <PlatformActionButton title="Privacy" variant="link" onPress={() => openPublicDocument('privacy', isDark)} />
             </View>
             <ActivityModal
-              visible={Context.activityVisibleValue}
+              visible={activity.visible}
             ></ActivityModal>
           </View>
         </FormScrollView>

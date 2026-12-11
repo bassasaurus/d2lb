@@ -1,3 +1,4 @@
+import SaveButton from '../components/SaveButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import Card from '../components/Card';
@@ -64,8 +65,7 @@ export default function PilotCertificateCard() {
         onChangeText={text=>{setValue(certificateInput(text));setMessage('');}} />
       <Text size={12} color={colors.muted} style={{lineHeight:15,marginTop:3}}>Stored as Encrypted Data.{'\n'}Prefills Endorsements You Request for Yourself.</Text>
       {!!message && <Text color={colors.danger} accessibilityLiveRegion="polite">{message}</Text>}
-      <PlatformActionButton style={{marginTop:12}} title={busy ? 'Saving…' : changed ? 'Save' : 'Saved'}
-        disabled={busy || !changed || invalid} onPress={save} />
+      <SaveButton style={{marginTop:12}} changed={changed} busy={busy} disabled={invalid} onPress={save} />
     </>}
   </Card>;
 }

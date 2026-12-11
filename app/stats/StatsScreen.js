@@ -13,7 +13,7 @@ import Card from '../components/Card';
 import Text from '../components/AppText';
 import { useAppTheme } from '../theme/ThemeProvider';
 import api from '../api/axiosConfig';
-import syncFlightData from '../api/syncFlightData';
+import {requestLogbookSync} from '../api/requestSync';
 import SyncStatusNotice from '../components/SyncStatusNotice';
 import { refreshStats } from './statsRefresh.mjs';
 import { monitoring } from '../monitoring';
@@ -111,7 +111,7 @@ export default function StatsScreen({navigation}) {
         }
         if (cached && await current()) setSnapshot(cached);
         const result = await refreshStats({ store, scope, referenceScopes: value => [aircraftScope(value), tailnumberScope(value)],
-          cached, sync: syncFlightData, validate: validateSummary, reportFailure: monitoring.report, isCurrent: current, onPhase: phase,
+          cached, sync: requestLogbookSync, validate: validateSummary, reportFailure: monitoring.report, isCurrent: current, onPhase: phase,
           fetchSnapshot: async () => (await api.get('/api/mobile/stats/', { signal: controller.signal })).data });
         if (!result || !await current()) return;
         setSnapshot(result.snapshot);

@@ -1,5 +1,6 @@
 import {signatureDrawingValid} from './offlineSigningStore.mjs';
-import {offlineSigning,signingQueued,syncOfflineSignatures} from './offlineSigning';
+import {offlineSigning,signingQueued} from './offlineSigning';
+import {requestSignatureSync} from '../api/requestSync';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {View,DeviceEventEmitter,useWindowDimensions} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
@@ -68,7 +69,7 @@ export default function InstructorSignScreen({route,navigation}) {
   };
   return <FormKeyboardAvoidingView style={{flex:1,backgroundColor:colors.background}}><ScrollView scrollEnabled={!drawing} style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:12}}>
     <Card>{queued?<><EndorsementTitle>{queued.review.title}</EndorsementTitle><Text>{queued.message}</Text>
-      <PlatformActionButton title={busy?'Syncing…':'Retry Sync'} disabled={busy} onPress={async()=>{setBusy(true);try{await syncOfflineSignatures();setRetry(value=>value+1);}catch{setMessage('Still Pending Sync. Retry When Connected.');}finally{setBusy(false);}}} />
+      <PlatformActionButton title={busy?'Syncing…':'Retry Sync'} disabled={busy} onPress={async()=>{setBusy(true);try{await requestSignatureSync();setRetry(value=>value+1);}catch{setMessage('Still Pending Sync. Retry When Connected.');}finally{setBusy(false);}}} />
       {queued.state==='review' && <PlatformActionButton title="Discard Saved Signature and Review Again" variant="text" destructive onPress={async()=>{try{await savedStore.current.forget(id);setQueued(null);setRetry(value=>value+1);}catch{setMessage('Could Not Clear the Saved Signature. Please Retry.');}}} />}</>:!review?<Text>{message || 'Loading…'}</Text>:review.needs_instructor_details?<InstructorCredentials fields={review.fields} onSubmit={async(fields)=>{await client.current.completeInstructorDetails(id,fields);setRetry(value=>value+1);}} />:<>
       <EndorsementTitle size={20}>{review.title}</EndorsementTitle><Text color={colors.muted}>{review.designator}</Text>
       <Text style={{marginVertical:12}}>{review.body}</Text><Text>{review.credentials}</Text>

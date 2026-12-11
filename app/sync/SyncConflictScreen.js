@@ -1,4 +1,5 @@
-import React, { useCallback, useContext, useRef, useState } from 'react';
+import {flightRouteParams} from '../flights/flightRecord.mjs';
+import React, { useCallback, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { ScrollView } from '../components/OverflowLists';
@@ -10,14 +11,14 @@ import { reviewAccess } from './reviewAccess';
 import { recordTitle } from './comparison.mjs';
 import { isValidationIssue, validationMessages } from './issuePresentation.mjs';
 import VersionComparison from './VersionComparison';
-import syncFlightData from '../api/syncFlightData';
+import {requestLogbookSync} from '../api/requestSync';
 import { useAppTheme } from '../theme/ThemeProvider';
-import AppContext from '../components/AppContext';
+import {useFormGuards} from '../context/AppProviders';
 
 export default function SyncConflictScreen({ route, navigation }) {
   const { colors } = useAppTheme();
   const { kind, localId } = route.params;
-  const { formGuards } = useContext(AppContext);
+  const formGuards = useFormGuards();
   const [item, setItem] = useState(null);
   const [fresh, setFresh] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -78,7 +79,7 @@ export default function SyncConflictScreen({ route, navigation }) {
       }
       await access.store.resolveReview(access.scope, localId, item.generation, choice, item.server_record?.revision || null);
       navigation.goBack();
-      syncFlightData().catch(() => {});
+      requestLogbookSync().catch(() => {});
     } catch (error) { Alert.alert('Record not changed', error.message || 'Reload the comparison and try again.'); }
     finally { setBusy(false); }
   };
@@ -87,7 +88,7 @@ export default function SyncConflictScreen({ route, navigation }) {
   ]);
   const edit = () => navigation.getParent()?.popTo('MainDrawer', {
     screen: kind === 'flight' ? 'Logbook' : 'Aircraft',
-    params: { screen: item?._default_preference ? 'AircraftList' : kind === 'aircraft' ? 'AircraftForm' : kind === 'tailnumber' ? 'TailnumberUpdate' : 'FlightUpdate', params: { item }, initial: false },
+    params: { screen: item?._default_preference ? 'AircraftList' : kind === 'aircraft' ? 'AircraftForm' : kind === 'tailnumber' ? 'TailnumberUpdate' : 'FlightUpdate', params: kind === 'flight' ? flightRouteParams(item) : {item}, initial: false },
   });
   const duplicate = kind === 'flight' && item?.response?.code === 'possible_duplicate';
   const validation = isValidationIssue(item?.response);

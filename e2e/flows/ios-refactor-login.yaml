@@ -1,0 +1,19 @@
+appId: host.exp.Exponent
+name: Sign in without resetting offline storage
+---
+- extendedWaitUntil:
+    visible:
+      id: login-email
+    timeout: 30000
+- tapOn:
+    id: login-email
+- inputText: ${LOGIN_EMAIL}
+- pressKey: Enter
+- inputText: Disposable-screen-test-42
+- pressKey: Enter
+- tapOn:
+    id: login-submit
+- runFlow: ios-dismiss-save-login.yaml
+- extendedWaitUntil:
+    visible: New Flight
+    timeout: 30000

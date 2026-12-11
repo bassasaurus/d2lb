@@ -4,7 +4,9 @@ import { flightIndex, flightHasSignedLesson, flightLessonPending } from '../form
 import useFlightLessonStatus from '../api/useFlightLessonStatus';
 import RecordIssue from '../components/RecordIssue';
 import RecordSyncIndicator from '../components/RecordSyncIndicator';
-import { useFocusEffect } from '@react-navigation/native';
+import useFlightRecord from '../flights/useFlightRecord';
+import FlightRecordStatus from '../flights/FlightRecordStatus';
+import {flightRouteIdentity, flightRouteParams} from '../flights/flightRecord.mjs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Card from '../components/Card';
 import { ScrollView } from '../components/OverflowLists';
@@ -36,32 +38,19 @@ function FlightDetailScreen({ route, navigation }) {
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   const mapRef = useRef(null);
   const deleting = useRef(false);
-  const localId = route.params.item.local_id;
-  const [scope, setScope] = useState(null);
+  const identity = flightRouteIdentity(route.params);
+  const {flight: item, scope, error, refresh} = useFlightRecord(identity);
+  const localId = item?.local_id || identity.localId;
   const [viewportHeight, setViewportHeight] = useState(0);
-  useFlightLessonStatus({ flightId: route.params.item.id, onChange: records => {
-    const current = records.find(row => row.local_id === localId);
-    if (current) navigation.setParams({ item: current });
-  } });
-  useFocusEffect(React.useCallback(() => {
-    let active = true;
-    const reload = async () => {
-      const account = await flightScope();
-      const current = (await (await flightStore()).list(account)).find(row => row.local_id === localId);
-      if (active) setScope(account);
-      if (active && current) navigation.setParams({ item: current });
-    };
-    reload().catch(() => {});
-    return () => { active = false; };
-  }, [localId, navigation]));
+  useFlightLessonStatus({flightId: item?.id, enabled: Boolean(item?.id), onChange: refresh});
 
   const [mapReady, setMapReady] = useState(false);
   const [mapSize, setMapSize] = useState({ width: 0, height: 0 });
-  const markers = (route.params.item.app_markers || []).filter(marker => validCoordinate(marker.coordinates));
-  const polylines = (route.params.item.app_polylines?.coordinates || []).filter(validCoordinate);
+  const markers = (item?.app_markers || []).filter(marker => validCoordinate(marker.coordinates));
+  const polylines = (item?.app_polylines?.coordinates || []).filter(validCoordinate);
   const fitKey = JSON.stringify(routeFitCoordinates(polylines, markers));
   const fitCoordinates = useMemo(() => JSON.parse(fitKey), [fitKey]);
-  const hasMap = !route.params.item.simulator && fitCoordinates.length > 0;
+  const hasMap = !item?.simulator && fitCoordinates.length > 0;
   useEffect(() => {
     if (!mapReady || !mapSize.width || !mapSize.height || !hasMap) return;
     let active = true;
@@ -84,7 +73,7 @@ function FlightDetailScreen({ route, navigation }) {
     try {
       const account=await flightScope();
       if (!scope || account!==scope) throw new Error('Account Changed.');
-      await (await flightStore()).remove(account, localId, route.params.item);
+      await (await flightStore()).remove(account, localId, item);
       navigation.popTo("FlightList", { deletedFlightId: localId });
     } catch (error) {
       Alert.alert("Flight not deleted", "Please try again.");
@@ -103,21 +92,22 @@ function FlightDetailScreen({ route, navigation }) {
       { text: "Cancel", style: "cancel" },
     ]);
 
+  if (!item) return <FlightRecordStatus error={error} onRetry={refresh} />;
   return (
     <View testID="flight-detail" style={styles.container}>
       <View onLayout={event => setViewportHeight(event.nativeEvent.layout.height)} style={{ flex: 1, padding: 12, gap: 8 }}>
         <Card compact>
-          <FlightHeader accentText wrapRoute index={flightIndex(route.params.item)} locked={flightHasSignedLesson(route.params.item)}
-            lessonRequired={flightLessonRequired(route.params.item)}
-            pendingSignoff={flightLessonPending(route.params.item) && !flightHasSignedLesson(route.params.item)}
-            date={route.params.item.date} type={route.params.item.aircraft_type}
-            reg={sessionIdentifier(route.params.item)} dur={route.params.item.duration}
-            route={route.params.item.route} crew={flightCrewLabel(route.params.item)} />
-          <RecordIssue item={route.params.item} kind="flight" navigation={navigation} />
-          <RecordSyncIndicator item={route.params.item} scope={scope} />
+          <FlightHeader accentText wrapRoute index={flightIndex(item)} locked={flightHasSignedLesson(item)}
+            lessonRequired={flightLessonRequired(item)}
+            pendingSignoff={flightLessonPending(item) && !flightHasSignedLesson(item)}
+            date={item.date} type={item.aircraft_type}
+            reg={sessionIdentifier(item)} dur={item.duration}
+            route={item.route} crew={flightCrewLabel(item)} />
+          <RecordIssue item={item} kind="flight" navigation={navigation} />
+          <RecordSyncIndicator item={item} scope={scope} />
         </Card>
         <ScrollView testID="flight-details-scroll" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
-          <AppearanceTextScope><DetailsPanel route={route} style={{ flexGrow: 1 }} showMileage={!hasMap} /></AppearanceTextScope>
+          <AppearanceTextScope><DetailsPanel flight={item} style={{ flexGrow: 1 }} showMileage={!hasMap} /></AppearanceTextScope>
         </ScrollView>
 
       {hasMap && <View style={[styles.mapView, { height: viewportHeight ? Math.min(250, viewportHeight * 0.4) : 250, flexShrink: 0 }]}>
@@ -161,7 +151,7 @@ function FlightDetailScreen({ route, navigation }) {
             coordinates={polylines}
           />
         </MapView>
-        <MapDistanceOverlay flight={route.params.item} width={mapSize.width} />
+        <MapDistanceOverlay flight={item} width={mapSize.width} />
       </View>
 
       }
@@ -170,12 +160,12 @@ function FlightDetailScreen({ route, navigation }) {
           <Card style={{ paddingVertical: 4 }}>
           {(route.params.progressPreview || route.params.statsPreview) ? <PlatformActionButton title={route.params.statsPreview ? 'Back to Stats' : 'Back to Certificate Progress'} variant="text"
             onPress={() => navigation.goBack()} /> : <>
-          <PlatformActionButton title={lessonEntryTitle(route.params.item)} variant="text"
+          <PlatformActionButton title={lessonEntryTitle(item)} variant="text"
             style={{ marginVertical: 0, minHeight: 44, paddingVertical: 6 }}
-            onPress={() => navigation.navigate('LessonDetails', { localId, startNew: lessonEntryTitle(route.params.item) === 'Add Lesson Details' })} />
-          <RecordActions compact recordName="flight" locked={flightHasSignedLesson(route.params.item)} pending={flightLessonPending(route.params.item)}
+            onPress={() => navigation.navigate('LessonDetails', { localId, startNew: lessonEntryTitle(item) === 'Add Lesson Details' })} />
+          <RecordActions compact recordName="flight" locked={flightHasSignedLesson(item)} pending={flightLessonPending(item)}
             onDelete={showAlert}
-            onUpdate={() => navigation.navigate("FlightUpdate", { item: route.params.item })} />
+            onUpdate={() => navigation.navigate("FlightUpdate", flightRouteParams(item))} />
           </>}
           </Card>
         </View>
