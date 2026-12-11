@@ -1,9 +1,14 @@
+import InitialLogbookProgress from '../components/InitialLogbookProgress';
+import { connectionNotice, syncConnectionFailure } from '../api/connectionNotice.mjs';
+import { canAttemptApiSync } from '../api/autoSync.mjs';
+import NetInfo from '@react-native-community/netinfo';
+import * as Network from 'expo-network';
+import api from '../api/axiosConfig';
 import { subscribeAutoSync } from '../api/autoSync.mjs';
 import RecordIssue from '../components/RecordIssue';
 import { FlatList } from '../components/OverflowLists';
-import { tailnumberScope } from '../storage/tailnumberRecords.mjs';
 import React, { useCallback, useState } from 'react';
-import { RefreshControl } from 'react-native';
+import { Platform, RefreshControl } from 'react-native';
 import Card from '../components/Card';
 import AircraftListCard from './AircraftListCard';
 import { listTailnumbers } from '../storage/tailnumbers';
@@ -11,7 +16,7 @@ import Text from '../components/AppText';
 import { useFocusEffect } from '@react-navigation/native';
 import { listAircraft, aircraftScope } from '../storage/aircraft';
 import { selectedDefaultType, aircraftWithDefault } from '../storage/flightDefaults.mjs';
-import { flightScope, flightStore } from '../storage/flights';
+import { flightScope, flightStore, tokenPartition } from '../storage/flights';
 import syncFlightData from '../api/syncFlightData';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { FloatingCreateAction, useCreateActionClearance } from '../components/PlatformChrome';
@@ -24,7 +29,8 @@ export default function AircraftListScreen({ navigation }) {
   const [tailnumberCounts, setTailnumberCounts] = useState({});
   const [deletions, setDeletions] = useState([]);
   const [defaultIssue, setDefaultIssue] = useState(null);
-  const [status, setStatus] = useState('Loading saved aircraft…');
+  const [notice, setNotice] = useState(null);
+  const [initialProgress, setInitialProgress] = useState({ label: 'Opening Your Aircraft' });
   const [refreshing, setRefreshing] = useState(false);
   const refresh = React.useRef();
   const [defaultType, setDefaultType] = useState('');
@@ -35,6 +41,14 @@ export default function AircraftListScreen({ navigation }) {
   useFocusEffect(useCallback(() => {
     let active = true;
     let running = false;
+    let noticeTimer;
+    function showConnection(connected, error = '', airplaneMode = false) {
+      if (!active) return;
+      clearTimeout(noticeTimer);
+      const next = connectionNotice(connected, error, airplaneMode);
+      setNotice(next);
+      if (next?.durationMs) noticeTimer = setTimeout(() => { if (active) setNotice(null); }, next.durationMs);
+    }
     const loadDefault = async () => {
       const version = defaultVersion.current;
       const scope = await flightScope();
@@ -54,36 +68,59 @@ export default function AircraftListScreen({ navigation }) {
       if (running) return;
       running = true;
       try {
+        const partition = await tokenPartition();
+        if (active && upload) setInitialProgress({ label: 'Opening Your Aircraft' });
         const local = await listAircraft();
         if (active) setRows(local);
         await loadDefault();
-        let offline = false;
         if (upload) {
-          try { await syncFlightData(); } catch { offline = true; }
+          let connected = false;
+          let syncError = '';
+          let airplaneMode = false;
+          try {
+            const network = await NetInfo.fetch();
+            if (canAttemptApiSync(network, api.defaults.baseURL)) {
+              if (active) setInitialProgress({ label: 'Syncing Aircraft and Registrations' });
+              await syncFlightData();
+              connected = true;
+            } else if (Platform.OS === 'android') {
+              try { airplaneMode = await Network.isAirplaneModeEnabledAsync(); } catch { /* Use Not Connected. */ }
+            }
+          } catch (error) {
+            const failure = syncConnectionFailure(error);
+            connected = failure.connected;
+            syncError = failure.error;
+          }
+          if (await tokenPartition() !== partition) return;
+          showConnection(connected, syncError, airplaneMode);
         }
+        if (await tokenPartition() !== partition) return;
         const records = await listAircraft();
         await loadDefault();
         const store = await flightStore();
         const scope = aircraftScope(await flightScope());
-        const pending = await store.pendingCount(scope) + await store.pendingCount(tailnumberScope(await flightScope()));
         const deleted = await store.deletedRecords(scope);
         if (active) {
           setRows(records);
           setDeletions(deleted.filter(row => row.needs_attention));
-          setStatus(offline || pending ? 'Saved on this device.' : '');
         }
-      } catch (error) { if (active) setStatus('Unable to load aircraft. Pull down to retry.'); }
-      finally { running = false; if (active) setRefreshing(false); }
+      } catch { showConnection(false, 'Unable to load aircraft. Pull down to retry.'); }
+      finally { running = false; if (active) { setRefreshing(false); setInitialProgress(null); } }
     };
     refresh.current = load;
     load();
-    const unsubscribe = subscribeAutoSync(event => {
+    const unsubscribe = subscribeAutoSync((event, error) => {
+      if (event === 'completed') showConnection(true);
+      if (event === 'failed' && error) {
+        const failure = syncConnectionFailure(error);
+        showConnection(failure.connected, failure.error);
+      }
       if (event === 'completed' || event === 'failed') load(false);
     });
-    return () => { active = false; unsubscribe(); refresh.current = null; setDefaultScope(null); };
+    return () => { active = false; clearTimeout(noticeTimer); unsubscribe(); refresh.current = null; setDefaultScope(null); };
   }, []));
   return <SafeAreaView edges={['left', 'right']} style={{ flex: 1, paddingHorizontal: 12, paddingTop: 12, backgroundColor: STYLES.itemBackground }}>
-    {status.trim() ? <Text style={{ paddingVertical: 12, textAlign: 'center' }} accessibilityLiveRegion="polite">{status}</Text> : null}
+    {notice ? <Text style={{ paddingVertical: 4, textAlign: 'center', color: notice.error ? STYLES.danger : STYLES.muted }} accessibilityLiveRegion="polite">{notice.message}</Text> : null}
     {defaultIssue && <Card compact style={{ marginBottom: 6 }}>
       <Text weight="600">Default aircraft</Text>
       <RecordIssue item={defaultIssue} kind="aircraft" navigation={navigation} />
@@ -92,8 +129,8 @@ export default function AircraftListScreen({ navigation }) {
       <Text>{item.aircraft_type} · Deletion requested</Text>
       <RecordIssue item={item} kind="aircraft" navigation={navigation} />
     </Card>)}
-    <FlatList contentContainerStyle={{ paddingBottom: actionClearance }} overflowIndicatorInsets={{ after: actionClearance }} data={aircraftWithDefault(rows, defaultType)} keyExtractor={item => item.local_id} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); refresh.current?.(); }} />}
-      ListEmptyComponent={<Text>No aircraft saved yet. Add an aircraft or pull down while connected.</Text>}
+    <FlatList contentContainerStyle={{ paddingBottom: actionClearance }} overflowIndicatorInsets={{ after: actionClearance }} data={aircraftWithDefault(rows, defaultType)} keyExtractor={item => item.local_id} refreshControl={<RefreshControl refreshing={refreshing} tintColor={STYLES.blue} colors={[STYLES.blue]} progressBackgroundColor={STYLES.itemBackground} onRefresh={() => { setRefreshing(true); refresh.current?.(); }} />}
+      ListEmptyComponent={initialProgress ? <InitialLogbookProgress progress={initialProgress} /> : <Text>No aircraft saved yet. Add an aircraft or pull down while connected.</Text>}
       extraData={[defaultType, defaultScope, tailnumberCounts]}
       renderItem={({ item }) => <AircraftListCard item={item} navigation={navigation}
         tailnumberCount={defaultScope ? tailnumberCounts[item.aircraft_type] || 0 : null}

@@ -8,7 +8,7 @@ const { transformSync } = require('@babel/core');
 
 // Exercise the real presentational components and their callbacks without
 // starting a native renderer. Native leaf controls are represented by names.
-export function loadJsxModule(url, modules = {}) {
+export function loadJsxModule(url, modules = {}, globals = {}) {
   const filename = fileURLToPath(url);
   const native = {View:'View',Pressable:'Pressable',TouchableOpacity:'TouchableOpacity',Modal:'Modal'};
   const module = {exports:{}};
@@ -17,7 +17,7 @@ export function loadJsxModule(url, modules = {}) {
     plugins:[require.resolve('@babel/plugin-transform-react-jsx'),require.resolve('@babel/plugin-transform-modules-commonjs')],
   }).code;
   const local = createRequire(url);
-  vm.runInNewContext(source, {module,exports:module.exports,require(name) {
+  vm.runInNewContext(source, {...globals,module,exports:module.exports,require(name) {
     if (Object.hasOwn(modules, name)) return modules[name];
     if (name === 'react-native') return native;
     if (name === 'react') return {...local(name),useEffect:()=>{},useState:initial=>[initial,()=>{}]};

@@ -50,5 +50,5 @@ export default function PrivacyPolicyScreen() {
 
 const styles = StyleSheet.create({
   error: { flex: 1, justifyContent: 'center', padding: 24 },
-  loading: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center' },
+  loading: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center' },
 });

@@ -1,10 +1,8 @@
 // Give each user-facing release a new ID and replace these highlights.
 export const updateNotes = {
-  id: 'android-update-push-and-startup-2026-12-11',
+  id: 'startup-overlay-and-aircraft-sync-2026-12-11',
   highlights: [
-    'Android notifications can link to future Google Play updates.',
-    'Day Landings and Night details are easier to compare.',
-    'The startup logo keeps its size and position.',
-    'Successful connections no longer move the flight list.',
+    'The opening animation no longer shows an extra logo at the bottom.',
+    'Aircraft stay visible while syncing, with loading and connection feedback matching the logbook.',
   ],
 };

@@ -88,7 +88,7 @@ test('startup does not animate before handoff and honors reduced motion afterwar
     const Artwork=loadJsxModule(new URL('../app/components/StartupArtwork.js',import.meta.url), {
       react:{...React,useEffect:effect=>effects.push(effect),useMemo:fn=>fn(),useRef:value=>({current:value}),useState:()=>[state++===0?ready:false,()=>{}]},
       'react-native':{AccessibilityInfo:{isReduceMotionEnabled:async()=>true},Animated:{Value,View:'AnimatedView',timing:()=>{throw Error('Reduced motion must not animate');}},
-        Image:'Image',Platform:{OS:'ios'},StyleSheet:{create:x=>x,absoluteFillObject:{}},Text:'Text',View:'View',useWindowDimensions:()=>({width:393})},
+        Image:'Image',Platform:{OS:'ios'},StyleSheet:{create:x=>x,absoluteFill:{position:'absolute',top:0,right:0,bottom:0,left:0}},Text:'Text',View:'View',useWindowDimensions:()=>({width:393,height:852})},
       'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},
       '../startup/nativeSplash':{launchScheme:'light',hideNativeSplash:async()=>{}},
       '../assets/startup-mark-light.png':'light-logo','../assets/startup-mark-dark.png':'dark-logo','../assets/D2LB_LOGO_Dark_top.png':'wordmark',
@@ -98,9 +98,35 @@ test('startup does not animate before handoff and honors reduced motion afterwar
     for(const view of rendered.filter(node=>node.type==='AnimatedView')) {
       for(const style of [view.props.style].flat())assert.equal(style?.transform,undefined);
     }
+    // Real RN no longer exports absoluteFillObject: both crossfade layers must overlay, not stack.
+    const filled=rendered.filter(node=>node.type==='AnimatedView').map(node=>Object.assign({},...[node.props.style].flat())).filter(style=>style.position==='absolute' && style.top===0 && style.right===0 && style.bottom===0 && style.left===0);
+    assert.equal(filled.length,2);
     assert.ok(rendered.some(node=>node.type==='Image' && node.props.style?.width===config.iosImageWidth));
     effects.forEach(effect=>effect());
     await Promise.resolve();
     assert.deepEqual(events,ready?[1,'opened']:[]);
+  }
+});
+
+test('startup mark stays at the window center on both platforms and short/tall displays', async () => {
+  const {loadJsxModule,nodes}=await import('./helpers/jsxModule.mjs');
+  const React=require('react');
+  for(const platform of ['ios','android']) for(const dimensions of [{width:393,height:852},{width:412,height:915},{width:320,height:568}]) {
+    const Artwork=loadJsxModule(new URL('../app/components/StartupArtwork.js',import.meta.url), {
+      react:{...React,useEffect:()=>{},useMemo:fn=>fn(),useRef:value=>({current:value}),useState:()=>[false,()=>{}]},
+      'react-native':{AccessibilityInfo:{},Animated:{Value:class {interpolate(){return 0;}},View:'AnimatedView'},
+        Image:'Image',Platform:{OS:platform},StyleSheet:{create:x=>x,absoluteFill:{position:'absolute',top:0,right:0,bottom:0,left:0}},Text:'Text',View:'View',useWindowDimensions:()=>dimensions},
+      'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},
+      '../startup/nativeSplash':{launchScheme:'light',hideNativeSplash:async()=>{}},
+      '../assets/startup-mark-light.png':'light-logo','../assets/startup-mark-dark.png':'dark-logo','../assets/D2LB_LOGO_Dark_top.png':'wordmark',
+    });
+    const tree=nodes(Artwork({colors:PALETTES.light,onNameVisible:()=>{}}));
+    const style=node=>Object.assign({},...[node.props.style].flat());
+    const screen=style(tree[0]);
+    assert.deepEqual([screen.position,screen.top,screen.left,screen.width,screen.height],['absolute',0,0,dimensions.width,dimensions.height]);
+    const mark=tree.find(node=>node.type==='View' && style(node).position==='absolute' && style(node).width===config[platform+'ImageWidth']);
+    const box=style(mark);
+    assert.equal(box.left+box.width/2,dimensions.width/2);
+    assert.equal(box.top+box.height/2,dimensions.height/2);
   }
 });
