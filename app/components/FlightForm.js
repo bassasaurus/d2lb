@@ -256,7 +256,7 @@ function FlightForm({ initialValues, method, onSaved, onEnterLessonDetails, onDr
                       accessibilityRole="radio" accessibilityState={{checked: values.launch_method === key}}
                       onPress={() => setFieldValue('launch_method', key)}
                       style={{padding: 10, borderRadius: 5, borderWidth: 1, backgroundColor: values.launch_method === key ? STYLES.selected : STYLES.surface, borderColor: values.launch_method === key ? STYLES.selectedBorder : !values.launch_method ? STYLES.danger : STYLES.grey}}>
-                      <AppText color={values.launch_method === key ? STYLES.selectedText : STYLES.black}>{label}</AppText>
+                      <AppText color={values.launch_method === key ? STYLES.selectedText : STYLES.selectionText}>{label}</AppText>
                     </Pressable>)}
                   </View>
                   {/* Show the launch requirement while other required fields are still incomplete. */}

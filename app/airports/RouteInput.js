@@ -70,6 +70,7 @@ export default function RouteInput({ onCheck }) {
         textAlign: 'left', backgroundColor: colors.surface, color: colors.text, borderColor: invalid.size || errors.route ? colors.danger : colors.border }}>
       <Text>{normalizeRoute(values.route, { editing: true }).split(/([^A-Z0-9]+)/).map((part, index) => <Text key={index} style={{ color: invalid.has(part) ? colors.danger : colors.text }}>{part}</Text>)}</Text>
     </TextInput>
+    <Text>Route</Text>
     {messages.map((message, index) => <Text key={index} style={{ color: colors.danger, fontSize: 12, marginTop: 4 }}>{message}</Text>)}
     {errors.route && !messages.length && <Text style={{ color: colors.danger, fontSize: 12 }}>{errors.route}</Text>}
     {checking && <Text style={{ color: colors.muted, fontSize: 12 }}>Checking airports…</Text>}

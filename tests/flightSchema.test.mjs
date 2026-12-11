@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareDataForValidation } from 'formik';
 import { createFlightSchema } from '../app/forms/flightSchema.mjs';
+import { clearApproachRow } from '../app/forms/approachLocations.mjs';
 
 const airplane = {aircraft_category: 'A', aircraft_type: 'B737'};
 const glider = {aircraft_category: 'GL', aircraft_type: 'ASK21', self_launch_capable: false};
@@ -157,6 +158,20 @@ test('approaches require nonzero Actual or Simulated Instrument before completed
   for (const field of ['instrument','simulated_instrument'])
     assert.deepEqual(await errors({...values,[field]:'0.1'}),{});
   assert.deepEqual(await errors(base({approaches:[{approach_type:'',number:''}]})),{});
+});
+
+test('removing the last approach permits clearing Actual Instrument on an existing flight', async () => {
+  const original=base({id:123,instrument:'0.3',approaches:[
+    {id:567,flight_object:123,approach_type:'RNP AR',number:1,airport:'MEM',runway:'02'},
+    {approach_type:'',number:''},
+  ]});
+  const cleared={...original,instrument:'',approaches:clearApproachRow(original.approaches,0)};
+  assert.deepEqual(await errors(cleared,{initialValues:original}),{});
+  assert.equal(original.approaches[0].number,1);
+  assert.equal(cleared.approaches[0].id,undefined);
+  assert.deepEqual(cleared.approaches[0],{approach_type:'',number:'',airport:'',runway:''});
+  const retained={...cleared,approaches:[original.approaches[0]]};
+  assert.ok((await errors(retained,{initialValues:original})).instrument);
 });
 
 test('partially filled approach rows immediately require instrument time', async () => {

@@ -8,6 +8,7 @@ import SnoozeStatus, { ShowNowAction } from './SnoozeStatus';
 import ReminderSection from '../components/ReminderSection';
 import useProfile from '../profile/useProfile';
 import ReminderBanner from '../components/ReminderBanner';
+import AddToCalendar from '../components/AddToCalendar';
 import { orderedReminders, reminderTone, reminderGroups, isMilestone } from './reminderPresentation.mjs';
 import MedicalCertificateCard from './MedicalCertificateCard';
 import React, { useRef, useState } from 'react';
@@ -135,18 +136,21 @@ export default function ManageRemindersScreen({ navigation, route }) {
         {isMilestone(reminder) && reminder.dismissed && <Text color={reminderTone(reminder.severity, isDark, colors, reminder.banner === false, reminder.milestone_state).text}>Dismissed</Text>}
         {!isMilestone(reminder) && <SnoozeStatus reminder={alertFor(reminder)} snoozes={snoozes} showAction={false} />}
         <View style={styles.actions}>
+          <AddToCalendar reminder={alertFor(reminder) || reminder} style={styles.actionButton} />
+          <View style={styles.actionButtons}>
           {!isMilestone(reminder) && <ShowNowAction reminder={alertFor(reminder)} snoozes={snoozes}
-            style={{ marginRight: 'auto', paddingLeft: 0 }} />}
-          {isMilestone(reminder) && reminder.dismissed === true && <View style={{ marginRight: 'auto' }}><PlatformActionButton title="Restore" variant="text" disabled={removing}
-            style={{ paddingHorizontal: 0, minWidth: 0, justifyContent: 'flex-start' }}
+            style={styles.actionButton} />}
+          {isMilestone(reminder) && reminder.dismissed === true && <PlatformActionButton title="Restore" variant="text" disabled={removing}
+            style={styles.actionButton}
             accessibilityLabel={`Restore ${['expiration', 'flight_review', 'instructor_renewal', 'ipc'].includes(reminder.kind) ? reminder.title : reminder.progress_label ?? reminder.goal_label}`}
-            onPress={() => restore(reminder)} /></View>}
-          {!reminder.derived && <PlatformActionButton title="Edit" variant="text" disabled={removing}
+            onPress={() => restore(reminder)} />}
+          {!reminder.derived && <PlatformActionButton title="Edit" variant="text" style={styles.actionButton} disabled={removing}
             accessibilityLabel={`Edit ${['expiration', 'flight_review', 'instructor_renewal', 'ipc'].includes(reminder.kind) ? reminder.title : reminder.progress_label ?? reminder.goal_label ?? reminder.title}`}
             onPress={() => navigation.navigate('EditReminder', { reminder })} />}
-          {!reminder.derived && <PlatformActionButton title="Remove" variant="text" destructive disabled={removing}
+          {!reminder.derived && <PlatformActionButton title="Remove" variant="text" style={styles.actionButton} destructive disabled={removing}
             accessibilityLabel={`Remove ${['expiration', 'flight_review', 'instructor_renewal', 'ipc'].includes(reminder.kind) ? reminder.title : reminder.progress_label ?? reminder.goal_label ?? reminder.title}`}
             onPress={() => remove(reminder)} />}
+          </View>
         </View>
       </ReminderBanner></AnimatedRemoval>} />)}
       {ready && choosingKind && reminderKinds.filter(([kind]) => ['expiration', 'flight_review', 'instructor_renewal', 'ipc'].includes(kind) === (choosingKind === 'regulatory')).map(([kind, label]) =>
@@ -168,8 +172,10 @@ export default function ManageRemindersScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 12, gap: 8 },
+  content: { padding: 12, gap: 4 },
   kindCard: { minHeight: 48, justifyContent: 'center' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap' },
+  actionButtons: { flexGrow: 1, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', columnGap: 12 },
+  actionButton: { paddingHorizontal: 0, paddingVertical: 6, marginVertical: 0, minHeight: 44, minWidth: 0, flexShrink: 1 },
   footer: { gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: 1 },
 });

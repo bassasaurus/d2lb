@@ -33,7 +33,9 @@ test('approaches retain their field paths, saved values, last-row removal and fo
     {
       const lastRow=Math.min(3,formCount);
       remove.props.onPress();
-      assert.deepEqual(writes,[[`approaches[${lastRow}].approach_type`,''],[`approaches[${lastRow}].number`,''],[`approaches[${lastRow}].airport`,''],[`approaches[${lastRow}].runway`,'']]);
+      const expected=approaches();
+      expected[lastRow]={approach_type:'',number:'',airport:'',runway:''};
+      assert.deepEqual(writes,[['approaches',expected]]);
       assert.equal(nextCount,Math.max(0,lastRow-1));
     }
     const add=button(tree,'Add Approach');

@@ -14,6 +14,6 @@ export default function FieldValueButton({ title, onPress, disabled = false, out
       alignItems: 'center', justifyContent: 'center', borderRadius: 24,
       borderWidth: outlined ? 1 : 0, borderColor: invalid ? colors.danger : colors.border }, style]}>
     <Text size={17} weight="600" maxFontSizeMultiplier={2}
-      color={disabled ? colors.appearanceMuted : colors.text} style={{ textAlign: 'center' }}>{title}</Text>
+      color={disabled ? colors.appearanceMuted : colors.selectionText} style={{ textAlign: 'center' }}>{title}</Text>
   </Pressable>;
 }

@@ -29,7 +29,7 @@ export default function EndorsementChoicesScreen({navigation,route}) {
       {open[key] && data.catalog.filter(row=>row.group===key).map(row=><Pressable key={row.kind} accessibilityRole="button"
         onPress={()=>navigation.navigate('EndorsementForm',{kind:row.kind,issuing:issuing && data.instructor_features_enabled===true})}
         style={{minHeight:44,paddingVertical:10,borderTopWidth:1,borderTopColor:colors.border}}>
-        <Text color={colors.link || colors.text}>{row.navigation_label}</Text><Text size={12} color={colors.muted}>{row.faa_designator}</Text>
+        <Text color={colors.selectionText}>{row.navigation_label}</Text><Text size={12} color={colors.muted}>{row.faa_designator}</Text>
       </Pressable>)}
     </Card>)}
   </ScrollView>;

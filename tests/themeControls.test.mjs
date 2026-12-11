@@ -4,6 +4,36 @@ import React from 'react';
 import { loadJsxModule, nodes } from './helpers/jsxModule.mjs';
 import { paletteFor, ACCENT_OPTIONS } from '../app/theme/palettes.mjs';
 
+const flatten = style => Array.isArray(style) ? Object.assign({}, ...style.map(flatten)) : style || {};
+
+test('headings and checkbox labels follow the theme while body text and status overrides retain their roles', () => {
+  for (const scheme of ['light','dark']) for (const accent of ['default',...ACCENT_OPTIONS.map(row=>row.id),'#FF000000','#00FF0080']) {
+    const colors=paletteFor(scheme,accent);
+    const native={Text:'Text',View:'View',Pressable:'Pressable',StyleSheet:{flatten},useWindowDimensions:()=>({fontScale:1})};
+    const Text=loadJsxModule(new URL('../app/components/AppText.js',import.meta.url),{
+      'react-native':native,'../theme/ThemeProvider':{useAppTheme:()=>({colors})},
+    });
+    const color=props=>flatten(Text({children:'Example',...props}).props.style).color;
+    assert.equal(color({weight:'600'}),colors.accentText);
+    assert.equal(color({accessibilityRole:'header'}),colors.accentText);
+    assert.equal(color({style:{fontWeight:'bold'}}),colors.accentText);
+    assert.equal(color({}),colors.text);
+    assert.equal(color({weight:'600',color:colors.danger}),colors.danger);
+    assert.equal(color({weight:'600',style:{color:colors.muted}}),colors.muted);
+    const Checkbox=loadJsxModule(new URL('../app/components/Checkbox.js',import.meta.url),{
+      'react-native':native,'./AppText':'AppText','../theme/ThemeProvider':{useAppTheme:()=>({colors})},
+    });
+    const labels=nodes(Checkbox({label:'PIC',isChecked:true})).filter(node=>node.type==='AppText');
+    assert.equal(labels.find(node=>node.props.children==='PIC').props.color,colors.selectionText);
+    assert.equal(labels.find(node=>node.props.children==='✓').props.color,colors.selectedText);
+    const neutral={...colors,heading:colors.appearanceText,selectionText:colors.appearanceText};
+    const NeutralText=loadJsxModule(new URL('../app/components/AppText.js',import.meta.url),{
+      'react-native':native,'../theme/ThemeProvider':{useAppTheme:()=>({colors:neutral})},
+    });
+    assert.equal(flatten(NeutralText({weight:'600',children:'Flight Details'}).props.style).color,colors.appearanceText);
+  }
+});
+
 for (const platform of ['ios', 'android']) {
   test(`${platform}: real action buttons, links, and field values use distinct color roles`, () => {
     for (const scheme of ['light', 'dark']) {
@@ -19,14 +49,14 @@ for (const platform of ['ios', 'android']) {
       assert.equal(label(Button({ title: 'Delete', variant: 'text', tone: 'danger' })).props.style[1].color, colors.danger);
       const link = Button({ title: 'Privacy Policy', variant: 'link' });
       assert.equal(link.props.accessibilityRole, 'link');
-      assert.equal(label(link).props.style[1].color, colors.text);
+      assert.equal(label(link).props.style[1].color, colors.selectionText);
       assert.equal(label(Button({ title: 'Saved', disabled: true })).props.style[1].color, colors.actionDisabled);
       const Field = loadJsxModule(new URL('../app/components/FieldValueButton.js', import.meta.url), {
         'react-native': native, './AppText': 'AppText',
         '../theme/ThemeProvider': { useAppTheme: () => ({ colors }) },
       });
       const value = nodes(Field({ title: 'Feb 2027' })).find(node => node.type === 'AppText');
-      assert.equal(value.props.color, colors.text);
+      assert.equal(value.props.color, colors.selectionText);
     }
   });
 }

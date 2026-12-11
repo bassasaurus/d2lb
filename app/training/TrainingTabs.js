@@ -11,7 +11,7 @@ export default function TrainingTabs({tabs,value,onChange,label}) {
         accessibilityState={{selected:value===key}} onPress={()=>onChange(key)}
         style={{flexGrow:1,minHeight:44,paddingHorizontal:10,paddingVertical:10,justifyContent:'center',alignItems:'center',borderBottomWidth:2,
           borderBottomColor:value===key?colors.primary:'transparent'}}>
-        <Text size={14} weight={value===key?'700':'500'} color={value===key?colors.primary:colors.muted}>{title}</Text>
+        <Text size={14} weight={value===key?'700':'500'} color={value===key?colors.primary:colors.selectionText}>{title}</Text>
       </Pressable>)}
     </ScrollView>
   </View>;

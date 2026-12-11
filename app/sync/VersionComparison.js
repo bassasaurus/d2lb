@@ -20,13 +20,13 @@ export default function VersionComparison({ kind, local, server, selected, onSel
         <Card style={{ borderWidth: 2, borderColor: selected === key ? colors.selectedBorder : colors.border,
           backgroundColor: selected === key ? colors.selected : colors.surface }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
-            <Text color={selected === key ? colors.selectedText : colors.text} size={18} weight="600">{title}</Text>
+            <Text color={selected === key ? colors.selectedText : colors.selectionText} size={18} weight="600">{title}</Text>
             {enabled && <Text color={selected === key ? colors.selectedText : colors.primary} weight="600">{selected === key ? '✓ Selected' : 'Select'}</Text>}
           </View>
           {key === 'server' && !server ? <Text color={selected === key ? colors.selectedText : colors.muted}>This record was deleted online.</Text>
             : visible.map(row => <View key={row.key} style={{ flexDirection: 'row', gap: 12, paddingVertical: 5 }}>
               <Text color={selected === key ? colors.selectedText : colors.muted} style={{ flex: 1 }}>{row.label}</Text>
-              <Text color={selected === key ? colors.selectedText : colors.text} selectable weight={row.changed ? '600' : undefined} style={{ flex: 1, textAlign: 'right' }}>
+              <Text color={selected === key ? colors.selectedText : colors.selectionText} selectable weight={row.changed ? '600' : undefined} style={{ flex: 1, textAlign: 'right' }}>
                 {key === 'local' ? row.localValue : row.serverValue}
               </Text>
             </View>)}

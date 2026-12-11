@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { adapter } from './helpers/sqlite.mjs';
 import { createFlightStore } from '../app/storage/flightStore.mjs';
 import { isValidationIssue, validationMessages } from '../app/sync/issuePresentation.mjs';
+import { drainFlightQueue } from '../app/api/syncEngine.mjs';
 
 test('only blocked records require user intervention; network failures and corrected records do not', async () => {
   const db = new DatabaseSync(':memory:');
@@ -45,4 +46,30 @@ test('conflict versions remain selectable for deleted flights and aircraft/defau
   assert.equal(isValidationIssue({ route: ['Invalid airport'], _http_status: 400 }), true);
   assert.deepEqual(validationMessages({ route: ['Invalid airport'], _http_status: 400 }), ['route: Invalid airport']);
   assert.deepEqual(validationMessages({ code: 'flight_conflict', server_flight: { remarks: 'Private fields' } }), []);
+});
+
+test('choosing the device version after validation rejection retries through server validation', async () => {
+  const db=new DatabaseSync(':memory:');
+  const store=await createFlightStore(adapter(db));
+  const server={id:123,revision:'server-revision',instrument:'0.3',approaches:[{approach_type:'ILS',number:1}]};
+  await store.save('a','server:123',{...server,instrument:'',approaches:[]});
+  const old=await store.nextOperation('a','old-operation');
+  await store.failOperation('a',old,'Check flight details.',true,100,{_http_status:400,instrument:'Instrument required.'});
+  const rejected=await store.reviewRecord('a','server:123');
+  await store.captureServer('a','server:123',rejected.generation,server);
+  await store.resolveReview('a','server:123',rejected.generation,'keep_local',server.revision);
+  let sent;
+  await drainFlightQueue({store,scope:'a',uuid:()=> 'new-operation',isCurrent:async()=>true,
+    send:async operation=>{
+      sent=operation;
+      // Choosing a version is a retry, never permission to bypass Django.
+      throw {response:{status:400,data:{duration:['Duration required.']}}};
+    }});
+  assert.equal(sent.flight_id,123);
+  assert.equal(sent.base_revision,server.revision);
+  assert.equal(sent.data.instrument,null);
+  assert.deepEqual(sent.data.approaches,[]);
+  assert.equal((await store.list('a'))[0].needs_attention,true);
+  assert.equal((await store.reviewRecord('a','server:123')).response.duration,'Duration required.');
+  db.close();
 });

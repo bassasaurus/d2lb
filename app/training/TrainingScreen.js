@@ -97,7 +97,7 @@ export default function TrainingScreen({navigation,route}) {
         {data.invitations.map(row=><PendingEndorsement key={`invitation-${row.id}`} row={row} navigation={navigation} onRefresh={()=>setRetry(value=>value+1)} />)}
         {data.endorsements.map(row=><Pressable key={row.id} accessibilityRole="button" disabled={!row.can_open}
           accessibilityState={{disabled:!row.can_open}} onPress={()=>navigation.navigate('EndorsementRecord',{record:row})}>
-          <Card style={{marginBottom:8}}><EndorsementTitle color={row.status==='rescinded'?colors.danger:row.status==='signed'?colors.text:colors.muted}>{row.kind_label}</EndorsementTitle>
+          <Card style={{marginBottom:8}}><EndorsementTitle color={row.status==='rescinded'?colors.danger:row.status==='signed'?colors.heading:colors.muted}>{row.kind_label}</EndorsementTitle>
             <Text color={colors.muted}>{formatDate(row.completed_date)} · {row.status_label}</Text></Card>
         </Pressable>)}
         {!data.endorsements.length && !data.invitations.length && <Card><Text>No Endorsements Yet.</Text></Card>}

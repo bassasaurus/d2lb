@@ -20,5 +20,6 @@ test('conflict comparisons retain the server record and review uses readable fie
   const data = { server_flight: { id: 7, duration: '1.5' }, code: 'conflict' };
   assert.deepEqual(syncErrorResponse({ status: 409, data }), { ...data, _http_status: 409 });
   assert.deepEqual(validationMessages({ registration: ['Choose a tailnumber for A320.'], _http_status: 400 }), ['Tailnumber: Choose a tailnumber for A320.']);
+  assert.deepEqual(validationMessages({ simulated_instrument: ['Cannot exceed Duration.'], _http_status: 400 }), ['Simulated Instrument: Cannot exceed Duration.']);
   assert.deepEqual(validationMessages({ detail: 'SQLSTATE violates constraint', _http_status: 400 }), ['Couldn’t sync this record. Please check its details.']);
 });

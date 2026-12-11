@@ -31,7 +31,7 @@ export default function InstructorRecords({data,navigation,onRefresh,section,onS
     {data.invitations.map(row=><PendingEndorsement key={`invitation-${row.id}`} row={row} navigation={navigation} issuing onRefresh={onRefresh} />)}
     {data.endorsements.map(row=><Card key={row.id} style={{marginBottom:8}}>
       <Pressable accessibilityRole="button" disabled={!row.can_open} onPress={()=>navigation.navigate('EndorsementRecord',{record:row})}>
-        <EndorsementTitle color={row.status==='rescinded'?colors.danger:row.status==='signed'?colors.text:colors.muted}>{row.kind_label}</EndorsementTitle>
+        <EndorsementTitle color={row.status==='rescinded'?colors.danger:row.status==='signed'?colors.heading:colors.muted}>{row.kind_label}</EndorsementTitle>
         <Text>{row.document.pilot_name}</Text><Text color={colors.muted}>{formatDate(row.completed_date)} · {row.status_label}</Text>
       </Pressable>
       {!!row.test_result && <>

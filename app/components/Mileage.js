@@ -58,7 +58,7 @@ export default function Mileage({ flight, overlay = false }) {
           disabled={busy} onPress={() => choose(key)} android_ripple={{ color: colors.accentBackground }}
           style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 6, opacity: busy ? 0.5 : 1 }}>
           <View style={{ minWidth: 38, minHeight: 28, paddingHorizontal: 6, justifyContent: 'center', alignItems: 'center', borderRadius: 6, backgroundColor: overlay ? unit === key ? `${colors.selected}CC` : 'transparent' : unit === key ? colors.selected : colors.background }}>
-            <AppText size={12} color={unit === key ? colors.selectedText : colors.text}>{value.label}</AppText>
+            <AppText size={12} color={unit === key ? colors.selectedText : colors.selectionText}>{value.label}</AppText>
           </View>
         </Pressable>)}
       </View>

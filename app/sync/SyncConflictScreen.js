@@ -49,7 +49,7 @@ export default function SyncConflictScreen({ route, navigation }) {
           await access.assertCurrent();
           if (active) {
             setItem(compared); setFresh(true);
-            setMessage(isValidationIssue(compared.response) ? 'Saved on this device. Fix the record details to sync.'
+            setMessage(isValidationIssue(compared.response) ? 'Your changes could not be synced. Choose your device version to retry, or use Fix Details.'
               : compared.server_record ? 'This record changed in two places. Select the version to keep.'
               : 'This record was deleted online. Choose whether to keep that deletion or save your device version as a new record.');
           }
@@ -93,7 +93,9 @@ export default function SyncConflictScreen({ route, navigation }) {
   const validation = isValidationIssue(item?.response);
   const canFixDetails = item?.can_resolve && item.sync_state !== 'pending_delete' && (validation || !item.id);
   const inUse = kind === 'aircraft' && item?.sync_state === 'pending_delete' && /in use/i.test(JSON.stringify(item.response || {}));
-  const localEnabled = Boolean(fresh && !validation && !inUse);
+  // A previous validation response must not prevent an explicit retry. Django
+  // validates the selected version again; this never bypasses its requirements.
+  const localEnabled = Boolean(fresh && !inUse);
   const apply = () => {
     if (selected === 'server') {
       if (!item.server_record) confirm('use_server', 'Keep deletion?', 'The device version will be removed.');

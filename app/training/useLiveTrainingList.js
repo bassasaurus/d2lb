@@ -3,7 +3,8 @@ import {AppState} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {useNetInfo} from '@react-native-community/netinfo';
 import {lessonApi} from '../lessons/lessonApi';
-import {createTrainingListPoller} from './trainingListPoller.mjs';
+import {createTrainingListPoller, trainingNetworkAvailable} from './trainingListPoller.mjs';
+import api from '../api/axiosConfig';
 
 export default function useLiveTrainingList({section,page,refreshToken,enabled=true,load,errorMessage}) {
   const focused=useIsFocused(),network=useNetInfo();
@@ -11,7 +12,7 @@ export default function useLiveTrainingList({section,page,refreshToken,enabled=t
   const loadRef=useRef(load),errorRef=useRef(errorMessage);loadRef.current=load;errorRef.current=errorMessage;
   const [state,setState]=useState({key:null,data:null,error:'',loading:false});
   const key=JSON.stringify([section,page,refreshToken]);
-  const online=network.isConnected!==false && network.isInternetReachable!==false;
+  const online=trainingNetworkAvailable(network, api.defaults.baseURL);
   useEffect(()=>{const event=AppState.addEventListener('change',value=>setForeground(value==='active'));return()=>event.remove();},[]);
   useEffect(()=>{
     if(!enabled || !section || !focused || !foreground || !online)return;

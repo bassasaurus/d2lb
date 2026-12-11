@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createTrainingListPoller} from '../app/training/trainingListPoller.mjs';
+import {createTrainingListPoller, trainingNetworkAvailable} from '../app/training/trainingListPoller.mjs';
 const token=letter=>({schema_version:1,section:'issued_ground',revision:letter.repeat(64)});
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
+test('training can load from a local API without public internet while truly offline production stays paused',()=>{
+  const offline={isConnected:false,isInternetReachable:false};
+  for(const origin of ['http://127.0.0.1:8000','http://localhost:8000','http://10.0.2.2:8000'])
+    assert.equal(trainingNetworkAvailable(offline,origin),true);
+  assert.equal(trainingNetworkAvailable(offline,'https://direct2logbook.com'),false);
+  assert.equal(trainingNetworkAvailable(offline,'https://localhost.evil.example'),false);
+  assert.equal(trainingNetworkAvailable({isConnected:true,isInternetReachable:false},'http://192.168.1.20:8000'),true);
+  assert.equal(trainingNetworkAvailable({isConnected:null,isInternetReachable:null},'https://direct2logbook.com'),true);
+  assert.equal(trainingNetworkAvailable({isConnected:true,isInternetReachable:true},'https://direct2logbook.com'),true);
+});
 function setup(overrides={}){
   const timers=new Map(),calls={reads:0,changes:0,errors:0,unavailable:0};let id=0;
   const poller=createTrainingListPoller({section:'issued_ground',read:async()=>({current:async()=>true}),

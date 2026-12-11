@@ -12,7 +12,7 @@ function LegControls({expanded,children}) {
 export default function DurationFields({ values, errors, handleBlur, setFieldValue, styles, theme: STYLES, legs, fontScale=1 }) {
   const expanded=fontScale>1.3;
   const { addedDuration, setAddedDuration, legEntryVisible, setLegEntryVisible, setLegAdditions, lastLegAddition, canAddLeg } = legs;
-  return (<><View
+  return (<View style={{ marginBottom: 6 }}><View
   style={{
     flexDirection: expanded?"column":"row",
   }}
@@ -36,13 +36,8 @@ export default function DurationFields({ values, errors, handleBlur, setFieldVal
       }}
     ></AppTextInput>
     <View>
-      {errors.duration ? (
-        <Text style={styles.errors}>{errors.duration}</Text>
-      ) : (
-        <View>
-          <AppText>Duration</AppText>
-        </View>
-      )}
+      <AppText>Duration</AppText>
+      {!!errors.duration && <Text style={styles.errors}>{errors.duration}</Text>}
     </View>
   </View>
   {!values.simulator && <LegControls expanded={expanded}>
@@ -102,5 +97,5 @@ export default function DurationFields({ values, errors, handleBlur, setFieldVal
     <AppText testID="flight-duration-review" accessibilityLiveRegion="polite" style={{ color: STYLES.muted, marginTop: 4 }}>
       Duration Exceeds 30 Hours. Please Verify.
     </AppText>}
-  </>);
+  </View>);
 }

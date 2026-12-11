@@ -88,7 +88,7 @@ export default function InstructorFeaturesCard() {
           <Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:values.instructor_kind === key,disabled:busy}}
             disabled={busy} onPress={() => edit({instructor_kind:key})}
             style={{ borderWidth: 1, borderRadius: 8, minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 6, backgroundColor:values.instructor_kind === key ? colors.selected : colors.surface, borderColor:values.instructor_kind === key ? colors.selectedBorder : colors.border }}>
-            <Text color={values.instructor_kind === key ? colors.selectedText : colors.text}>{label}</Text>
+            <Text color={values.instructor_kind === key ? colors.selectedText : colors.selectionText}>{label}</Text>
           </Pressable>)}
       </View>
       <Text weight="600" style={{ marginTop: 8 }}>Certificate Number</Text>
@@ -103,7 +103,7 @@ export default function InstructorFeaturesCard() {
             accessibilityState={{checked:values.instructor_date_type === key,disabled:busy}} disabled={busy}
             onPress={() => edit({instructor_date_type:key})}
             style={{borderWidth:1,borderRadius:8,padding:10,backgroundColor:values.instructor_date_type === key ? colors.selected : colors.surface, borderColor:values.instructor_date_type === key ? colors.selectedBorder : colors.border}}>
-            <Text color={values.instructor_date_type === key ? colors.selectedText : colors.text}>{label}</Text>
+            <Text color={values.instructor_date_type === key ? colors.selectedText : colors.selectionText}>{label}</Text>
           </Pressable>)}
         </View>
         <MonthYearPicker value={values.instructor_end_date} disabled={busy} onChange={value => edit({instructor_end_date:value})} />

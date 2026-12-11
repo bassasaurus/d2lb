@@ -43,7 +43,7 @@ export default function ThemeColorScreen() {
             <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: swatch.accentText, alignItems: 'center', justifyContent: 'center' }}>
               {selected && <MaterialCommunityIcons name="check" size={22} color={swatch.surface} accessible={false} />}
             </View>
-            <Text size={16} weight="600" color={selected ? colors.selectedText : colors.text} style={{ textAlign: 'center' }}>{option.label}</Text>
+            <Text size={16} weight="600" color={selected ? colors.selectedText : colors.selectionText} style={{ textAlign: 'center' }}>{option.label}</Text>
           </Pressable>;
         })}
       </View>

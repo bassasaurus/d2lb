@@ -11,7 +11,7 @@ export default function AppButton({
 }) {
   const { colors } = useAppTheme();
   const ios = Platform.OS === 'ios';
-  const accent = tone === 'danger' ? colors.danger : tone === 'positive' ? colors.success : variant === 'link' ? colors.text : colors.actionText;
+  const accent = tone === 'danger' ? colors.danger : tone === 'positive' ? colors.success : variant === 'link' ? colors.selectionText : colors.actionText;
   const filled = variant === 'filled';
   const saved = disabled && title === 'Saved';
   const fill = saved ? colors.savedActionBackground : tone === 'positive' ? colors.actionGreen : tone === 'danger' ? colors.actionDanger

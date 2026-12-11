@@ -3,7 +3,7 @@ import {Modal, Pressable} from 'react-native';
 import AppTextInput from '../AppTextInput';
 import PlatformActionButton from '../PlatformActionButton';
 import FieldValueButton from '../FieldValueButton';
-import {approachAirports} from '../../forms/approachLocations.mjs';
+import {approachAirports, clearApproachRow} from '../../forms/approachLocations.mjs';
 import { View, TouchableOpacity } from 'react-native';
 import AppText from '../AppText';
 import ApproachPicker from '../ApproachPicker';
@@ -68,10 +68,8 @@ export default function ApproachFields({ values, errors, setFieldValue, formCoun
       </TouchableOpacity> : <View />}
       <TouchableOpacity onPress={() => {
         const index = Math.min(3, formCount);
-        setFieldValue(`approaches[${index}].approach_type`, '');
-        setFieldValue(`approaches[${index}].number`, '');
-        setFieldValue(`approaches[${index}].airport`, '');
-        setFieldValue(`approaches[${index}].runway`, '');
+        // One Formik update validates the cleared row, not four stale snapshots.
+        setFieldValue('approaches', clearApproachRow(values.approaches, index));
         setFormCount(Math.max(0, index - 1));
       }}><AppText color={theme.danger}>Remove</AppText></TouchableOpacity>
     </View>

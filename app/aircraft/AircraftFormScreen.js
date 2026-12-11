@@ -22,7 +22,7 @@ function Choices({ title, choices, selected, onSelect, error, required = true, f
   return <View style={[styles.group, first && { marginTop: 0 }]}><Text style={styles.label}>{title}</Text><View style={styles.options}>
     {choices.map(([key, label]) => <Pressable key={key} testID={`aircraft-${title.toLowerCase().replaceAll(" ", "-")}-${key}`} accessibilityRole="radio" accessibilityState={{ checked: selected === key }}
       onPress={() => onSelect(key)} style={[styles.option, (error || required && !selected) && { borderColor: STYLES.danger }, selected === key && styles.selected]}>
-      <Text style={{ color: selected === key ? STYLES.selectedText : STYLES.black }}>{label}</Text>
+      <Text style={{ color: selected === key ? STYLES.selectedText : STYLES.selectionText }}>{label}</Text>
     </Pressable>)}
   </View>{error && <Text style={styles.error}>{error}</Text>}</View>;
 }
