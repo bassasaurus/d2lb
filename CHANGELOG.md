@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.33.1](https://github.com/bassasaurus/d2lb/compare/v0.33.0...v0.33.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* reject malformed update notification values ([#189](https://github.com/bassasaurus/d2lb/issues/189)) ([2758b18](https://github.com/bassasaurus/d2lb/commit/2758b189cf9ae2ad95e41687fdf24a3179ce61bf))
+
 ## [0.33.0](https://github.com/bassasaurus/d2lb/compare/v0.32.1...v0.33.0) (2026-12-11)
 
 
