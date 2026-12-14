@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.34.4](https://github.com/bassasaurus/d2lb/compare/v0.34.3...v0.34.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* refresh flights after login and finish pending UI refinements ([#201](https://github.com/bassasaurus/d2lb/issues/201)) ([0d9e36d](https://github.com/bassasaurus/d2lb/commit/0d9e36d62e5ee84e9785f3ebc0e96e23d858f5f8))
+
 ## [0.34.3](https://github.com/bassasaurus/d2lb/compare/v0.34.2...v0.34.3) (2026-12-14)
 
 
