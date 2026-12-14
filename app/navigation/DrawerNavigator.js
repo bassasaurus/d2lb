@@ -148,8 +148,7 @@ function DrawerNavigator({ navigation }) {
           })}
         </OverflowDrawerContentScrollView>
         <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 12 }}>
-          <DrawerItem
-            label={({color})=><Text maxFontSizeMultiplier={1.6} numberOfLines={1} weight="500" color={color} style={{ textAlign: 'center' }}>Logout</Text>}
+          <Pressable style={styles.footerAction} accessibilityRole="button"
             accessibilityLabel="Logout"
             onPress={async () => {
               const logout = async () => {
@@ -184,27 +183,29 @@ function DrawerNavigator({ navigation }) {
                 Alert.alert("Unable to sign out", "Could not check your pending changes. Please try again.");
               }
             }}
-          />
+          >
+            <Text maxFontSizeMultiplier={1.6} weight="500" color={colors.selectionText} style={styles.centerText}>Logout</Text>
+          </Pressable>
         </View>
         <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.footer, { borderTopColor: colors.border, paddingVertical: 0 }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          <View style={styles.footerRow}>
             <Pressable accessibilityRole="link" accessibilityLabel="Terms of Service" testID="drawer-terms-of-service"
               onPress={() => { props.navigation.closeDrawer(); props.navigation.navigate('TermsOfService'); }}
-              style={{ minHeight: 44, paddingHorizontal: 8, justifyContent: 'center' }}>
+              style={styles.footerLink}>
               <Text size={14} color={colors.muted}>Terms</Text>
             </Pressable>
             <Text size={14} color={colors.muted} accessible={false}>|</Text>
             <Pressable accessibilityRole="link" accessibilityLabel="Privacy Policy" testID="drawer-privacy-policy"
               onPress={() => { props.navigation.closeDrawer(); props.navigation.navigate('PrivacyPolicy'); }}
-              style={{ minHeight: 44, paddingHorizontal: 8, justifyContent: 'center' }}>
+              style={styles.footerLink}>
               <Text size={14} color={colors.muted}>Privacy</Text>
             </Pressable>
           </View>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ borderTopWidth: 1, borderTopColor: colors.border, marginTop: 0 }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          <View style={styles.footerRow}>
           <Pressable testID="drawer-release-notes" accessibilityRole="button"
             accessibilityLabel={`View release notes for version ${version}`}
-            onPress={() => setShowReleaseNotes(true)} style={{ minHeight: 44, flexShrink: 1, justifyContent: 'center' }}>
+            onPress={() => setShowReleaseNotes(true)} style={[styles.footerLink, {flexShrink:1}]}>
             <Text size={14} color={colors.muted} style={{ textAlign: 'center', marginVertical: 0 }}>Version {version}</Text>
           </Pressable>
           <DrawerUpdateLink />
@@ -262,6 +263,10 @@ function DrawerNavigator({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   footer: { borderTopWidth: 1, padding: 12 },
+  footerRow: {flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'center',gap:4},
+  footerAction: {minHeight:44,paddingVertical:12,alignItems:'center',justifyContent:'center'},
+  footerLink: {minHeight:44,paddingHorizontal:8,alignItems:'center',justifyContent:'center'},
+  centerText: {textAlign:'center'},
 });
 
 export default DrawerNavigator;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, ScrollView, StyleSheet } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -36,7 +36,10 @@ export default function WhatsNew({ visible: requestedVisible, onDismiss }) {
     <Modal animationType="fade" presentationStyle="fullScreen" onRequestClose={dismiss}>
       <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
         <Card style={styles.content} accessibilityViewIsModal>
-          <Text size={22} weight="600" accessibilityRole="header">What’s in this update</Text>
+          <View style={{gap: 8}}>
+            <Text size={22} weight="600" accessibilityRole="header">What's in this update:</Text>
+            <View accessible={false} style={{height: 1, backgroundColor: colors.border}} />
+          </View>
           <ScrollView style={styles.notes} contentContainerStyle={styles.highlights}>
             {updateNotes.highlights.map(highlight => <Text key={highlight}>{highlight}</Text>)}
           </ScrollView>

@@ -62,7 +62,7 @@ export async function refreshFlightCache(scope, { onProgress } = {}) {
 
 // The authenticated login response binds a rotated credential to the same
 // account cache before publishing it, preserving queued flights across logins.
-export async function bindAccountScope(token, accountId) {
+export async function bindAccountScope(token, accountId, { refreshFlights = false } = {}) {
   if (!Number.isInteger(accountId) || accountId <= 0) return;
   const partition = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${api.defaults.baseURL}|${token}`);
   const scope = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${api.defaults.baseURL}|account:${accountId}`);
@@ -71,5 +71,10 @@ export async function bindAccountScope(token, accountId) {
   await store.moveScope(previous, scope);
   await store.moveScope(aircraftScope(previous), aircraftScope(scope));
   await store.moveScope(tailnumberScope(previous), tailnumberScope(scope));
+  // A fresh login must download current server records, even when this account
+  // already has a snapshot. Keep its cached rows, outbox and drafts available
+  // until the normal guarded refresh succeeds. Device-session rotation leaves
+  // this marker alone, avoiding a download on every foreground registration.
+  if (refreshFlights) await store.cacheReference(scope, 'flight-window-sync', []);
   await AsyncStorage.setItem(`flight-scope:${partition}`, scope);
 }

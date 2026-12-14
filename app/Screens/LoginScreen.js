@@ -52,7 +52,8 @@ function LoginScreen() {
       const expected = session.snapshot();
       const response = await api.post('/api/token-auth/', { ...values, device: deviceMetadata() }, { skipAuth: true });
       await acceptDeviceSession(response.data, expected, {
-        bind: bindAccountScope, save: session.signIn,
+        bind: (token, accountId) => bindAccountScope(token, accountId, { refreshFlights: true }),
+        save: session.signIn,
         revoke: token => revocations.enqueue(authOrigin, token),
       });
       setFieldValue('password', '', false);
