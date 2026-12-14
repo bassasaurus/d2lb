@@ -3,19 +3,24 @@ import { replayConfiguration } from './replay.mjs';
 import * as Sentry from '@sentry/react-native';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
+import * as Device from 'expo-device';
 import * as Updates from 'expo-updates';
 import { Platform } from 'react-native';
 import { isRunningInExpoGo } from 'expo';
 import { createMonitoring } from './core.mjs';
 import { safeEvent, safeBreadcrumb } from './policy.mjs';
+import { monitoringRuntime } from './environment.mjs';
 
-export const monitoringEnabled = !__DEV__ && !isRunningInExpoGo();
+const runtime = monitoringRuntime({ development: __DEV__, expoGo: isRunningInExpoGo(),
+  platform: Platform.OS, isDevice: Device.isDevice,
+  buildProfile: Constants.expoConfig?.extra?.monitoringBuildProfile, channel: Updates.channel });
+export const monitoringEnabled = runtime.enabled;
 export const monitoring = createMonitoring({ sdk: Sentry, enabled: monitoringEnabled });
 export function initializeMonitoring() {
   Sentry.init({
     dsn: 'https://45a431f2fa3541a09ba6320ae658b609@o369988.ingest.sentry.io/6397150',
     enabled: monitoringEnabled, debug: false, sendDefaultPii: false,
-    environment: __DEV__ ? 'development' : 'production',
+    environment: runtime.environment,
     attachScreenshot: false, attachViewHierarchy: false,
     enableLogs: false, tracesSampleRate: 0,
     ...replayConfiguration(Sentry, monitoringEnabled),
