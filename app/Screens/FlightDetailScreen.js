@@ -163,7 +163,8 @@ function FlightDetailScreen({ route, navigation }) {
           <PlatformActionButton title={lessonEntryTitle(item)} variant="text"
             style={{ marginVertical: 0, minHeight: 44, paddingVertical: 6 }}
             onPress={() => navigation.navigate('LessonDetails', { localId, startNew: lessonEntryTitle(item) === 'Add Lesson Details' })} />
-          <RecordActions compact recordName="flight" locked={flightHasSignedLesson(item)} pending={flightLessonPending(item)}
+          <View accessible={false} style={{height: 1, backgroundColor: colors.border}} />
+          <RecordActions compact divided recordName="flight" locked={flightHasSignedLesson(item)} pending={flightLessonPending(item)}
             onDelete={showAlert}
             onUpdate={() => navigation.navigate("FlightUpdate", flightRouteParams(item))} />
           </>}

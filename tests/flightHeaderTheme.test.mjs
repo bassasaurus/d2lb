@@ -22,3 +22,18 @@ test('detail headers retain their existing text hierarchy unless accent text is 
   assert.equal(text.find(node => node.props.children === 'IAH-HOU').props.color, colors.text);
   assert.equal(text.find(node => node.props.children === 123).props.color, colors.muted);
 });
+
+test('list and detail headers place the index and lock below the date with other text at the top', () => {
+  for (const wrapRoute of [false,true]) {
+    const tree = Header({...props,wrapRoute,locked:true});
+    assert.equal(tree.props.style[0].alignItems,'flex-start');
+    const dateColumn = tree.props.children[0];
+    assert.equal(dateColumn.props.style[0].alignSelf,'stretch');
+    const indexRow = dateColumn.props.children.at(-1);
+    assert.equal(indexRow.props.style.marginTop,'auto');
+    assert.equal(nodes(indexRow).find(node=>node.type==='AppText').props.children,123);
+    assert.equal(nodes(indexRow).find(node=>node.type==='LessonLock').props.size,11);
+    const texts = nodes(dateColumn).filter(node=>node.type==='AppText');
+    assert.ok(texts.slice(0,-1).every(node=>node.props.weight==='bold'));
+  }
+});
