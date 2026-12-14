@@ -19,7 +19,9 @@ const startup = require('../app/startup/startupConfig.json');
 const { plugins, extra, android, ...stable } = resolved;
 const { plugins: sourcePlugins, extra: sourceExtra, android: sourceAndroid, ...sourceStable } = app.expo;
 assert.deepEqual(stable, { ...sourceStable, version: pkg.version }, 'Unrelated Expo settings must be preserved');
-assert.deepEqual(extra, { ...sourceExtra, updateChannel: process.env.EXPO_PUBLIC_UPDATE_CHANNEL ||
+const monitoringBuildProfile = ['production', 'testflight', 'beta', 'preview', 'development', 'test', 'testing', 'staging']
+  .includes(process.env.EAS_BUILD_PROFILE) ? process.env.EAS_BUILD_PROFILE : null;
+assert.deepEqual(extra, { ...sourceExtra, monitoringBuildProfile, updateChannel: process.env.EXPO_PUBLIC_UPDATE_CHANNEL ||
   (process.env.EAS_BUILD_PROFILE === 'production' ? 'google_play' : null) });
 assert.deepEqual(android, { ...sourceAndroid, ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}) });
 assert.equal(plugins.length, sourcePlugins.length);
