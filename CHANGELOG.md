@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.34.3](https://github.com/bassasaurus/d2lb/compare/v0.34.2...v0.34.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* separate simulator and test Sentry environments ([#199](https://github.com/bassasaurus/d2lb/issues/199)) ([df9a9d0](https://github.com/bassasaurus/d2lb/commit/df9a9d02f5517b00274f8a81bba4e69369063223))
+
 ## [0.34.2](https://github.com/bassasaurus/d2lb/compare/v0.34.1...v0.34.2) (2026-12-11)
 
 
