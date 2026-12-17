@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.35.0](https://github.com/bassasaurus/d2lb/compare/v0.34.4...v0.35.0) (2026-12-17)
+
+
+### Features
+
+* add native signup and guided mobile onboarding ([#203](https://github.com/bassasaurus/d2lb/issues/203)) ([a73df4d](https://github.com/bassasaurus/d2lb/commit/a73df4d3597bda7145d75f006f54285b2b3de50d))
+
 ## [0.34.4](https://github.com/bassasaurus/d2lb/compare/v0.34.3...v0.34.4) (2026-12-14)
 
 
