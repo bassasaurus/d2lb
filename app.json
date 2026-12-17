@@ -16,7 +16,8 @@
       "bundleIdentifier": "com.direct2lobook.mobile",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -83,7 +84,8 @@
         }
       ],
       "expo-sqlite",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-apple-authentication"
     ],
     "userInterfaceStyle": "automatic",
     "extra": {

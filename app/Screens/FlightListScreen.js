@@ -1,3 +1,4 @@
+import SetupChecklist from '../onboarding/SetupChecklist';
 import {flightRouteParams} from '../flights/flightRecord.mjs';
 import InitialLogbookProgress from '../components/InitialLogbookProgress';
 import useFlightLessonStatus from '../api/useFlightLessonStatus';
@@ -295,6 +296,7 @@ const FlightListScreen = ({ navigation, route }) => {
         </Text>
       </Animated.View>
       {status.trim() ? <Text style={{ paddingHorizontal: 10, paddingVertical: 4, textAlign: 'center', color: STYLES.danger }} accessibilityLiveRegion="polite">{status}</Text> : null}
+      {!initialProgress && <SetupChecklist navigation={navigation} />}
       <LogbookReminders onFeedback={setReminderFeedback} refreshVersion={reminderRefresh} style={styles.reminderList} scrollable={false} />
         </>}
         alwaysBounceVertical

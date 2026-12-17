@@ -27,14 +27,14 @@ export default function DetailsPanel({ flight, style, showMileage = true }) {
     {flight.simulator && <View style={{ gap: 3, marginBottom: 8 }}>
       <AppText size={14}>Aircraft Represented: {flight.aircraft_type}</AppText>
       <AppText size={14}>{flight.device_type || 'Sim (Device Type Not Recorded)'}{flight.device_id ? ` · ${flight.device_id}` : ''}</AppText>
-      {!!flight.training_program && <AppText size={14}>Part {flight.training_program}</AppText>}
+      {!!flight.training_program && <AppText size={14}>FAR {flight.training_program}</AppText>}
       <AppText size={13} color={colors.muted}>Simulator Time Is Separate From Aircraft Flight Totals.</AppText>
     </View>}
     <View style={{ flexDirection: columns === 1 ? 'column' : 'row', gap: 12 }}>
       {fields(time)}{fields(landings)}
     </View>
     {!flight.simulator && <View style={[section, { gap: 4 }]}>
-      <AppText size={14}>Operating Rule: {flight.operating_rule ? `Part ${flight.operating_rule}` : flight.legacy_operating_rules?.map(rule => `Part ${rule}`).join(' / ') || '—'}</AppText>
+      <AppText size={14}>Operating Rule: {flight.operating_rule ? `FAR ${flight.operating_rule}` : flight.legacy_operating_rules?.map(rule => `FAR ${rule}`).join(' / ') || '—'}</AppText>
       {!!flight.launch_method && <AppText size={14}>Launch Method: {launchLabel(flight.launch_method)}</AppText>}
     </View>}
     <View style={section}>

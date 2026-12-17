@@ -19,7 +19,7 @@ export default function SimulatorTraining({ rows }) {
     </Pressable>
     {expanded && <View>
       {rows.map(row => <View key={row.program} style={{ marginBottom: 10 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text weight="600">{row.label}</Text><Text>{metricValue('hours', row.total)}</Text></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text weight="600">{row.program ? `FAR ${row.program}` : row.label}</Text><Text>{metricValue('hours', row.total)}</Text></View>
         <Text color={colors.muted}>FFS {metricValue('hours', row.ffs)} · FTD {metricValue('hours', row.ftd)} · ATD {metricValue('hours', row.atd)}{Number(row.unclassified) > 0 ? ` · Unclassified ${metricValue('hours', row.unclassified)}` : ''}</Text>
       </View>)}
       <Text color={colors.muted} size={12}>Logged hours, separate from aircraft flight totals. Course-specific credit is not calculated.</Text>

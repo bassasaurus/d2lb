@@ -1,3 +1,4 @@
+import SocialSignInCard from '../auth/social/SocialSignInCard';
 import { acceptDeviceSession } from '../auth/acceptDeviceSession.mjs';
 import { revocations, authOrigin } from '../auth/session';
 import { deviceMetadata } from '../auth/deviceMetadata';
@@ -27,6 +28,7 @@ function LoginScreen() {
   const { styles: STYLES, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   const [passwordSecure, setPasswordSecure] = useState(true);
+  const [socialActive, setSocialActive] = useState(false);
   const activity = useActivity();
   const auth = useAuthSession();
   const signingIn = useRef(false);
@@ -78,7 +80,7 @@ function LoginScreen() {
       >
         <FormScrollView keyboardShouldPersistTaps="handled">
           <View style={styles.container}>
-            <View style={{ paddingTop: 100, alignItems: "center" }}>
+            <View style={{ paddingTop: 64, alignItems: "center" }}>
               <Image
                 source={require("../assets/D2LB_LOGO_Dark_top.png")}
                 accessibilityLabel="Direct2Logbook"
@@ -89,6 +91,8 @@ function LoginScreen() {
                 <AppText size={18}>No memory items. No limitations.</AppText>
               </View>
             </View>
+            <SocialSignInCard disabled={activity.visible} onActive={setSocialActive} />
+            <AppText style={{ textAlign: 'center', marginTop: Platform.OS === 'android' ? 0 : 8 }}>Or Use Email</AppText>
             <Card compact style={styles.card}>
               {auth.reason === 'expired' && <AppText>Your session is no longer valid. Sign in again. Your saved offline changes are still on this device.</AppText>}
               <Formik
@@ -156,7 +160,7 @@ function LoginScreen() {
                     {errors.password && <AppText style={styles.errors}>{errors.password}</AppText>}
                     <View style={styles.submit}>
                       <PrimaryActionButton testID="login-submit" title={isSubmitting ? 'Signing in…' : 'Sign In'}
-                        disabled={!isValid || isSubmitting || !values.username || !values.password}
+                        disabled={socialActive || !isValid || isSubmitting || !values.username || !values.password}
                         onPress={handleSubmit} />
                     </View>
                   </>

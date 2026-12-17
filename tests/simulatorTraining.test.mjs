@@ -17,7 +17,7 @@ test('Simulator Training starts collapsed and exposes the correct chevron and to
     assert.equal(toggle.props.accessibilityLabel,'Simulator Training');
     assert.equal(toggle.props.accessibilityState.expanded,expanded);
     assert.ok(tree.some(node=>node.props?.name===(expanded?'chevron-up':'chevron-down')));
-    assert.equal(tree.some(node=>node.type==='Text'&&node.props.children==='Part 121'),expanded);
+    assert.equal(tree.some(node=>node.type==='Text'&&node.props.children==='FAR 121'),expanded);
     toggle.props.onPress();
     assert.equal(changed,!expanded);
   }

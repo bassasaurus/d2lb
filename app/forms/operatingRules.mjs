@@ -1,4 +1,4 @@
-export const OPERATING_RULES = [['91', 'Part 91'], ['121', 'Part 121'], ['125', 'Part 125'], ['135', 'Part 135'], ['137', 'Part 137']];
+export const OPERATING_RULES = [['91', 'FAR 91'], ['121', 'FAR 121'], ['125', 'FAR 125'], ['135', 'FAR 135'], ['137', 'FAR 137']];
 export function operatingRuleErrors(values, existing = false) {
   if (values.simulator) return {};
   if (OPERATING_RULES.some(([code]) => code === values.operating_rule)) return {};
