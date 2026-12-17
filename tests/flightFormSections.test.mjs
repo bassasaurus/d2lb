@@ -109,7 +109,7 @@ test('simulator controls keep device selections, ATD options and field feedback'
   assert.ok(radios.some(node => node.props.accessibilityLabel === 'AATD' && node.props.accessibilityState.checked));
   assert.equal(control(tree,'flight-device-id').props.value,'E2E-ATD');
   assert.equal(control(tree,'flight-device-id').props.isValid,false);
-  assert.ok(radios.some(node => node.props.accessibilityLabel === '121'));
+  assert.ok(radios.some(node => node.props.accessibilityLabel === 'FAR 121'));
   assert.equal(nodes(SimulatorFields({...props,values:{simulator:false}})).some(node=>node.type==='View'),false);
 });
 
