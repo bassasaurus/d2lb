@@ -25,7 +25,7 @@ export default function SimulatorFields({ values, errors, handleChange, handleBl
   </View>
   <AppText style={{ marginTop: 8 }}>Training Program (optional)</AppText>
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 4 }}>
-    {[['', 'Not specified'], ['121', '121'], ['141', '141'], ['142', '142']].map(([program, label]) => <Pressable key={program}
+    {[['', 'Not specified'], ['121', 'FAR 121'], ['141', 'FAR 141'], ['142', 'FAR 142']].map(([program, label]) => <Pressable key={program}
       accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: (values.training_program || '') === program }}
       onPress={() => setFieldValue('training_program', program)}
       style={{ padding: 10, borderRadius: 8, borderWidth: 1, backgroundColor: (values.training_program || '') === program ? STYLES.selected : STYLES.surface, borderColor: (values.training_program || '') === program ? STYLES.selectedBorder : STYLES.grey }}>

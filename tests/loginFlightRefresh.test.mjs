@@ -109,6 +109,7 @@ test('the actual login form requests freshness only after server authentication 
   const bindings = [];
   let saved = 0;
   const Screen = loadJsxModule(new URL('../app/Screens/LoginScreen.js', import.meta.url), {
+    '../auth/social/SocialSignInCard': 'SocialSignInCard',
     react: h.react, 'react-native': { View: 'View', Image: 'Image', Pressable: 'Pressable',
       StyleSheet: { create: value => value }, Alert: { alert() {} },
       Platform: { OS: 'android', select: options => options.android ?? options.default } },

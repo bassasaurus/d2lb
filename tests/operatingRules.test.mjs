@@ -21,8 +21,8 @@ test('simulators clear aircraft operating rules while actual flights preserve th
 test('sync conflict review shows changes to a flight rule', () => {
   const field = compareVersions('flight',{operating_rule:'91'},{operating_rule:'121'}).find(row=>row.key==='operating_rule');
   assert.equal(field.changed,true);
-  assert.equal(field.localValue,'Part 91');
-  assert.equal(field.serverValue,'Part 121');
+  assert.equal(field.localValue,'FAR 91');
+  assert.equal(field.serverValue,'FAR 121');
 });
 
 

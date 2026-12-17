@@ -9,7 +9,7 @@ module.exports = ({ config }) => ({ ...config, version,
         dark: { image: startup.dark.image, backgroundColor: startup.dark.background },
         ios: { ...plugin[1]?.ios, imageWidth: startup.iosImageWidth },
         android: { ...plugin[1]?.android, imageWidth: startup.androidImageWidth },
-      }] : plugin),
+      }] : plugin).concat(process.env.EAS_BUILD_PROFILE === 'development' ? ['./plugins/withLocalDevelopmentNetwork'] : []),
   extra: { ...config.extra,
     // EAS_BUILD_PROFILE is build-time only; embed a bounded, non-secret label.
     monitoringBuildProfile: ['production', 'testflight', 'beta', 'preview', 'development', 'test', 'testing', 'staging']

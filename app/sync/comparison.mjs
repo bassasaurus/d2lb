@@ -18,12 +18,12 @@ const aircraftFields = [
   ['simple', 'Simple'], ['superr', 'Super'], ['heavy', 'Heavy'], ['large', 'Large'],
   ['small', 'Small'], ['default_crew_role', 'Default role'], ['default_cross_country', 'Default XC'],
 ];
-const tailnumberFields = [['registration', 'Registration'], ['aircraft', 'Aircraft'], ['is_91', 'Part 91'], ['is_135', 'Part 135'], ['is_121', 'Part 121'], ['is_125', 'Part 125'], ['is_137', 'Part 137']];
+const tailnumberFields = [['registration', 'Registration'], ['aircraft', 'Aircraft'], ['is_91', 'FAR 91'], ['is_135', 'FAR 135'], ['is_121', 'FAR 121'], ['is_125', 'FAR 125'], ['is_137', 'FAR 137']];
 function format(value, key) {
   if (key === 'default_crew_role') return value || 'None';
   if (key === 'default_cross_country' || key === 'intercepting_tracking') value = Boolean(value);
-  if (key === 'operating_rule') return value ? `Part ${value}` : 'Not recorded';
-  if (key === 'training_program') return value ? `Part ${value}` : 'Not specified';
+  if (key === 'operating_rule') return value ? `FAR ${value}` : 'Not recorded';
+  if (key === 'training_program') return value ? `FAR ${value}` : 'Not specified';
   if (key === 'launch_method') return value ? launchLabel(value) : '—';
   if (['electric', 'self_launch_capable'].includes(key)) value = Boolean(value);
   if (['is_125', 'is_137'].includes(key)) value = Boolean(value);

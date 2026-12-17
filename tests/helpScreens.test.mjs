@@ -37,6 +37,7 @@ for (const isDark of [false, true]) {
 test('native getting-started guide renders offline and Terms opens the registered screen', () => {
   const navigated=[];
   const Guide = loadJsxModule(new URL('../app/settings/GettingStartedScreen.js', import.meta.url), {
+    '../onboarding/SetupChecklist': 'SetupChecklist',
     'react-native': { ScrollView: 'ScrollView', View: 'View' },
     'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
     '../components/AppText': 'Text', '../components/Card': 'Card', '../components/PlatformActionButton': 'Button',

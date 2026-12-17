@@ -1,3 +1,4 @@
+import SetupChecklist from '../onboarding/SetupChecklist';
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ export default function GettingStartedScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
   return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
     <ScrollView contentContainerStyle={{ padding: 12, gap: 8 }}>
+      <SetupChecklist navigation={navigation} show />
       {GETTING_STARTED.map((step, index) => <Card key={step.title}>
         <Text accessibilityRole="header" size={18} weight="600">{index + 1}. {step.title}</Text>
         <Text style={{ marginTop: 6 }}>{step.text}</Text>

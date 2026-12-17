@@ -54,7 +54,7 @@ function FlightForm({ initialValues, onSave, onSaved, onEnterLessonDetails, onDr
   const { width: windowWidth, fontScale } = useWindowDimensions();
   const [roleWidth, setRoleWidth] = useState(0);
   const roleColumns = Math.max(1, Math.min(3, Math.floor((roleWidth || windowWidth - 52) / (80 * fontScale))));
-  const ruleColumns = Math.max(1, Math.min(5, Math.floor((windowWidth - 52) / (54 * fontScale))));
+  const ruleColumns = Math.max(1, Math.min(5, Math.floor((windowWidth - 52) / (100 * fontScale))));
   const draft = useFlightDraftActions({onDraftSaved, onChooseDefault});
   const {references: referenceData, aircraft: aircraftRecords, selectedAircraft} = useFlightReferences();
   const airportCheck = useRef(null);
@@ -156,8 +156,8 @@ function FlightForm({ initialValues, onSave, onSaved, onEnterLessonDetails, onDr
                 {!values.simulator && <View style={{ marginTop: 8 }}>
                   <AppText>Operating Rule</AppText>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 }}>
-                    {OPERATING_RULES.map(([code]) => <View key={code} style={{ width: `${100 / ruleColumns}%`, paddingRight: 6 }}>
-                      <Checkbox label={code} isChecked={values.operating_rule === code}
+                    {OPERATING_RULES.map(([code, label]) => <View key={code} style={{ width: `${100 / ruleColumns}%`, paddingRight: 6 }}>
+                      <Checkbox label={label} isChecked={values.operating_rule === code}
                         onPress={() => setFieldValue('operating_rule', values.operating_rule === code ? '' : code)} />
                     </View>)}
                   </View>

@@ -54,7 +54,7 @@ export default function CertificateProgress({navigation,refreshToken}) {
         <PlatformActionButton title={showNotes?"Hide Calculation Notes":"Calculation Notes"} variant="text" onPress={()=>setShowNotes(value=>!value)} />
         {showNotes && <Text size={13} color={colors.muted}>{data.note}</Text>}
       </Card>
-      {!!data.unsupported.length && <Card style={{marginBottom:8}}><Text color={colors.muted}>No Part 61 Checklist for This Selection: {data.unsupported.join(", ")}.</Text></Card>}
+      {!!data.unsupported.length && <Card style={{marginBottom:8}}><Text color={colors.muted}>No FAR 61 Checklist for This Selection: {data.unsupported.join(", ")}.</Text></Card>}
       {data.sections.map(section=><Card key={section.key} style={{marginBottom:8}}>
         <Pressable testID={`certificate-section-${section.key}`} accessibilityLabel={section.title} accessibilityRole="button" accessibilityState={{expanded:!!open[section.key]}} onPress={()=>setOpen(v=>({...v,[section.key]:!v[section.key]}))}
           style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:44}}>
