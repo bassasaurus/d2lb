@@ -142,3 +142,65 @@ test('a native prompt that never resolves times out and allows another attempt',
   f.native.authenticate = async () => ({ identity_token: 'fresh-proof' });
   assert.equal((await f.flow.start()).signedIn, true);
 });
+
+for (const provider of ['apple', 'google']) test(`${provider}: confirmation submits one request and installs one session on repeated taps`, async () => {
+  const f = fixture(); f.native.provider = provider; f.newAccount();
+  const preview = await f.flow.start();
+  assert.equal(preview.signup.email, 'pilot@example.com');
+  assert.equal(f.calls[0].payload.provider, provider);
+  assert.equal(f.installed.length, 0);
+  const send = f.api.post; let finish;
+  f.api.post = (...args) => new Promise(resolve => { finish = async () => resolve(await send(...args)); });
+  const confirmed = { first_name: 'Test', last_name: 'Pilot', accept_terms: true };
+  const first = f.flow.signup(confirmed);
+  assert.equal(await f.flow.signup(confirmed), null);
+  await finish();
+  assert.equal((await first).signedIn, true);
+  assert.equal(await f.flow.signup(confirmed), null);
+  assert.equal(f.calls.length, 3);
+  assert.equal(f.installed.length, 1);
+});
+
+test('Apple rejects unavailable authentication, mismatched state, and missing token before contacting the app server', async () => {
+  let available = false, credential, opened = 0;
+  const native = loadJsxModule(new URL('../app/auth/social/nativeProvider.ios.js', import.meta.url), {
+    expo: { isRunningInExpoGo: () => false }, 'expo-apple-authentication': {
+      isAvailableAsync: async () => available,
+      AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
+      signInAsync: async () => { opened++; return credential; },
+    },
+  }, {}, null);
+  const challenge = { nonce: 'nonce', challenge_id: 'expected-state' };
+  await assert.rejects(native.authenticate(challenge), /unavailable/);
+  assert.equal(opened, 0);
+  available = true;
+  credential = { state: 'wrong-state', identityToken: 'proof' };
+  await assert.rejects(native.authenticate(challenge), /could not be verified/);
+  credential = { state: challenge.challenge_id, identityToken: null };
+  await assert.rejects(native.authenticate(challenge), /could not be verified/);
+  credential = { state: challenge.challenge_id, identityToken: 'proof' };
+  assert.deepEqual(JSON.parse(JSON.stringify(await native.authenticate(challenge))),
+    { identity_token: 'proof', first_name: '', last_name: '' });
+});
+
+test('Google explicit sign-in fallback preserves the audience and nonce and rejects missing tokens', async () => {
+  const calls = []; let response = { type: 'canceled' };
+  const sdk = { GoogleOneTapSignIn: {
+    configure: value => calls.push(value), checkPlayServices: async () => {},
+    signIn: async () => ({ type: 'noSavedCredentialFound' }),
+    createAccount: async () => ({ type: 'noSavedCredentialFound' }),
+    presentExplicitSignIn: async () => response,
+  }, isNoSavedCredentialFoundResponse: value => value.type === 'noSavedCredentialFound',
+     isSuccessResponse: value => value.type === 'success' };
+  const native = loadJsxModule(new URL('../app/auth/social/nativeProvider.android.js', import.meta.url), {
+    expo: { isRunningInExpoGo: () => false }, 'react-native-nitro-google-signin': sdk,
+  }, {}, null);
+  const challenge = { nonce: 'server-nonce', client_id: 'server-audience' };
+  await assert.rejects(native.authenticate(challenge), error => socialCanceled(error));
+  response = { type: 'success', data: { idToken: null } };
+  await assert.rejects(native.authenticate(challenge), /did not return a sign-in token/);
+  response = { type: 'success', data: { idToken: 'proof', user: {} } };
+  assert.equal((await native.authenticate(challenge)).identity_token, 'proof');
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every(value => value.webClientId === challenge.client_id && value.nonce === challenge.nonce));
+});
