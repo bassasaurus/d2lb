@@ -25,7 +25,11 @@
       "channel": "preview"
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://direct2logbook.com",
+        "EXPO_NO_DOTENV": "1"
+      }
     },
     "development": {
       "developmentClient": true,

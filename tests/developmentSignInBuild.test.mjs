@@ -28,3 +28,9 @@ test('development HTTP exceptions are limited to loopback and the Android emulat
   assert.match(plugin, /base-config cleartextTrafficPermitted="false"/);
   assert.deepEqual([...plugin.matchAll(/<domain includeSubdomains="false">([^<]+)<\/domain>/g)].map(match => match[1]), ['localhost', '127.0.0.1', '10.0.2.2']);
 });
+
+test('store builds always use the public API and cannot inherit local dotenv URLs', () => {
+  assert.equal(eas.build.production.env.EXPO_PUBLIC_API_URL, 'https://direct2logbook.com');
+  assert.equal(eas.build.production.env.EXPO_NO_DOTENV, '1');
+  assert.equal(eas.build.testflight.extends, 'production');
+});
