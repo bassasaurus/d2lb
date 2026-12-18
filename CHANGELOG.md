@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.35.1](https://github.com/bassasaurus/d2lb/compare/v0.35.0...v0.35.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* enlarge the original iOS app icon ([#206](https://github.com/bassasaurus/d2lb/issues/206)) ([0b53195](https://github.com/bassasaurus/d2lb/commit/0b53195cd9a590f96b3c539e924969770522c125))
+
 ## [0.35.0](https://github.com/bassasaurus/d2lb/compare/v0.34.4...v0.35.0) (2026-12-17)
 
 
