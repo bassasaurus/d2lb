@@ -10,13 +10,12 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-function FlightItem({ date, route, type, reg, dur, crew, syncEvent, item, navigation, scope }) {
+function FlightItem({ date, route, type, reg, dur, crew, item, navigation, scope }) {
   const { styles: STYLES } = useAppTheme();
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   return <Card compact style={styles.itemContainer}>
-    <FlightHeader accentText wrapRoute index={flightIndex(item)} locked={flightHasSignedLesson(item)} lessonRequired={flightLessonRequired(item)} pendingSignoff={flightLessonPending(item) && !flightHasSignedLesson(item)} date={date} type={type} reg={sessionIdentifier(item)} dur={dur} route={route} crew={crew} />
+    <FlightHeader accentText wrapRoute index={flightIndex(item)} syncIndicator={<RecordSyncIndicator compact item={item} scope={scope} index={flightIndex(item)} />} locked={flightHasSignedLesson(item)} lessonRequired={flightLessonRequired(item)} pendingSignoff={flightLessonPending(item) && !flightHasSignedLesson(item)} date={date} type={type} reg={sessionIdentifier(item)} dur={dur} route={route} crew={crew} />
     <RecordIssue item={item} kind="flight" navigation={navigation} />
-    <RecordSyncIndicator item={item} syncEvent={syncEvent} scope={scope} />
   </Card>;
 }
 const createStyles = STYLES => StyleSheet.create({
