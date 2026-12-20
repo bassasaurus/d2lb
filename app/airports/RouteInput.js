@@ -52,7 +52,7 @@ export default function RouteInput({ onCheck }) {
   const invalid = new Set(entries.filter(entry => ['unknown', 'ambiguous'].includes(entry.status)).map(entry => entry.code));
   const messages = routeErrors(entries);
   return <View>
-    <TextInput testID="flight-route" accessibilityLabel="Route" placeholder="e.g. IAH-LAX" placeholderTextColor={colors.placeholder}
+    <TextInput testID="flight-route" accessibilityLabel="Route" placeholder="e.g. IAH-KLAX-MMUN-EGLL" placeholderTextColor={colors.placeholder}
       autoCapitalize="characters" autoCorrect={false} keyboardAppearance={isDark ? 'dark' : 'light'}
       onFocus={() => { resume.current = values.route; }}
       onChangeText={value => {

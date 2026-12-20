@@ -28,7 +28,7 @@ export default function ExperienceFields({ values, errors, setValues, setFieldVa
   Enter Day or Night landings for Solo.
 </Text>}
 <View testID="flight-landings-row" style={{flexDirection:'row',alignItems:'flex-start',gap:10,marginTop:8}}>
-  <FormField style={{flex:1,minWidth:0,paddingTop:0}} label="Day Landings" error={errors.landings_day} errorStyle={styles.errors}
+  <FormField style={{width:190*fontScale,maxWidth:'100%',minWidth:0,paddingTop:0}} label="Day Landings" labelPosition="left" error={errors.landings_day} errorStyle={styles.errors}
       testID="flight-landings-day" accessibilityLabel="Day Landings" placeholder="#" keyboardType="number-pad"
       value={String(values.landings_day ?? '')} isValid={!errors.landings_day && hasRequiredSoloLandings(values)}
       onChangeText={value => setFieldValue('landings_day',value)} />
