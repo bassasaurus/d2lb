@@ -37,3 +37,13 @@ test('list and detail headers place the index and lock below the date with other
     assert.ok(texts.slice(0,-1).every(node=>node.props.weight==='bold'));
   }
 });
+
+test('sync badge replaces plain index in its existing position and keeps the lesson lock', () => {
+  const badge={type:'SyncBadge',props:{}};
+  const tree=Header({...props,locked:true,syncIndicator:badge});
+  assert.ok(nodes(tree).includes(badge));
+  assert.ok(!nodes(tree).some(node=>node.type==='AppText' && node.props.children===123));
+  assert.ok(nodes(tree).some(node=>node.type==='LessonLock'));
+  const date=nodes(tree).find(node=>node.props?.accessibilityLabel?.startsWith('Index'));
+  assert.equal(date.props.accessible,false);
+});
