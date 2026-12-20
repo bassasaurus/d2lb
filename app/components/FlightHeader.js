@@ -1,5 +1,5 @@
 import { formatDate } from '../formatting/dates.mjs';
-import React, {useState} from 'react';
+import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import AppText from './AppText';
 import LessonLock from './LessonLock';
@@ -11,7 +11,6 @@ export default function FlightHeader({ accentText = false, index, syncIndicator,
   const secondaryColor = accentText ? colors.primary : colors.muted;
   const {fontScale}=useWindowDimensions();
   const expanded=fontScale>1.3;
-  const [yearWidth,setYearWidth]=useState(null);
   const displayDate = formatDate(date, '');
   const split = displayDate.lastIndexOf(', ');
   const day = split >= 0 ? displayDate.slice(0, split) : displayDate;
@@ -19,11 +18,11 @@ export default function FlightHeader({ accentText = false, index, syncIndicator,
   return <View style={[styles.row,expanded && {flexDirection:'column',alignItems:'stretch'}]}>
     <View style={[styles.date,expanded && {width:undefined}]} accessible={!syncIndicator} accessibilityLabel={index ? `Index ${index}, ${displayDate}${locked ? ", signed lesson, locked against editing" : ""}` : displayDate}>
       {expanded?<AppText size={16} color={colors.primary} weight="bold">{displayDate}</AppText>:<>
-        <AppText size={16} color={colors.primary} weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{day}</AppText>
-        {!!year && <AppText size={16} color={colors.primary} weight="bold" style={{alignSelf:'flex-start'}} onLayout={event=>setYearWidth(event.nativeEvent.layout.width)}>{year}</AppText>}
+        <AppText size={16} color={colors.primary} weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{alignSelf:'flex-start'}}>{day}</AppText>
+        {!!year && <AppText size={16} color={colors.primary} weight="bold" style={{alignSelf:'flex-start'}}>{year}</AppText>}
       </>}
       {(!!index || syncIndicator) && <View style={styles.index}>
-        {syncIndicator ? <View style={{width:yearWidth || 40*fontScale}}>{syncIndicator}</View> : <AppText size={11} color={secondaryColor} style={styles.indexText} numberOfLines={1}>{index}</AppText>}
+        {syncIndicator ? <View style={{width:56}}>{syncIndicator}</View> : <AppText size={11} color={secondaryColor} style={styles.indexText} numberOfLines={1}>{index}</AppText>}
         {locked && <LessonLock size={11*fontScale} color={accentText ? colors.primary : undefined} />}
       </View>}
     </View>

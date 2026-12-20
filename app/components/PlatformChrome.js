@@ -2,6 +2,7 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import GlassSurface from './GlassSurface';
+import ThemeToggle from './ThemeToggle';
 import { getHeaderTitle } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -46,7 +47,7 @@ function HeaderIcon({ icon, label, onPress, testID }) {
 
 export function LogbookHeader({ navigation }) {
   const { colors } = useAppTheme();
-  return <PlatformHeaderBar title="Direct2Logbook" titleColor={colors.primary} testID="logbook-native-header"
+  return <PlatformHeaderBar title="Direct2Logbook" titleColor={colors.primary} testID="logbook-native-header" right={<ThemeToggle />}
     left={<HeaderIcon testID="logbook-menu" icon="menu" label="Open navigation menu" onPress={() => navigation.openDrawer()} />} />;
 }
 

@@ -47,3 +47,12 @@ test('sync badge replaces plain index in its existing position and keeps the les
   const date=nodes(tree).find(node=>node.props?.accessibilityLabel?.startsWith('Index'));
   assert.equal(date.props.accessible,false);
 });
+
+test('sync badge width stays consistent across short and long dates', () => {
+  for (const date of ['2026-05-01','2026-11-13','2026-09-30']) {
+    const badge={type:'SyncBadge',props:{}};
+    const tree=Header({...props,date,syncIndicator:badge});
+    const wrapper=nodes(tree).find(node=>node.props?.children===badge);
+    assert.equal(wrapper.props.style.width,56);
+  }
+});

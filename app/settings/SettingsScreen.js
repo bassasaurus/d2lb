@@ -1,7 +1,7 @@
 import { verificationAvailable, verifySentryException } from '../monitoring';
 import TrainingNotificationsCard from './TrainingNotificationsCard';
 import React from 'react';
-import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Text from '../components/AppText';
 import Card from '../components/Card';
@@ -14,9 +14,8 @@ import PilotCertificateCard from './PilotCertificateCard';
 import { openContactEmail } from './contactEmail';
 
 export default function SettingsScreen({ navigation }) {
-  const { preference, colors, isDark, saving, setPreference } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const choices = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
   return <ScrollView testID="settings-scroll" style={{ flex: 1, backgroundColor: colors.background }}
     automaticallyAdjustsScrollIndicatorInsets={false}
     scrollIndicatorInsets={{ top: 0, right: 2, bottom: insets.bottom, left: 0 }}
@@ -28,19 +27,6 @@ export default function SettingsScreen({ navigation }) {
       <Text accessibilityRole="header" size={18} weight="600">Appearance</Text>
       <PlatformActionButton title="Theme Color" variant="link" onPress={() => navigation.navigate('ThemeColor')}
         style={{ minHeight: 44, marginVertical: 0, paddingVertical: 6, paddingHorizontal: 8 }} />
-    </View>
-    <View style={{ flexDirection: 'row', gap: 8 }}>
-      {choices.map(([key, label]) => {
-        const selected = preference === key;
-        return <Pressable key={key} accessibilityRole="radio"
-          accessibilityState={{ checked: selected, disabled: saving }} disabled={saving}
-          onPress={() => setPreference(key).catch(() => Alert.alert('Appearance not saved', 'Please try again. Your previous setting is unchanged.'))}
-          style={{ flex: 1, minHeight: 44, paddingHorizontal: 4, paddingVertical: 6, borderWidth: 1, borderRadius: 10,
-            alignItems: 'center', justifyContent: 'center', borderColor: selected ? colors.selectedBorder : colors.border,
-            backgroundColor: selected ? colors.selected : colors.surface }}>
-          <Text color={selected ? colors.selectedText : colors.selectionText} size={17} weight="600" style={{ textAlign: 'center' }}>{label}</Text>
-        </Pressable>;
-      })}
     </View>
     </Card>
     <InstructorFeaturesCard />
