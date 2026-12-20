@@ -8,6 +8,7 @@ for (const platform of ['android', 'ios']) {
       'react-native': {Platform: {OS: platform}, View: 'View', Text: 'Text',
         StyleSheet: {create: styles => styles}},
       './GlassSurface': 'Glass',
+      './ThemeToggle': 'ThemeToggle',
       '@react-navigation/elements': {getHeaderTitle: () => 'Flight Details'},
       'react-native-safe-area-context': {useSafeAreaInsets: () => ({top: 24})},
       '../theme/ThemeProvider': {useAppTheme: () => ({colors: {heading: '#fff', chromeSurface: '#123'}})},

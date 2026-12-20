@@ -86,3 +86,9 @@ test('unsynced new flights retain a status badge before receiving an index', () 
     assert.ok(!tree.props.accessibilityLabel.includes('null'));
   }
 });
+
+test('synced compact badges do not repeat a visible Synced label', () => {
+  const {tree}=render({sync_state:'synced'},{compact:true});
+  assert.equal(nodes(tree).find(node=>node.type==='AppText').props.children,'');
+  assert.equal(tree.props.accessibilityLabel,'Synced');
+});

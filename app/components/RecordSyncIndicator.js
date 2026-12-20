@@ -43,12 +43,12 @@ export default function RecordSyncIndicator({ item, scope, animate = true, index
   const color = draft ? colors.syncIndicatorPending : sending ? colors.syncIndicatorSynced : failed ? colors.syncIndicatorFailed : synced ? colors.syncIndicatorSynced : colors.syncIndicatorPending;
   const hasIndex = index !== undefined && index !== null;
   const badge = compact || hasIndex;
-  const badgeText = hasIndex ? index : draft ? 'Draft' : sending ? 'Syncing' : failed ? 'Review' : synced ? 'Synced' : 'Pending';
-  const height = badge ? 16 : 5;
+  const badgeText = hasIndex ? index : draft ? 'Draft' : sending ? 'Syncing' : failed ? 'Review' : synced ? '' : 'Pending';
+  const height = badge ? 14 : 5;
   const backgroundColor = badge ? (draft || pending ? '#b45309' : failed ? '#ba1a2c' : '#18743b') : color;
   return <View accessible accessibilityLabel={hasIndex ? `Index ${index}, ${label}` : label} onLayout={event => setWidth(event.nativeEvent.layout.width)}
     style={{ minHeight: height, width: '100%', minWidth: badge ? 30 : undefined,
-      alignItems: 'center', justifyContent: 'center', paddingHorizontal: badge ? 5 : 0,
+      alignItems: 'center', justifyContent: 'center', paddingHorizontal: badge ? 3 : 0,
       overflow: 'hidden', borderRadius: badge ? 4 : 2.5, backgroundColor }}>
     {(working || pending) && width > 0 && <Animated.View testID="record-sync-animation" pointerEvents="none"
       style={{ position: 'absolute', top: 0, left: -20, width: width + 40, height,
@@ -60,6 +60,6 @@ export default function RecordSyncIndicator({ item, scope, animate = true, index
         <Rect width="100%" height={height} fill={`url(#${patternId})`} />
       </Svg>
     </Animated.View>}
-    {badge && <AppText size={11} weight="bold" color="#ffffff" style={{ lineHeight: 14, includeFontPadding: false, textAlign: 'center' }}>{badgeText}</AppText>}
+    {badge && <AppText size={hasIndex ? 11 : 10} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} weight="bold" color="#ffffff" style={{ lineHeight: 14, includeFontPadding: false, textAlign: 'center' }}>{badgeText}</AppText>}
   </View>;
 }

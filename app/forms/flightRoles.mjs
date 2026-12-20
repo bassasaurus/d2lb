@@ -31,7 +31,8 @@ export function hasRequiredFlightRole(values) {
 
 
 export function flightCrewLabel(values) {
-  if (values.is_draft) return 'Draft';
+  // Draft status is already shown in the sync badge, not in the crew area.
+  if (values.is_draft) return '';
   return FLIGHT_ROLES.filter(([field]) => PRIMARY_FLIGHT_ROLES.includes(field) && values[field])
     .map(([, label]) => label).join(' ');
 }

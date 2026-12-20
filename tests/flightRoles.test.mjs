@@ -62,7 +62,7 @@ test('list and detail crew labels reflect recorded roles without assuming PIC', 
   assert.equal(flightCrewLabel({second_in_command: true}), 'SIC');
   assert.equal(flightCrewLabel({pilot_in_command: true, dual: true}), 'PIC Dual');
   assert.equal(flightCrewLabel({}), '');
-  assert.equal(flightCrewLabel({is_draft: true, dual: true}), 'Draft');
+  assert.equal(flightCrewLabel({is_draft: true, dual: true}), '');
 });
 
 

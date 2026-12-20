@@ -1,7 +1,6 @@
 import { flightLessonRequired } from '../lessons/lessonWorkflow.mjs';
 import { flightIndex, flightHasSignedLesson, flightLessonPending } from '../forms/flightIndex.mjs';
 import { sessionIdentifier } from '../forms/simulatorEntry.mjs';
-import RecordIssue from './RecordIssue';
 import RecordSyncIndicator from './RecordSyncIndicator';
 import Card from './Card';
 import FlightHeader from './FlightHeader';
@@ -15,7 +14,6 @@ function FlightItem({ date, route, type, reg, dur, crew, item, navigation, scope
   const styles = useMemo(() => createStyles(STYLES), [STYLES]);
   return <Card compact style={styles.itemContainer}>
     <FlightHeader accentText wrapRoute index={flightIndex(item)} syncIndicator={<RecordSyncIndicator compact item={item} scope={scope} index={flightIndex(item)} />} locked={flightHasSignedLesson(item)} lessonRequired={flightLessonRequired(item)} pendingSignoff={flightLessonPending(item) && !flightHasSignedLesson(item)} date={date} type={type} reg={sessionIdentifier(item)} dur={dur} route={route} crew={crew} />
-    <RecordIssue item={item} kind="flight" navigation={navigation} />
   </Card>;
 }
 const createStyles = STYLES => StyleSheet.create({
