@@ -160,3 +160,29 @@ test('mobile groups Night landings full stops and Duration while keeping Day out
   control(group,'flight-night-full-stops').props.onChangeText('2');
   assert.deepEqual(writes,[['night_full_stop_count','2']]);
 });
+
+test('inline Day Landings keeps its label, validation, value and editing callback', () => {
+  const writes=[];
+  const tree=ExperienceFields({...base,values:{pilot_in_command:true,landings_day:'2'},errors:{landings_day:'Check landings'},
+    roleColumns:3,onRoleLayout:()=>{},setValues:()=>{},setFieldValue:(...args)=>writes.push(args)});
+  const day=control(tree,'flight-landings-day');
+  assert.equal(day.props.labelPosition,'left');
+  assert.equal(day.props.label,'Day Landings');
+  assert.equal(day.props.value,'2');
+  assert.equal(day.props.error,'Check landings');
+  day.props.onChangeText('3'); assert.deepEqual(writes,[['landings_day','3']]);
+});
+
+test('FormField supports inline labels without duplicating the input or dropping validation', () => {
+  const FormField=loadJsxModule(new URL('../app/components/FormField.js',import.meta.url),{'./AppText':'AppText','./AppTextInput':'AppTextInput'});
+  for(const labelPosition of ['left','below']) {
+    const onChangeText=()=>{};
+    const tree=FormField({label:'Day Landings',labelPosition,error:'Check landings',value:'2',onChangeText});
+    const inputs=nodes(tree).filter(node=>node.type==='AppTextInput');
+    assert.equal(inputs.length,1); assert.equal(inputs[0].props.value,'2'); assert.equal(inputs[0].props.isValid,false);
+    assert.equal(inputs[0].props.onChangeText,onChangeText);
+    if (labelPosition==='left') assert.equal(inputs[0].props.style[0].marginTop,0);
+    assert.equal(nodes(tree).filter(node=>node.props?.children==='Day Landings').length,1);
+    assert.equal(nodes(tree).filter(node=>node.props?.children==='Check landings').length,1);
+  }
+});
