@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.35.2](https://github.com/bassasaurus/d2lb/compare/v0.35.1...v0.35.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* show flight sync status in compact index badges ([#208](https://github.com/bassasaurus/d2lb/issues/208)) ([8b2d809](https://github.com/bassasaurus/d2lb/commit/8b2d809df156608a32242634640f7291fc3bbfe1))
+
 ## [0.35.1](https://github.com/bassasaurus/d2lb/compare/v0.35.0...v0.35.1) (2026-12-18)
 
 
