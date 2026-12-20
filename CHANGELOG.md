@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.35.3](https://github.com/bassasaurus/d2lb/compare/v0.35.2...v0.35.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* compact Day Landings and clarify the route example ([#210](https://github.com/bassasaurus/d2lb/issues/210)) ([ab593e1](https://github.com/bassasaurus/d2lb/commit/ab593e11e89c7f6c89ebe1b88f42512185388469))
+
 ## [0.35.2](https://github.com/bassasaurus/d2lb/compare/v0.35.1...v0.35.2) (2026-12-20)
 
 
