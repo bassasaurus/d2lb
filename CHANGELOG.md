@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.36.0](https://github.com/bassasaurus/d2lb/compare/v0.35.3...v0.36.0) (2026-12-20)
+
+
+### Features
+
+* simplify sync badges and move theme toggle to logbook ([#212](https://github.com/bassasaurus/d2lb/issues/212)) ([25ab2be](https://github.com/bassasaurus/d2lb/commit/25ab2be4a43640b2271b00d0e51e1cbe434424ad))
+
 ## [0.35.3](https://github.com/bassasaurus/d2lb/compare/v0.35.2...v0.35.3) (2026-12-20)
 
 
