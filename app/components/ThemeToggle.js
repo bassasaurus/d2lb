@@ -1,12 +1,13 @@
 import React from 'react';
 import {Alert, Platform, Pressable} from 'react-native';
-import {Ionicons, MaterialIcons} from '@expo/vector-icons';
+import {Ionicons} from '@expo/vector-icons';
+import {SvgXml} from 'react-native-svg';
+import {bootstrapAppearanceIcons} from '../theme/bootstrapAppearanceIcons.mjs';
 import {requireOptionalNativeModule} from 'expo';
 import {useAppTheme} from '../theme/ThemeProvider';
 const NativeSymbol = Platform.OS === 'ios' && requireOptionalNativeModule('SymbolModule') ? require('expo-symbols').SymbolView : null;
 const modes=['system','light','dark'];
 const labels={system:'System',light:'Light',dark:'Dark'};
-const icons={system:'brightness-auto',light:'light-mode',dark:'dark-mode'};
 const appleIcons={system:'circle.lefthalf.filled',light:'sun.max.fill',dark:'moon.fill'};
 const fallbackIcons={system:'contrast',light:'sunny',dark:'moon'};
 export default function ThemeToggle(){
@@ -19,6 +20,6 @@ export default function ThemeToggle(){
  style={{width:44,minHeight:44,alignItems:'center',justifyContent:'center'}}>
  {NativeSymbol ? <NativeSymbol name={appleIcons[preference]} size={23} tintColor={colors.appearanceText} accessible={false}/>
  : Platform.OS === 'ios' ? <Ionicons name={fallbackIcons[preference]} size={23} color={colors.appearanceText} accessible={false}/>
- : <MaterialIcons name={icons[preference]} size={23} color={colors.appearanceText} accessible={false}/>}
+ : <SvgXml xml={bootstrapAppearanceIcons[preference]} width={23} height={23} color={colors.appearanceText} accessible={false}/>}
  </Pressable>;
 }
