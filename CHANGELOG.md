@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.36.1](https://github.com/bassasaurus/d2lb/compare/v0.36.0...v0.36.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* use Bootstrap appearance icons on Android ([#214](https://github.com/bassasaurus/d2lb/issues/214)) ([8d71b95](https://github.com/bassasaurus/d2lb/commit/8d71b95a04b9deba8ea2bd628021bd77212687cd))
+
 ## [0.36.0](https://github.com/bassasaurus/d2lb/compare/v0.35.3...v0.36.0) (2026-12-20)
 
 
