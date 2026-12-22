@@ -12,6 +12,10 @@
         "env": {
           "EXPO_PUBLIC_API_URL": "https://direct2logbook.com"
         }
+      },
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "false",
+        "SENTRY_ALLOW_FAILURE": "false"
       }
     },
     "testflight": {
@@ -22,13 +26,19 @@
       }
     },
     "preview": {
-      "channel": "preview"
+      "channel": "preview",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "false",
+        "SENTRY_ALLOW_FAILURE": "false"
+      }
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://direct2logbook.com",
-        "EXPO_NO_DOTENV": "1"
+        "EXPO_NO_DOTENV": "1",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "false",
+        "SENTRY_ALLOW_FAILURE": "false"
       }
     },
     "development": {

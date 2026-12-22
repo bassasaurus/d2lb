@@ -22,7 +22,8 @@
     "test:screens:ios:device": "sh scripts/screen-tests --scenario ios-simulator-device",
     "test:screens:ios:categories": "sh scripts/screen-tests --scenario ios-aircraft-categories",
     "test:screens:ios:training": "sh scripts/screen-tests --scenario ios-training-parity",
-    "test:screens:android:training": "sh scripts/screen-tests --scenario android-training-parity"
+    "test:screens:android:training": "sh scripts/screen-tests --scenario android-training-parity",
+    "eas-build-pre-install": "node scripts/check-sentry-build.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
