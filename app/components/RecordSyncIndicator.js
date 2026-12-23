@@ -9,7 +9,11 @@ export default function RecordSyncIndicator({ item, scope, animate = true, index
   const { colors } = useAppTheme();
   const localId = item.local_id ?? `server:${item.id}`;
   const [activity, setActivity] = useState(() => recordSyncActivity.snapshot(scope, localId));
-  const { sending, synced, failed } = recordSyncPresentation(item, activity);
+  const { sending, synced: acknowledged, failed } = recordSyncPresentation(item, activity);
+  const hasIndex = Number.isSafeInteger(index) && index > 0;
+  const badge = compact || hasIndex;
+  // A flight acknowledgment can precede the refreshed server-assigned index.
+  const synced = acknowledged && (!badge || hasIndex);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [width, setWidth] = useState(0);
   const progress = useRef(new Animated.Value(0)).current;
@@ -41,11 +45,9 @@ export default function RecordSyncIndicator({ item, scope, animate = true, index
   }, [working, reduceMotion, progress]);
   const label = draft ? 'Draft — saved only on this device' : sending ? 'Sync in progress' : failed ? 'Sync failed' : synced ? 'Synced' : 'Pending Sync';
   const color = draft ? colors.syncIndicatorPending : sending ? colors.syncIndicatorSynced : failed ? colors.syncIndicatorFailed : synced ? colors.syncIndicatorSynced : colors.syncIndicatorPending;
-  const hasIndex = index !== undefined && index !== null;
-  const badge = compact || hasIndex;
   const badgeText = hasIndex ? index : draft ? 'Draft' : sending ? 'Syncing' : failed ? 'Review' : synced ? '' : 'Pending';
   const height = badge ? 14 : 5;
-  const backgroundColor = badge ? (draft || pending ? '#b45309' : failed ? '#ba1a2c' : '#18743b') : color;
+  const backgroundColor = badge ? (draft || pending || (sending && !hasIndex) ? '#b45309' : failed ? '#ba1a2c' : '#18743b') : color;
   return <View accessible accessibilityLabel={hasIndex ? `Index ${index}, ${label}` : label} onLayout={event => setWidth(event.nativeEvent.layout.width)}
     style={{ minHeight: height, width: '100%', minWidth: badge ? 30 : undefined,
       alignItems: 'center', justifyContent: 'center', paddingHorizontal: badge ? 3 : 0,

@@ -87,8 +87,32 @@ test('unsynced new flights retain a status badge before receiving an index', () 
   }
 });
 
-test('synced compact badges do not repeat a visible Synced label', () => {
-  const {tree}=render({sync_state:'synced'},{compact:true});
-  assert.equal(nodes(tree).find(node=>node.type==='AppText').props.children,'');
-  assert.equal(tree.props.accessibilityLabel,'Synced');
+test('flight badges remain pending until a valid server index is present', () => {
+  for (const index of [undefined, null, 0, -1, 1.5, '', '3231', Number.NaN]) {
+    const {tree,striped}=render({sync_state:'synced'},{compact:true,index});
+    assert.equal(nodes(tree).find(node=>node.type==='AppText').props.children,'Pending');
+    assert.equal(tree.props.accessibilityLabel,'Pending Sync');
+    assert.equal(tree.props.style.backgroundColor,'#b45309');
+    assert.equal(striped,true);
+  }
+});
+
+test('an upload acknowledgment does not turn a flight green before its index arrives', () => {
+  const item={sync_state:'pending_create',sync_generation:2};
+  const activity={phase:'synced',generation:2};
+  const pending=render(item,{compact:true,activity});
+  assert.equal(pending.tree.props.style.backgroundColor,'#b45309');
+  assert.equal(pending.tree.props.accessibilityLabel,'Pending Sync');
+  const refreshed=render(item,{compact:true,index:3231,activity});
+  assert.equal(refreshed.tree.props.style.backgroundColor,'#18743b');
+  assert.equal(refreshed.tree.props.accessibilityLabel,'Index 3231, Synced');
+});
+
+test('a sending flight without an index uses orange stripes and retains its syncing message', () => {
+  const {tree,striped}=render({sync_state:'pending_create',sync_generation:2},
+    {compact:true,activity:{phase:'sending',generation:2}});
+  assert.equal(tree.props.style.backgroundColor,'#b45309');
+  assert.equal(tree.props.accessibilityLabel,'Sync in progress');
+  assert.equal(nodes(tree).find(node=>node.type==='AppText').props.children,'Syncing');
+  assert.equal(striped,true);
 });
